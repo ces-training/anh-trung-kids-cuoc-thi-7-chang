@@ -88,12 +88,13 @@ const GIFTS = [{ s: 1, from: 'en' }, { s: 3, from: 'zh' }, { s: 5, from: 'en' },
 
 /* ---------- Cô nói, con nói tiếng kia: mỗi bạn một tranh, 2 câu trong bài ---------- */
 const CN = [
-  { im: S(1, 0).im, lines: [S(1, 0), S(1, 2)] },   // Good morning, mommy! · Goodbye, mommy!
-  { im: S(2, 0).im, lines: [S(2, 0), S(2, 1)] },   // Hello, teacher! · Hello, Bông!
-  { im: S(3, 2).im, lines: [S(3, 2), S(4, 3)] },   // Hello, friend! · Goodbye, friend!
-  { im: S(4, 1).im, lines: [S(4, 0), S(4, 1)] },   // Goodbye, teacher! · Goodbye, all! See you tomorrow!
-  { im: S(5, 0).im, lines: [S(5, 0), S(5, 1)] },   // Hello, daddy! · Hello, Bông!
-  { im: S(5, 5).im, lines: [S(5, 3), S(5, 5)] },   // Hello, puppy! · Good night, puppy!
+  // chào cô, chào cả lớp, chào bạn đứng đầu danh sách để bé nào cũng được luyện (mỗi bé một bộ, tối đa 6 bé)
+  { im: S(2, 0).im, lines: [S(2, 0), S(4, 0), S(4, 2)] },   // Hello, teacher! · Goodbye, teacher! · See you tomorrow, teacher!
+  { im: S(2, 5).im, lines: [S(3, 0), S(4, 1)] },            // Hello, everyone! · Goodbye, all! See you tomorrow!  (ba bạn chào cô và cả lớp)
+  { im: S(3, 2).im, lines: [S(3, 2), S(4, 3)] },            // Hello, friend! · Goodbye, friend!
+  { im: S(1, 0).im, lines: [S(1, 0), S(1, 2)] },            // Good morning, mommy! · Goodbye, mommy!
+  { im: S(5, 0).im, lines: [S(5, 0), S(5, 1)] },            // Hello, daddy! · Hello, Bông!
+  { im: S(5, 5).im, lines: [S(5, 3), S(5, 5)] },            // Hello, puppy! · Good night, puppy!
 ];
 
 /* ---------- Chào bạn mới: bạn được quay trúng đóng vai cô giáo ---------- */

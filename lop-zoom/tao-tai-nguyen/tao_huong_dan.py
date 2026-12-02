@@ -197,7 +197,7 @@ def mach(L, S):
 
     phase('🔁', 'Cô nói, con nói tiếng kia', '35–38', [
         ('Mục tiêu', 'Mỗi bạn một lượt nói trước cả lớp; chuyển ngữ từ tiếng này sang tiếng kia.'),
-        ('Cách chơi', 'Mỗi bạn một tranh và 2 câu mẫu (xem mục "Nội dung buổi 1"). Cô Hươu nói câu bằng một tiếng trên màn chiếu, bạn nói lại bằng tiếng kia. Bạn nói chưa được: cô nói cùng, không dừng lại sửa.'),
+        ('Cách chơi', 'Mỗi bạn một tranh và 2–3 câu mẫu (xem mục "Nội dung buổi 1"); với Little Seed, ba bạn đầu luyện chào cô, chào cả lớp, chào bạn. Cô Hươu nói câu bằng một tiếng trên màn chiếu, bạn nói lại bằng tiếng kia. Bạn nói chưa được: cô nói cùng, không dừng lại sửa.'),
         ('Cô bấm', '<span class="pill">👂 Hiện câu</span> để nghe mẫu của tiếng kia; <span class="pill">⇄ Đổi chiều</span> nếu lượt đó khó; chấm <span class="pill">Tự nói</span> / <span class="pill">Nói cùng cô</span> / <span class="pill">Chưa</span> cho từng câu → Câu tiếp / Bạn tiếp.')])
 
     phase('🏅', 'Huy hiệu Khởi hành', '38–40', [
