@@ -101,3 +101,9 @@ button.sc:active{transform:scale(.94)}
 .loi li{background:#FFF8E7;border-left:3px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:4px 0}
 .loi .lb{margin-top:1px}.loi .nt{color:var(--muted);font-size:12px}
 .loi .bi{margin:2px 0 5px}.loi .bi .en{display:block;font-weight:600}.loi .bi .zl{display:block;font-weight:600;color:var(--red-dark,#B81C23)}.loi .bi .py{display:block;color:var(--muted);font-size:12px;font-weight:500}
+
+/* Nút 🔊 nghe giọng mẫu cạnh từng câu cô nói */
+.loi .spk{border:1px solid var(--line);background:#fff;border-radius:999px;font-size:13px;line-height:1;padding:3px 7px;margin-right:6px;cursor:pointer;vertical-align:1px}
+.loi .spk:hover{background:var(--yellow-soft,#FFF3C4)}
+.loi .spk.speaking{background:var(--yellow);border-color:var(--yellow)}
+.loi-note{background:#FDECEA;border:1px solid #F3B8B2;color:#8A1C14;border-radius:8px;padding:6px 10px;margin:4px 0;font-size:13px}
