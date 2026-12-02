@@ -16,7 +16,7 @@ const W = {
   mommy: C('mommy', '妈妈'), daddy: C('daddy', '爸爸'),
   // cụm (một tranh cố định)
   gm: C('good morning', '早上好'), gn: C('good night', '晚安'), lg: C("Let's go!", '走吧'),
-  boy: C('boy', '男孩'), girl: C('girl', '女孩'), tmr: C('tomorrow', '明天'),
+  tmr: C('tomorrow', '明天'),
   // câu trong truyện (tranh cảnh truyện)
   s_gm: S(1, 0),    // Good morning, mommy!
   s_bk: S(1, 3),    // Goodbye, kitten!
@@ -44,17 +44,16 @@ const QUIZ = [
 ];
 
 /* ---------- Máy bay thanh điệu: từ hai chữ, thanh đầu + thanh sau đều rõ (bỏ từ có thanh nhẹ và biến điệu: 妈妈, 你好, 小狗…).
+   Chỉ dùng từ nằm trong thẻ học ngày 1–6 (không dùng 男孩 / 女孩: chỉ có ở thẻ mở rộng hoặc thẻ PreB, lib.js tự chặn).
    Con chọn đường bay hai chặng của cả từ. t = thứ tự (1–4) của đường bay đúng trong o. Mã = thanh đầu×10 + thanh sau. ---------- */
 const TONES = [
   { k: 'goodbye', c: '再见', py: 'zàijiàn', p0: 'zaijian', o: [14, 44, 21, 11], t: 2 },
   { k: 'teacher', c: '老师', py: 'lǎoshī', p0: 'laoshi', o: [31, 12, 41, 22], t: 1 },
-  { k: 'boy', c: '男孩', py: 'nánhái', p0: 'nanhai', o: [12, 31, 22, 41], t: 3 },
   { k: 'everyone', c: '大家', py: 'dàjiā', p0: 'dajia', o: [11, 13, 24, 41], t: 4 },
   { k: 'tmr', c: '明天', py: 'míngtiān', p0: 'mingtian', o: [41, 21, 14, 11], t: 2 },
   { k: 'gn', c: '晚安', py: 'wǎn’ān', p0: 'wanan', o: [11, 13, 31, 41], t: 3 },
-  { k: 'girl', c: '女孩', py: 'nǚhái', p0: 'nvhai', o: [32, 23, 12, 41], t: 1 },
 ];
-const TONE_TIP = 'Từ hai chữ: con chọn đường bay của <b>cả hai tiếng</b> (tiếng đầu bay rồi tiếng sau bay tiếp). 再见 (hai tiếng đều lao xuống), 老师 (lượn rồi ngang), 男孩 (lên rồi lên), 大家 (xuống rồi ngang), 明天 (lên rồi ngang), 晚安 (lượn rồi ngang), 女孩 (lượn rồi lên).';
+const TONE_TIP = 'Từ hai chữ: con chọn đường bay của <b>cả hai tiếng</b> (tiếng đầu bay rồi tiếng sau bay tiếp). 再见 (hai tiếng đều lao xuống), 老师 (lượn rồi ngang), 大家 (xuống rồi ngang), 明天 (lên rồi ngang), 晚安 (lượn rồi ngang).';
 
 /* ---------- Đọc theo cô (8 lượt): đọc theo EN rồi ZH, rồi chọn tranh; lượt chẵn hỏi tiếng Anh, lượt lẻ hỏi tiếng Trung ---------- */
 const DTC = [

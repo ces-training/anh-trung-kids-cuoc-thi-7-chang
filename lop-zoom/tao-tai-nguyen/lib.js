@@ -27,7 +27,10 @@ function bank(dataFile, ngayToiDa) {
     const found = [];
     for (let d = 1; d <= ngayToiDa; d++) (SD.days[d].steps || []).forEach(s => (s.cards || []).forEach(c => { if (c && c.en === en && c.zh === zh) found.push(c); }));
     if (!found.length) { miss.push('không có thẻ: ' + en + ' | ' + zh); return { en, zh, py: '', im: '', v: 0, ea: '', za: '' }; }
-    const c = found.find(x => x.img && ex(rel(x.img))) || found[0];
+    /* chỉ lấy thẻ của chương trình: bỏ thẻ mở rộng (plus) và thẻ chỉ dành cho lớp PreB (nen:'PreB') */
+    const core = found.filter(x => !x.plus && x.nen !== 'PreB');
+    if (!core.length) { miss.push('ngoài chương trình (chỉ có thẻ plus / PreB): ' + en + ' | ' + zh); return { en, zh, py: '', im: '', v: 0, ea: '', za: '' }; }
+    const c = core.find(x => x.img && ex(rel(x.img))) || core[0];
     return mk(c, en + '|' + zh, opt.v);
   }
   /* câu trong truyện: ngày d, thứ tự idx (đếm qua mọi bước "truyen" của ngày đó theo thứ tự xuất hiện) */
