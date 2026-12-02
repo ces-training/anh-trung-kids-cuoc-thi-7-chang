@@ -10,8 +10,10 @@ const V = (en, zh) => b.card(en, zh, { v: true }), C = (en, zh) => b.card(en, zh
 /* ---------- từ, cụm, câu (khớp thẻ học ngày 1–5) ---------- */
 const W = {
   // từ có 3 kiểu vẽ (_l1 _l2 _l3), cùng một bộ tranh với web học
-  hello: V('hello', '你好'), goodbye: V('goodbye', '再见'), mommy: V('mommy', '妈妈'), daddy: V('daddy', '爸爸'), kitten: V('kitten', '小猫'),
+  hello: V('hello', '你好'), goodbye: V('goodbye', '再见'), kitten: V('kitten', '小猫'),
   puppy: V('puppy', '小狗'), teacher: V('teacher', '老师'), friend: V('friend', '朋友'), everyone: V('everyone', '大家'),
+  // mẹ và ba của Bông: một tranh cố định (kiểu _l1, người thật như trong truyện Bông), không dùng thỏ / gấu
+  mommy: C('mommy', '妈妈'), daddy: C('daddy', '爸爸'),
   // cụm (một tranh cố định)
   gm: C('good morning', '早上好'), gn: C('good night', '晚安'), lg: C("Let's go!", '走吧'),
   boy: C('boy', '男孩'), girl: C('girl', '女孩'), tmr: C('tomorrow', '明天'),
