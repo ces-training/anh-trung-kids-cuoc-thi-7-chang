@@ -141,19 +141,26 @@ function loiSpeak(t, lang, btn) {
   ss.speak(u);
 }
 try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { }   // gọi sớm để trình duyệt nạp danh sách giọng
+let khenOpen = true;
+try { if (localStorage.getItem('lz-khen-open') === '0') khenOpen = false; } catch (e) { }
 function loiDraw(ph) {
   const D = typeof LOI_CO !== 'undefined' ? LOI_CO[LZ_LOP.slice(0, 2)] : null, items = D && D[ph];
   if (!items || !items.length) return;
-  const spk = [];   // các câu có nút 🔊 trong khung này: {t, lang}
+  const spk = [];   // các câu có nút 🔊 trong hai khung này: {t, lang}
   const sb = (t, lang) => { spk.push({ t, lang }); return `<button class="spk" data-spk="${spk.length - 1}" title="Nghe giọng mẫu" aria-label="Nghe giọng mẫu">🔊</button>`; };
   const say = x => `<div class="bi">${loiLang !== 'zh' ? `<span class="en">${sb(x.en, 'en')}“${esc(x.en)}”</span>` : ''}${loiLang !== 'en' ? `<span class="zh zl">${sb(x.zh, 'zh')}${esc(x.zh)}</span><span class="py">${esc(x.py)}</span>` : ''}</div>`;
-  const row = it => it.vi ? `<li><b>${esc(it.lb)}:</b> “${esc(it.vi)}”</li>`
-    : `<li>${it.lb || it.nt ? `<div class="lb">${it.lb ? `<b>${esc(it.lb)}</b>` : ''}${it.nt ? ` <span class="nt">${esc(it.nt)}</span>` : ''}</div>` : ''}${it.say.map(say).join('')}</li>`;
+  const lb = it => it.lb || it.nt ? `<div class="lb">${it.lb ? `<b>${esc(it.lb)}</b>` : ''}${it.nt ? ` <span class="nt">${esc(it.nt)}</span>` : ''}</div>` : '';
+  const row = (it, chip) => it.vi ? `<li><b>${esc(it.lb)}:</b> “${esc(it.vi)}”</li>`
+    : `<li>${lb(it)}${chip ? `<div class="kh">${it.say.map(say).join('')}</div>` : it.say.map(say).join('')}</li>`;
   const sw = [['en', 'English'], ['zh', '中文 + pinyin'], ['both', 'Cả hai']].map(([k, t]) => `<button data-loi="${k}" class="${loiLang === k ? 'on' : ''}">${t}</button>`).join('');
-  $('#ctl').insertAdjacentHTML('beforeend', `<div class="loi-box"><div class="loi-h"><b>🗣 Cô nói</b><span class="loi-sw">${sw}</span><button class="loi-tg" id="loiTg">${loiOpen ? 'Ẩn' : 'Hiện'}</button></div>${loiOpen ? `<div class="loi-note" id="loiNote" hidden></div><ul class="loi">${items.map(row).join('')}</ul>` : ''}</div>`);
+  const kh = D.khen;
+  $('#ctl').insertAdjacentHTML('beforeend', `<div class="loi-note" id="loiNote" hidden></div>
+    <div class="loi-box"><div class="loi-h"><b>🗣 Cô nói</b><span class="loi-sw">${sw}</span><button class="loi-tg" id="loiTg">${loiOpen ? 'Ẩn' : 'Hiện'}</button></div>${loiOpen ? `<ul class="loi">${items.map(it => row(it)).join('')}</ul>` : ''}</div>
+    ${kh && kh.length ? `<div class="loi-box"><div class="loi-h"><b>👏 Lời khen</b><span class="nt">chọn tiếng ở nút phía trên</span><button class="loi-tg" id="khenTg">${khenOpen ? 'Ẩn' : 'Hiện'}</button></div>${khenOpen ? `<ul class="loi">${kh.map(it => row(it, true)).join('')}</ul>` : ''}</div>` : ''}`);
   $$('[data-spk]').forEach(b => b.onclick = () => { const o = spk[+b.dataset.spk]; loiSpeak(o.t, o.lang, b); });
   $$('[data-loi]').forEach(b => b.onclick = () => { loiLang = b.dataset.loi; try { localStorage.setItem('lz-loi-lang', loiLang); } catch (e) { } draw(); });
   $('#loiTg').onclick = () => { loiOpen = !loiOpen; draw(); };
+  const kt = $('#khenTg'); if (kt) kt.onclick = () => { khenOpen = !khenOpen; try { localStorage.setItem('lz-khen-open', khenOpen ? '1' : '0'); } catch (e) { } draw(); };
 }
 
 /* ---------- Chế độ chia sẻ lên Zoom ----------

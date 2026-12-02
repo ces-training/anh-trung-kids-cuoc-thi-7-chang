@@ -654,27 +654,6 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Khen",
-    "nt": "",
-    "say": [
-     {
-      "en": "Great!",
-      "zh": "真棒！",
-      "py": "Zhēn bàng!"
-     },
-     {
-      "en": "Well done!",
-      "zh": "做得好！",
-      "py": "Zuò de hǎo!"
-     },
-     {
-      "en": "Clap your hands!",
-      "zh": "拍拍手！",
-      "py": "Pāipai shǒu!"
-     }
-    ]
-   },
-   {
     "lb": "Bé chưa nói được",
     "nt": "",
     "say": [
@@ -693,6 +672,173 @@ const LOI_CO = {
       "en": "Wait a moment.",
       "zh": "等一等。",
       "py": "Děng yi děng."
+     }
+    ]
+   }
+  ],
+  "khen": [
+   {
+    "lb": "Khi con trả lời đúng",
+    "nt": "",
+    "say": [
+     {
+      "en": "Great!",
+      "zh": "真棒！",
+      "py": "Zhēn bàng!"
+     },
+     {
+      "en": "Well done!",
+      "zh": "做得好！",
+      "py": "Zuò de hǎo!"
+     },
+     {
+      "en": "Excellent!",
+      "zh": "太棒了！",
+      "py": "Tài bàng le!"
+     },
+     {
+      "en": "Awesome!",
+      "zh": "真厉害！",
+      "py": "Zhēn lìhai!"
+     },
+     {
+      "en": "Nice!",
+      "zh": "不错！",
+      "py": "Búcuò!"
+     },
+     {
+      "en": "That's right!",
+      "zh": "对了！",
+      "py": "Duì le!"
+     },
+     {
+      "en": "Exactly!",
+      "zh": "没错！",
+      "py": "Méi cuò!"
+     },
+     {
+      "en": "Perfect!",
+      "zh": "全对！",
+      "py": "Quán duì!"
+     },
+     {
+      "en": "So smart!",
+      "zh": "真聪明！",
+      "py": "Zhēn cōngming!"
+     }
+    ]
+   },
+   {
+    "lb": "Khi con nói, nghe, ngồi tốt",
+    "nt": "",
+    "say": [
+     {
+      "en": "You said it so well!",
+      "zh": "说得真好！",
+      "py": "Shuō de zhēn hǎo!"
+     },
+     {
+      "en": "Loud and clear!",
+      "zh": "声音又大又清楚！",
+      "py": "Shēngyīn yòu dà yòu qīngchu!"
+     },
+     {
+      "en": "You listened so carefully!",
+      "zh": "听得真认真！",
+      "py": "Tīng de zhēn rènzhēn!"
+     },
+     {
+      "en": "You're sitting so nicely!",
+      "zh": "坐得真好！",
+      "py": "Zuò de zhēn hǎo!"
+     }
+    ]
+   },
+   {
+    "lb": "Khi con chưa đúng, cần cố gắng",
+    "nt": "",
+    "say": [
+     {
+      "en": "It's OK. Try again!",
+      "zh": "没关系，再试一次！",
+      "py": "Méi guānxi, zài shì yí cì!"
+     },
+     {
+      "en": "So close! Try again!",
+      "zh": "差一点点，再来一次！",
+      "py": "Chà yìdiǎndiǎn, zài lái yí cì!"
+     },
+     {
+      "en": "Keep going!",
+      "zh": "加油！",
+      "py": "Jiāyóu!"
+     },
+     {
+      "en": "You can do it!",
+      "zh": "你可以的！",
+      "py": "Nǐ kěyǐ de!"
+     },
+     {
+      "en": "You're working so hard!",
+      "zh": "你真努力！",
+      "py": "Nǐ zhēn nǔlì!"
+     },
+     {
+      "en": "You're getting better!",
+      "zh": "你进步了！",
+      "py": "Nǐ jìnbù le!"
+     }
+    ]
+   },
+   {
+    "lb": "Khen cả lớp",
+    "nt": "",
+    "say": [
+     {
+      "en": "Great job, everyone!",
+      "zh": "大家真棒！",
+      "py": "Dàjiā zhēn bàng!"
+     },
+     {
+      "en": "You worked so well together!",
+      "zh": "大家一起做得真好！",
+      "py": "Dàjiā yìqǐ zuò de zhēn hǎo!"
+     },
+     {
+      "en": "Clap your hands!",
+      "zh": "拍拍手！",
+      "py": "Pāipai shǒu!"
+     },
+     {
+      "en": "Give me five!",
+      "zh": "来，击掌！",
+      "py": "Lái, jīzhǎng!"
+     },
+     {
+      "en": "Thumbs up!",
+      "zh": "给你点个赞！",
+      "py": "Gěi nǐ diǎn ge zàn!"
+     },
+     {
+      "en": "Thank you, everyone!",
+      "zh": "谢谢大家！",
+      "py": "Xièxie dàjiā!"
+     }
+    ]
+   },
+   {
+    "lb": "Khen một bạn",
+    "nt": "([name] là tên bé)",
+    "say": [
+     {
+      "en": "[name], you're great!",
+      "zh": "[name]，你真棒！",
+      "py": "[name], nǐ zhēn bàng!"
+     },
+     {
+      "en": "[name], you did it!",
+      "zh": "[name]，你做到了！",
+      "py": "[name], nǐ zuòdào le!"
      }
     ]
    }
@@ -1352,27 +1498,6 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Khen",
-    "nt": "",
-    "say": [
-     {
-      "en": "Great!",
-      "zh": "真棒！",
-      "py": "Zhēn bàng!"
-     },
-     {
-      "en": "Well done!",
-      "zh": "做得好！",
-      "py": "Zuò de hǎo!"
-     },
-     {
-      "en": "Clap your hands!",
-      "zh": "拍拍手！",
-      "py": "Pāipai shǒu!"
-     }
-    ]
-   },
-   {
     "lb": "Bé chưa nói được",
     "nt": "",
     "say": [
@@ -1391,6 +1516,173 @@ const LOI_CO = {
       "en": "Wait a moment.",
       "zh": "等一等。",
       "py": "Děng yi děng."
+     }
+    ]
+   }
+  ],
+  "khen": [
+   {
+    "lb": "Khi con trả lời đúng",
+    "nt": "",
+    "say": [
+     {
+      "en": "Great!",
+      "zh": "真棒！",
+      "py": "Zhēn bàng!"
+     },
+     {
+      "en": "Well done!",
+      "zh": "做得好！",
+      "py": "Zuò de hǎo!"
+     },
+     {
+      "en": "Excellent!",
+      "zh": "太棒了！",
+      "py": "Tài bàng le!"
+     },
+     {
+      "en": "Awesome!",
+      "zh": "真厉害！",
+      "py": "Zhēn lìhai!"
+     },
+     {
+      "en": "Nice!",
+      "zh": "不错！",
+      "py": "Búcuò!"
+     },
+     {
+      "en": "That's right!",
+      "zh": "对了！",
+      "py": "Duì le!"
+     },
+     {
+      "en": "Exactly!",
+      "zh": "没错！",
+      "py": "Méi cuò!"
+     },
+     {
+      "en": "Perfect!",
+      "zh": "全对！",
+      "py": "Quán duì!"
+     },
+     {
+      "en": "So smart!",
+      "zh": "真聪明！",
+      "py": "Zhēn cōngming!"
+     }
+    ]
+   },
+   {
+    "lb": "Khi con nói, nghe, ngồi tốt",
+    "nt": "",
+    "say": [
+     {
+      "en": "You said it so well!",
+      "zh": "说得真好！",
+      "py": "Shuō de zhēn hǎo!"
+     },
+     {
+      "en": "Loud and clear!",
+      "zh": "声音又大又清楚！",
+      "py": "Shēngyīn yòu dà yòu qīngchu!"
+     },
+     {
+      "en": "You listened so carefully!",
+      "zh": "听得真认真！",
+      "py": "Tīng de zhēn rènzhēn!"
+     },
+     {
+      "en": "You're sitting so nicely!",
+      "zh": "坐得真好！",
+      "py": "Zuò de zhēn hǎo!"
+     }
+    ]
+   },
+   {
+    "lb": "Khi con chưa đúng, cần cố gắng",
+    "nt": "",
+    "say": [
+     {
+      "en": "It's OK. Try again!",
+      "zh": "没关系，再试一次！",
+      "py": "Méi guānxi, zài shì yí cì!"
+     },
+     {
+      "en": "So close! Try again!",
+      "zh": "差一点点，再来一次！",
+      "py": "Chà yìdiǎndiǎn, zài lái yí cì!"
+     },
+     {
+      "en": "Keep going!",
+      "zh": "加油！",
+      "py": "Jiāyóu!"
+     },
+     {
+      "en": "You can do it!",
+      "zh": "你可以的！",
+      "py": "Nǐ kěyǐ de!"
+     },
+     {
+      "en": "You're working so hard!",
+      "zh": "你真努力！",
+      "py": "Nǐ zhēn nǔlì!"
+     },
+     {
+      "en": "You're getting better!",
+      "zh": "你进步了！",
+      "py": "Nǐ jìnbù le!"
+     }
+    ]
+   },
+   {
+    "lb": "Khen cả lớp",
+    "nt": "",
+    "say": [
+     {
+      "en": "Great job, everyone!",
+      "zh": "大家真棒！",
+      "py": "Dàjiā zhēn bàng!"
+     },
+     {
+      "en": "You worked so well together!",
+      "zh": "大家一起做得真好！",
+      "py": "Dàjiā yìqǐ zuò de zhēn hǎo!"
+     },
+     {
+      "en": "Clap your hands!",
+      "zh": "拍拍手！",
+      "py": "Pāipai shǒu!"
+     },
+     {
+      "en": "Give me five!",
+      "zh": "来，击掌！",
+      "py": "Lái, jīzhǎng!"
+     },
+     {
+      "en": "Thumbs up!",
+      "zh": "给你点个赞！",
+      "py": "Gěi nǐ diǎn ge zàn!"
+     },
+     {
+      "en": "Thank you, everyone!",
+      "zh": "谢谢大家！",
+      "py": "Xièxie dàjiā!"
+     }
+    ]
+   },
+   {
+    "lb": "Khen một bạn",
+    "nt": "([name] là tên bé)",
+    "say": [
+     {
+      "en": "[name], you're great!",
+      "zh": "[name]，你真棒！",
+      "py": "[name], nǐ zhēn bàng!"
+     },
+     {
+      "en": "[name], you did it!",
+      "zh": "[name]，你做到了！",
+      "py": "[name], nǐ zuòdào le!"
      }
     ]
    }

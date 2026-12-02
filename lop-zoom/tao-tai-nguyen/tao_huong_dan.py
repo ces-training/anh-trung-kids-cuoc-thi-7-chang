@@ -236,7 +236,15 @@ def mach(L, S):
                 '<p class="small">Lời cô nói với các con có tiếng Anh và tiếng Trung (kèm pinyin): chọn ngôn ngữ ở nút phía trên. '
                 'Chỉ lời nhắc ba mẹ (loa, mic, tiếng Zoom) dùng tiếng Việt. Không chê, không so sánh, không gọi tên bé chưa đúng.</p></div>') % cells
 
-    chung = chung_html()
+    def khen_html():
+        def it_h(it):
+            lb = '<div class="lb"><b>%s</b>%s</div>' % (e(it['lb']), (' <span class="nt">%s</span>' % e(it['nt'])) if it['nt'] else '')
+            return '<li>%s<div class="kh">%s</div></li>' % (lb, ''.join(bi_html(x) for x in it['say']))
+        return ('<div class="card"><h3>👏 Lời khen các con</h3><ul class="loi">%s</ul>'
+                '<p class="small">Khen ngay sau khi con làm, nói cụ thể điều con làm tốt. Khi con chưa đúng, khen sự cố gắng và mời thử lại; không so sánh bạn này với bạn kia. '
+                'Trên màn cô (phía dưới khung "Cô nói") có đủ bộ này, mỗi câu có nút 🔊 nghe mẫu.</p></div>') % ''.join(it_h(it) for it in DL['khen'])
+
+    chung = chung_html() + khen_html()
 
     return '''<section id="mach">
   <h2>⏱ Mạch 40 phút</h2>

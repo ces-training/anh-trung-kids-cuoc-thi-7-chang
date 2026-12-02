@@ -64,6 +64,30 @@ BI = {
     'p11b': ('Great job, everyone!', '大家真棒！', 'Dàjiā zhēn bàng!'),
     'p11c': ('Let\'s learn Day 7 on the website!', '我们在网站上学习第七天的内容吧！', 'Wǒmen zài wǎngzhàn shang xuéxí dì qī tiān de nèiróng ba!'),
     'p11d': ('Goodbye!', '再见！', 'Zàijiàn!'),
+    # ---- Lời khen (02/12/2026): tra CC-CEDICT/pypinyin, nguồn ChineseClass101, một người rà độc lập; xem Project: claude/LoiCo_TiengTrung_ChoDuyet.md
+    'k_excellent': ('Excellent!', '太棒了！', 'Tài bàng le!'),
+    'k_awesome': ('Awesome!', '真厉害！', 'Zhēn lìhai!'),
+    'k_nice': ('Nice!', '不错！', 'Búcuò!'),
+    'k_right': ('That\'s right!', '对了！', 'Duì le!'),
+    'k_exactly': ('Exactly!', '没错！', 'Méi cuò!'),
+    'k_perfect': ('Perfect!', '全对！', 'Quán duì!'),
+    'k_smart': ('So smart!', '真聪明！', 'Zhēn cōngming!'),
+    'k_said': ('You said it so well!', '说得真好！', 'Shuō de zhēn hǎo!'),
+    'k_loud': ('Loud and clear!', '声音又大又清楚！', 'Shēngyīn yòu dà yòu qīngchu!'),
+    'k_listen': ('You listened so carefully!', '听得真认真！', 'Tīng de zhēn rènzhēn!'),
+    'k_sit': ('You\'re sitting so nicely!', '坐得真好！', 'Zuò de zhēn hǎo!'),
+    'k_again1': ('It\'s OK. Try again!', '没关系，再试一次！', 'Méi guānxi, zài shì yí cì!'),
+    'k_again2': ('So close! Try again!', '差一点点，再来一次！', 'Chà yìdiǎndiǎn, zài lái yí cì!'),
+    'k_keep': ('Keep going!', '加油！', 'Jiāyóu!'),
+    'k_can': ('You can do it!', '你可以的！', 'Nǐ kěyǐ de!'),
+    'k_hard': ('You\'re working so hard!', '你真努力！', 'Nǐ zhēn nǔlì!'),
+    'k_better': ('You\'re getting better!', '你进步了！', 'Nǐ jìnbù le!'),
+    'k_team': ('You worked so well together!', '大家一起做得真好！', 'Dàjiā yìqǐ zuò de zhēn hǎo!'),
+    'k_five': ('Give me five!', '来，击掌！', 'Lái, jīzhǎng!'),
+    'k_thumb': ('Thumbs up!', '给你点个赞！', 'Gěi nǐ diǎn ge zàn!'),
+    'k_thanks': ('Thank you, everyone!', '谢谢大家！', 'Xièxie dàjiā!'),
+    'k_n1': ('[name], you\'re great!', '[name]，你真棒！', '[name], nǐ zhēn bàng!'),
+    'k_n2': ('[name], you did it!', '[name]，你做到了！', '[name], nǐ zuòdào le!'),
 }
 
 PHASE_ID = {'🚪': 'cho', '🎵': 'hat', '🎡': 'intro', '🗣️': 'noi', '⚡': 'on', '✈️': 'tone', '📖': 'dtc', '🐉': 'boss', '🧩': 'xep', '🔁': 'cn', '🏅': 'badge'}
@@ -84,7 +108,7 @@ def say(i):
 
 
 def build(key, D):
-    """Trả {mã phần: [mục]}; mục = {lb, nt, say:[{en,zh,py}], vi}. 'chung' là các câu dùng suốt buổi."""
+    """Trả {mã phần: [mục]}; mục = {lb, nt, say:[{en,zh,py}], vi}. 'chung' là các câu dùng suốt buổi; 'khen' là bộ lời khen."""
     I = D['INTRO']
 
     def chao(ask):
@@ -157,7 +181,12 @@ def build(key, D):
     add('chung', 'Mời nghe', ['g1', 'g12'])
     add('chung', 'Mời nói', ['g2', 'g3'])
     add('chung', 'Cần nghe lại', ['g6'])
-    add('chung', 'Khen', ['g4', 'g5', 'g11'])
     add('chung', 'Bé chưa nói được', ['p3e'])
     add('chung', 'Cần chờ', ['g9'])
+    # 'khen': bộ lời khen, hiện ở mọi phần của màn cô và thành thẻ riêng ở trang hướng dẫn
+    add('khen', 'Khi con trả lời đúng', ['g4', 'g5', 'k_excellent', 'k_awesome', 'k_nice', 'k_right', 'k_exactly', 'k_perfect', 'k_smart'])
+    add('khen', 'Khi con nói, nghe, ngồi tốt', ['k_said', 'k_loud', 'k_listen', 'k_sit'])
+    add('khen', 'Khi con chưa đúng, cần cố gắng', ['k_again1', 'k_again2', 'k_keep', 'k_can', 'k_hard', 'k_better'])
+    add('khen', 'Khen cả lớp', ['p11b', 'k_team', 'g11', 'k_five', 'k_thumb', 'k_thanks'])
+    add('khen', 'Khen một bạn', ['k_n1', 'k_n2'], nt='([name] là tên bé)')
     return out
