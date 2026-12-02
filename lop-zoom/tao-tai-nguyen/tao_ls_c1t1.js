@@ -1,0 +1,121 @@
+/* Sinh lop-zoom/lz-ls-c1t1.js – nội dung Lớp Zoom Little Seed · Chặng 1 · Zoom 1 "Chào hỏi – Một ngày của Bông".
+   Nội dung lấy đúng ngày 1–6 của chặng 1 (cuoc-thi-mua-3/bai-ls/little-seed-data.js): chào buổi sáng, chào mẹ, mèo con, cô giáo,
+   bạn, tạm biệt – hẹn ngày mai, chào ba, cún con, chúc ngủ ngon. Ngày 6 là cả truyện "Bông's Day".
+   Chạy: node lop-zoom/tao-tai-nguyen/tao_ls_c1t1.js  (báo lỗi nếu thiếu tranh, giọng hoặc nội dung chưa hợp lệ) */
+const path = require('path');
+const { bank, build, REPO } = require('./lib');
+const b = bank(path.join(REPO, 'cuoc-thi-mua-3', 'bai-ls', 'little-seed-data.js'), 6);
+const V = (en, zh) => b.card(en, zh, { v: true }), C = (en, zh) => b.card(en, zh), S = (d, i) => b.scene(d, i);
+
+/* ---------- từ, cụm, câu (khớp thẻ học ngày 1–5) ---------- */
+const W = {
+  // từ có 3 kiểu vẽ (_l1 _l2 _l3), cùng một bộ tranh với web học
+  hello: V('hello', '你好'), goodbye: V('goodbye', '再见'), mommy: V('mommy', '妈妈'), daddy: V('daddy', '爸爸'), kitten: V('kitten', '小猫'),
+  puppy: V('puppy', '小狗'), teacher: V('teacher', '老师'), friend: V('friend', '朋友'), everyone: V('everyone', '大家'),
+  // cụm (một tranh cố định)
+  gm: C('good morning', '早上好'), gn: C('good night', '晚安'), lg: C("Let's go!", '走吧'),
+  boy: C('boy', '男孩'), girl: C('girl', '女孩'), tmr: C('tomorrow', '明天'),
+  // câu trong truyện (tranh cảnh truyện)
+  s_gm: S(1, 0),    // Good morning, mommy!
+  s_bk: S(1, 3),    // Goodbye, kitten!
+  s_ht: S(2, 0),    // Hello, teacher!
+  s_hf: S(3, 2),    // Hello, friend!
+  s_ba: S(4, 1),    // Goodbye, all! See you tomorrow!
+  s_hd: S(5, 0),    // Hello, daddy!
+  s_hp: S(5, 3),    // Hello, puppy!
+  s_gp: S(5, 5),    // Good night, puppy!
+};
+
+/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 nhìn chữ). Trong một câu chỉ dùng tranh cùng bộ vẽ,
+   không đặt cạnh nhau các tranh giống nhau (hello, friend, everyone đều là thỏ và gấu). ---------- */
+const QUIZ = [
+  { k: 'mommy', l: 'en', o: ['daddy', 'mommy', 'kitten'] },
+  { k: 'teacher', l: 'zh', o: ['teacher', 'puppy', 'mommy'] },
+  { k: 'goodbye', l: 'en', o: ['hello', 'kitten', 'goodbye'] },
+  { k: 'kitten', l: 'zh', o: ['puppy', 'kitten', 'daddy'] },
+  { k: 'daddy', l: 'doc', chu: '爸爸', a: 'zh', o: ['mommy', 'daddy', 'teacher'] },
+  { k: 'puppy', l: 'en', o: ['puppy', 'teacher', 'goodbye'] },
+  { k: 'hello', l: 'zh', o: ['goodbye', 'hello', 'kitten'] },
+  { k: 'teacher', l: 'en', o: ['mommy', 'kitten', 'teacher'] },
+  { k: 'daddy', l: 'zh', o: ['daddy', 'puppy', 'mommy'] },
+  { k: 'teacher', l: 'doc', chu: '老师', a: 'zh', o: ['kitten', 'teacher', 'puppy'] },
+];
+
+/* ---------- Máy bay thanh điệu: từ hai chữ, thanh đầu + thanh sau đều rõ (bỏ từ có thanh nhẹ và biến điệu: 妈妈, 你好, 小狗…).
+   Con chọn đường bay hai chặng của cả từ. t = thứ tự (1–4) của đường bay đúng trong o. Mã = thanh đầu×10 + thanh sau. ---------- */
+const TONES = [
+  { k: 'goodbye', c: '再见', py: 'zàijiàn', p0: 'zaijian', o: [14, 44, 21, 11], t: 2 },
+  { k: 'teacher', c: '老师', py: 'lǎoshī', p0: 'laoshi', o: [31, 12, 41, 22], t: 1 },
+  { k: 'boy', c: '男孩', py: 'nánhái', p0: 'nanhai', o: [12, 31, 22, 41], t: 3 },
+  { k: 'everyone', c: '大家', py: 'dàjiā', p0: 'dajia', o: [11, 13, 24, 41], t: 4 },
+  { k: 'tmr', c: '明天', py: 'míngtiān', p0: 'mingtian', o: [41, 21, 14, 11], t: 2 },
+  { k: 'gn', c: '晚安', py: 'wǎn’ān', p0: 'wanan', o: [11, 13, 31, 41], t: 3 },
+  { k: 'girl', c: '女孩', py: 'nǚhái', p0: 'nvhai', o: [32, 23, 12, 41], t: 1 },
+];
+const TONE_TIP = 'Từ hai chữ: con chọn đường bay của <b>cả hai tiếng</b> (tiếng đầu bay rồi tiếng sau bay tiếp). 再见 (hai tiếng đều lao xuống), 老师 (lượn rồi ngang), 男孩 (lên rồi lên), 大家 (xuống rồi ngang), 明天 (lên rồi ngang), 晚安 (lượn rồi ngang), 女孩 (lượn rồi lên).';
+
+/* ---------- Đọc theo cô (8 lượt): đọc theo EN rồi ZH, rồi chọn tranh; lượt chẵn hỏi tiếng Anh, lượt lẻ hỏi tiếng Trung ---------- */
+const DTC = [
+  { k: 'teacher', l: 'en', o: ['teacher', 'mommy', 'puppy'] },
+  { k: 'puppy', l: 'zh', o: ['daddy', 'puppy', 'kitten'] },
+  { k: 'mommy', l: 'en', o: ['mommy', 'teacher', 'goodbye'] },
+  { k: 'kitten', l: 'zh', o: ['puppy', 'kitten', 'daddy'] },
+  { k: 'goodbye', l: 'en', o: ['goodbye', 'hello', 'kitten'] },
+  { k: 'daddy', l: 'zh', o: ['mommy', 'daddy', 'teacher'] },
+  { k: 's_gp', l: 'en', o: ['s_hd', 's_gp', 's_gm'] },
+  { k: 's_hd', l: 'zh', o: ['s_hd', 's_gp', 's_gm'] },
+];
+
+/* ---------- Nói theo cô: từ → cụm → câu (16 mục, khoảng 4 phút) ---------- */
+const NOI = [].concat(
+  ['hello', 'goodbye', 'mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'friend'].map(k => ({ k, g: 'tu' })),
+  ['gm', 'gn', 'lg'].map(k => ({ k, g: 'cum' })),
+  ['s_gm', 's_ht', 's_hf', 's_ba', 's_gp'].map(k => ({ k, g: 'cau' })));
+
+/* ---------- Truyện "Một ngày của Bông": 8 cảnh, đúng giọng nhân vật của web học, mỗi cảnh một tranh khác hẳn nhau ---------- */
+const STORY = [S(1, 0), S(1, 3), S(2, 0), S(3, 2), S(4, 1), S(5, 0), S(5, 3), S(5, 5)];
+const XEP = [
+  { title: 'Một ngày của Bông (phần 1): chào mẹ, đến lớp', from: 'en', to: 'zh', s: [0, 1, 2, 3] },
+  { title: 'Một ngày của Bông (phần 2): tạm biệt cô, về nhà', from: 'zh', to: 'en', s: [4, 5, 6, 7] },
+];
+const GIFTS = [{ s: 1, from: 'en' }, { s: 3, from: 'zh' }, { s: 5, from: 'en' }, { s: 7, from: 'zh' }];
+
+/* ---------- Cô nói, con nói tiếng kia: mỗi bạn một tranh, 2 câu trong bài ---------- */
+const CN = [
+  { im: S(1, 0).im, lines: [S(1, 0), S(1, 2)] },   // Good morning, mommy! · Goodbye, mommy!
+  { im: S(2, 0).im, lines: [S(2, 0), S(2, 1)] },   // Hello, teacher! · Hello, Bông!
+  { im: S(3, 2).im, lines: [S(3, 2), S(4, 3)] },   // Hello, friend! · Goodbye, friend!
+  { im: S(4, 1).im, lines: [S(4, 0), S(4, 1)] },   // Goodbye, teacher! · Goodbye, all! See you tomorrow!
+  { im: S(5, 0).im, lines: [S(5, 0), S(5, 1)] },   // Hello, daddy! · Hello, Bông!
+  { im: S(5, 5).im, lines: [S(5, 3), S(5, 5)] },   // Hello, puppy! · Good night, puppy!
+];
+
+/* ---------- Chào bạn mới: bạn được quay trúng đóng vai cô giáo ---------- */
+const al = (o) => ({ t: o.en, a: o.ea }), zl = (o) => ({ t: o.zh, a: o.za });
+const INTRO = {
+  vai: 'Con đóng vai cô giáo nhé!',
+  lb: ['Chào cô', 'Tạm biệt cô'], ve: ['chào cô', 'tạm biệt cô'],
+  ask: { en: al(S(2, 0)), zh: zl(S(2, 0)) },           // Hello, teacher! / 老师，你好！
+  model: { en: al(S(3, 0)), zh: zl(S(3, 0)) },         // Hello, everyone! / 大家好！
+  dad: {
+    ask: { en: al(S(4, 0)), zh: zl(S(4, 0)) },         // Goodbye, teacher! / 老师，再见！
+    model: { en: al(S(4, 1)), zh: zl(S(4, 1)) }        // Goodbye, all! See you tomorrow! / 大家再见！明天见！
+  },
+  tip: 'Mỗi lượt cô quay chọn một bạn. Bạn được chọn <b>đóng vai cô giáo</b> đứng trước lớp: cả lớp chào "<b>Hello, teacher!</b>" (hoặc tạm biệt "Goodbye, teacher!"), bạn nói lại như cô trong bài: <b>Hello, everyone!</b> / <b class="zh">大家好！</b> (hoặc <b>Goodbye, all! See you tomorrow!</b> / <b class="zh">大家再见！明天见！</b>). Nên xen kẽ hai nút. Con nói tiếng nào cũng khen; con nói được thì cô mời nói thêm tiếng kia, hoặc cô nói cùng con. Không sửa lỗi riêng, chưa nói được thì cả lớp nói cùng bạn.'
+};
+
+/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm) ---------- */
+const BOSS = {
+  story: '⚔️ Rồng Lửa nghịch ngợm muốn làm lẫn lộn lời chào của Bông! Cả lớp tiếp sức cho anh hùng Bông nhé!',
+  cats: {
+    words: ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello'],
+    sents: ['s_gm', 's_bk', 's_ht', 's_hf', 's_hd', 's_hp', 's_gp'],
+  },
+  ask: [['words', ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello']], ['sents', ['s_gm', 's_bk', 's_ht', 's_hf', 's_hd', 's_hp', 's_gp']]],
+  doc: [['daddy', 'words'], ['mommy', 'words'], ['teacher', 'words'], ['kitten', 'words']],
+};
+
+build({
+  id: 'ls-c1t1', file: 'lz-ls-c1t1.js', generator: 'tao_ls_c1t1.js', tieuDe: 'Little Seed · Chặng 1 · Zoom 1 "Chào hỏi – Một ngày của Bông"',
+  W, QUIZ, TONES, TONE_TIP, DTC, NOI, STORY, STORY_TITLE: 'Một ngày của Bông', GIFTS, XEP, CN, INTRO, BOSS, miss: b.miss,
+});

@@ -30,6 +30,7 @@ Tách từ kho `Anh-Trung-Kids-CES/hoc.mot.lan.duoc.hai.ngon.ngu` ngày 21/11/20
 - `cuoc-thi-mua-3/` – web cuộc thi (khung), `bai-ls/`, `bai-sd/` – bộ chạy bài 99 ngày (sinh từ kho gốc, đừng sửa tay), `quan-tri/` – trang quản trị, `bang-dieu-khien/` – Bảng điều khiển PIN.
 - `apps-script/` – máy chủ (Code.gs, QuanTri.gs, Pin.gs) và `HUONG-DAN.md` cách bật.
 - `little-seed/`, `seedling/`, `xem-truoc/`, `chuong-trinh/ve48/`, `lop-zoom/vendor/` – chỉ có tranh, giọng, thư viện mà bài dùng.
+- `lop-zoom/` – Lớp Zoom cùng cô (buổi 40 phút cuối tuần 1 của mỗi chặng): màn cô `co.html`, bé vào `index.html`, `huong-dan.html`, cách sinh nội dung ở `lop-zoom/README.md`.
 
 ## Lấy bài mới từ web lớp offline (khi web Little Seed / Seedling gốc vừa sửa)
 ```
