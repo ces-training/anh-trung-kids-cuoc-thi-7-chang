@@ -28,19 +28,19 @@ const W = {
   s_gp: S(5, 5),    // Good night, puppy!
 };
 
-/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 nhìn chữ). Trong một câu chỉ dùng tranh cùng bộ vẽ,
+/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ). Trong một câu chỉ dùng tranh cùng bộ vẽ,
    không đặt cạnh nhau các tranh giống nhau (hello, friend, everyone đều là thỏ và gấu). ---------- */
 const QUIZ = [
   { k: 'mommy', l: 'en', o: ['daddy', 'mommy', 'kitten'] },
   { k: 'teacher', l: 'zh', o: ['teacher', 'puppy', 'mommy'] },
   { k: 'goodbye', l: 'en', o: ['hello', 'kitten', 'goodbye'] },
   { k: 'kitten', l: 'zh', o: ['puppy', 'kitten', 'daddy'] },
-  { k: 'daddy', l: 'doc', chu: '爸爸', a: 'zh', o: ['mommy', 'daddy', 'teacher'] },
+  { k: 'daddy', l: 'doc', chu: '爸爸', a: 'zh', nghe: true, o: ['mommy', 'daddy', 'teacher'] },
   { k: 'puppy', l: 'en', o: ['puppy', 'teacher', 'goodbye'] },
   { k: 'hello', l: 'zh', o: ['goodbye', 'hello', 'kitten'] },
   { k: 'teacher', l: 'en', o: ['mommy', 'kitten', 'teacher'] },
   { k: 'daddy', l: 'zh', o: ['daddy', 'puppy', 'mommy'] },
-  { k: 'teacher', l: 'doc', chu: '老师', a: 'zh', o: ['kitten', 'teacher', 'puppy'] },
+  { k: 'teacher', l: 'doc', chu: '老师', a: 'zh', nghe: true, o: ['kitten', 'teacher', 'puppy'] },
 ];
 
 /* ---------- Máy bay thanh điệu: từ hai chữ, thanh đầu + thanh sau đều rõ (bỏ từ có thanh nhẹ và biến điệu: 妈妈, 你好, 小狗…).

@@ -432,7 +432,7 @@ function vCn(st, seats) {
 function vQuiz(st, seats) {
   const i = Math.min(QUIZ.length - 1, st.i || 0), q = QUIZ[i], qid = `on_${i}_${st.run || 0}`, rv = st.step === 'rv';
   const ans = quizAns(q), my = myAnswer(qid), lang = quizLang(q), a = quizAudio(q);
-  const flag = q.nghe ? '中文 · nhìn chữ' : { en: 'English', zh: '中文', doc: 'Nhìn chữ' }[lang];
+  const flag = q.nghe ? '中文 · nghe và nhìn chữ' : { en: 'English', zh: '中文', doc: 'Nhìn chữ' }[lang];
   const key = ['on', i, st.run || 0, rv ? 1 : 0, my ? my.c : '-'].join('|');
   const prompt = q.l === 'doc' ? `<div class="chu ${/[a-z]/i.test(q.chu) ? 'latin' : 'zh'}">${esc(q.chu)}</div>${q.nghe ? `<button class="say zh" data-play><span class="ic">🔊</span><span>Nghe</span></button>` : ''}`
     : `<button class="say ${q.l}" data-play><span class="ic">🔊</span>${rv && CHIEU ? `<span class="${q.l}">${esc(txt(q.k, q.l))}</span>` : '<span>Nghe</span>'}</button>`;

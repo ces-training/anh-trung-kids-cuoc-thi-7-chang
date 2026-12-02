@@ -25,18 +25,18 @@ const W = {
   s_tmr: C('See you tomorrow!', '明天见'),
 };
 
-/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 nhìn chữ). Không đặt cạnh nhau các tranh dễ nhầm
+/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ). Không đặt cạnh nhau các tranh dễ nhầm
    (chân – đầu gối, bàn chân – ngón chân, tóc – đầu; cảnh có cô Lan – cảnh cô Lan một mình). ---------- */
 const QUIZ = [
   { k: 'head', l: 'en', o: ['head', 'knee', 'nose'] },
   { k: 'eyes', l: 'zh', o: ['nose', 'eyes', 'mouth'] },
   { k: 'sorry', l: 'en', o: ['sorry', 'kids', 'lan'] },
   { k: 'arm', l: 'zh', o: ['finger', 'arm', 'ears'] },
-  { k: 'head', l: 'doc', chu: '头', a: 'zh', o: ['mouth', 'head', 'feet'] },
+  { k: 'head', l: 'doc', chu: '头', a: 'zh', nghe: true, o: ['mouth', 'head', 'feet'] },
   { k: 'gm', l: 'zh', o: ['gm', 'sorry', 'kids'] },
   { k: 'shoulder', l: 'en', o: ['shoulder', 'finger', 'toe'] },
   { k: 'leg', l: 'zh', o: ['hair', 'leg', 'ears'] },
-  { k: 'ears', l: 'doc', chu: '耳朵', a: 'zh', o: ['ears', 'eyes', 'nose'] },
+  { k: 'ears', l: 'doc', chu: '耳朵', a: 'zh', nghe: true, o: ['ears', 'eyes', 'nose'] },
   { k: 'knee', l: 'en', o: ['head', 'knee', 'feet'] },
 ];
 

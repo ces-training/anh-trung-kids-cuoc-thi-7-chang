@@ -76,7 +76,7 @@ function build(cfg) {
     const ims = ks.filter(k => W[k]).map(k => picOf(k)); if (new Set(ims).size < ims.length) miss.push('Rồng Lửa nhóm ' + cn + ': trùng tranh');
   });
   B.ask.forEach(([cn, ks]) => ks.forEach(k => ['en', 'zh'].forEach(l => items.push({ k, l, cat: B.cats[cn] }))));
-  (B.doc || []).forEach(([k, cn]) => { has(k); items.push({ k, l: 'doc', chu: W[k] ? W[k].zh : '', cat: B.cats[cn] }); });
+  (B.doc || []).forEach(([k, cn]) => { has(k); items.push({ k, l: 'doc', chu: W[k] ? W[k].zh : '', nghe: true, cat: B.cats[cn] }); });
   items.forEach(it => { if (it.cat.indexOf(it.k) < 0) miss.push('Rồng Lửa: ' + it.k + ' không nằm trong nhóm của nó'); });
   /* dải truyện */
   cfg.STORY.forEach((s, i) => { if (!s.im || !s.ea || !s.za) miss.push('truyện cảnh ' + (i + 1) + ' thiếu tranh/giọng'); });
