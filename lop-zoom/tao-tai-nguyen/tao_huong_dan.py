@@ -125,56 +125,60 @@ def mach(L, S):
 
     ph = []
 
-    ten_be = '<i>[tên bé]</i>'
+    ten_be = '<i>[name]</i>'
     vai = hai('cô giáo', 'cô Lan')
-    cau_chao = hai('<b>%s</b>' % e(L['INTRO']['ask']['en']['t']), '<b>%s</b>' % e(S['INTRO']['ask']['en']['t']))
-    cau_tam_biet = hai('<b>%s</b>' % e(L['INTRO']['dad']['ask']['en']['t']), '<b>%s</b>' % e(S['INTRO']['dad']['ask']['en']['t']))
+    # lời cô nói với các con: tiếng Anh (viết 1 lần, theo khoá ở chỗ cần); lời nói với ba mẹ: tiếng Việt
+    def en(t):
+        return '<span class="en">“%s”</span>' % t
+    ba_me = '<b>Với ba mẹ (tiếng Việt):</b> '
+    cau_chao = hai(en('Everyone, say: %s' % e(L['INTRO']['ask']['en']['t'])), en('Everyone, say: %s' % e(S['INTRO']['ask']['en']['t'])))
+    cau_tam_biet = hai(en('Now let\'s say goodbye. Everyone, say: %s' % e(L['INTRO']['dad']['ask']['en']['t'])), en('Now let\'s say goodbye. Everyone, say: %s' % e(S['INTRO']['dad']['ask']['en']['t'])))
+    ban_la = hai(en('Now [name] is our teacher!'), en('Now [name] is Mrs Lan!'))
 
-    # Lời cô nói với các con ở từng phần (tiếng Việt, ngắn, theo "3 KHÔNG": không ép, không chê, không so sánh)
+    # Lời cô nói theo từng phần. Nguyên tắc "3 KHÔNG": không chê, không so sánh, không gọi tên bé chưa đúng.
     LOI = {
-        '🚪': ['“Chào các con! Con nghe thấy cô không? Con vẫy tay cho cô xem nào.”',
-               '“Ba mẹ giúp con bật loa nhé. Máy thứ hai mở trang lớp, con gõ tên con vào.”',
-               '“Khi cô nói thì con tắt mic nhé. Đến lượt con nói, cô sẽ mời.”',
-               '“Mình chờ thêm các bạn một chút. Cả lớp vẫy tay chào nhau nào!”'],
-        '🎵': ['Trước bài: “Cả lớp đứng lên nào! Cô hát, con làm động tác theo cô nhé.”',
-               'Trong bài: “<b class="zh">你好</b> — vẫy tay! <b class="zh">早上好</b> — giơ tay như mặt trời mọc! <b class="zh">晚上好</b> — áp hai tay lên má!”',
-               'Sau bài: “Giỏi quá! Cả lớp cùng chào nhau nào: Hello! <b class="zh">你好！</b>”'],
-        '🎡': ['Mở vòng quay: “Bây giờ có một bạn làm ' + vai + '! Cô quay vòng quay nhé… Đến lượt bạn ' + ten_be + '!”',
-               'Cả lớp chào: “Cả lớp chào ' + vai + ' nào: ' + cau_chao + '”',
-               'Với bạn được chọn: “' + ten_be + ' ơi, con nghe mẫu trên máy con rồi chào lại cả lớp nhé.”',
-               'Lúc tạm biệt: “Bây giờ là lúc tạm biệt nhé. Cả lớp nói: ' + cau_tam_biet + '”',
-               'Bạn chưa nhớ: “Không sao, cô nói cùng con nhé.” Xong lượt: “Cả lớp vỗ tay cho bạn ' + ten_be + ' nào!”'],
-        '🗣️': ['“Cô đọc trước, con nói theo. Nghe tiếng “tách” là đến lượt con nhé!”',
-               '“Cả lớp cùng nói nào!”',
-               'Con nói nhỏ: “Nói to hơn một chút nào, cô chưa nghe thấy!”  Cần nghe lại: “Một lần nữa nhé.” (bấm 🔁 Đọc lại)',
-               'Mời một bạn: “Bạn ' + ten_be + ' nói cho cả lớp nghe nhé.”  Chuyển mục: “Giỏi lắm! Mình sang từ tiếp theo.”'],
-        '⚡': ['“Nghe kỹ nhé, rồi chạm vào tranh đúng.”',
-               'Chờ các con: “Con chọn xong thì chờ cô một chút nhé.”  Hiện đáp án: “Cả lớp cùng xem đáp án nào… Đúng rồi!”',
-               'Câu có chữ: “Câu này con vừa nghe vừa nhìn chữ. Con không cần đọc chữ, cứ nghe rồi chọn tranh nhé.”',
-               'Nhiều bé chưa đúng: “Không sao, mình nghe lại một lần nữa nhé.” (bấm ↺ Hỏi lại câu này)',
-               'Bé dùng 1 máy: “Con giơ 1, 2 hoặc 3 ngón tay cho cô: tranh số mấy?”'],
-        '✈️': ['Hiện chữ: “Chữ này bay theo đường nào? Con nghe, nhìn dấu trên chữ rồi chọn đường bay nhé.”',
-               'Gợi bốn đường bay: “Bay ngang… bay lên… lượn xuống rồi lên… lao xuống!” (tay vẽ theo từng đường)',
-               'Hiện đáp án: “Cả lớp đưa tay bay theo, nói theo nhé!”',
-               'Bay bằng tay: “Con giơ ngón trỏ lên, đếm 3-2-1, nghe “tách” thì bay nhé.”  Chưa giống: “Không sao, mình bay lại cùng cô.”'],
-        '📖': ['Bước ①: “Nghe cô Hươu đọc, con đọc theo nhé: tiếng Anh trước, rồi tiếng Trung.”',
-               'Bước ②: “Bây giờ cô Hươu đọc lại một lần nữa. Con nghe rồi chạm vào tranh đúng nào.”',
-               'Hiện đáp án: “Đúng rồi! Cả lớp nói lại cùng cô nào.”  Mời một bạn: “Bạn nào muốn đọc cho cả lớp nghe?”'],
-        '🐉': ['Bắt đầu: “Rồng Lửa đến rồi! Cả lớp cùng đánh bại rồng nào!”',
-               '“Ba mẹ tắt tiếng Zoom của con giúp cô. Con nghe thật kỹ, chạm tranh đúng thật nhanh!”',
-               'Giữa trận: “Rồng nổi giận rồi! Cả lớp tiếp sức kéo rồng lại nào!”',
-               'Hết giờ: “Hết giờ! Cả lớp thắng rồng rồi, vỗ tay nào!”'],
-        '🧩': ['Nghe truyện: “Cả lớp ngồi yên nghe truyện nhé.”',
-               'Xếp tranh: “Bây giờ con xếp các tranh theo đúng thứ tự câu chuyện nhé.”  Chờ: “Ai xếp xong rồi? Cô chờ thêm một chút.”',
-               'Hiện đáp án: “Mình xem thứ tự đúng nào. Cảnh 1… cả lớp nói theo cô.”',
-               'Sang lượt 2: “Lần này con nghe tiếng Trung, tranh có lời tiếng Anh nhé.”'],
-        '🔁': ['Gọi bạn: “' + ten_be + ' ơi, đến lượt con! Nhìn tranh, nghe cô nói nhé.”',
-               'Nêu luật chơi: “Cô nói tiếng Anh, con nói tiếng Trung.” Đổi chiều: “Lần này cô nói tiếng Trung, con nói tiếng Anh nhé.”',
-               'Bạn chưa nhớ: “Không sao, cô nói cùng con.”  Cả lớp giúp bạn: “Cả lớp nghe đáp án nào.” (bấm 👂 Hiện câu)',
-               'Xong lượt: “Cả lớp vỗ tay cho bạn ' + ten_be + ' nào!”'],
-        '🏅': ['“Cả lớp nhìn màn hình nào: hôm nay mình có những huy hiệu gì?”',
-               '“Hôm nay cả lớp giỏi lắm! Cô khen cả nhóm!”',
-               'Chào tạm biệt: “Các con vào web cuộc thi học ngày 7 nhé. Goodbye! <b class="zh">再见！</b>”'],
+        '🚪': [en('Hello, everyone! Can you hear me? Wave to me!'),
+               ba_me + '“Ba mẹ giúp con bật loa nhé. Máy thứ hai mở trang lớp, con gõ tên con vào. Khi cô nói thì con tắt mic nhé, đến lượt con nói cô sẽ mời.”',
+               en('Let\'s wait for our friends. Let\'s wave to each other!')],
+        '🎵': ['Trước bài: ' + en('Stand up! Let\'s sing and move!'),
+               'Trong bài: ' + en('<b class="zh">你好</b> — wave! <b class="zh">早上好</b> — raise your hands like the sun! <b class="zh">晚上好</b> — put your hands on your cheeks!'),
+               'Sau bài: ' + en('Great! Let\'s say hello to each other! Hello! <b class="zh">你好！</b>')],
+        '🎡': ['Mở vòng quay: ' + ban_la + ' (đến lượt bạn ' + ten_be + ')',
+               'Cả lớp chào: ' + cau_chao,
+               'Với bạn được chọn: ' + en('[name], listen, then say it to everyone.') + ' (bạn nghe mẫu trên máy mình)',
+               'Lượt tạm biệt: ' + cau_tam_biet,
+               'Bạn chưa nhớ: ' + en('It\'s OK. I\'ll say it with you.') + ' Xong lượt: ' + en('Let\'s clap for [name]!')],
+        '🗣️': [en('I say first, then you say it after me. Listen for the click, then it\'s your turn!'),
+               en('Say it together!'),
+               'Con nói nhỏ: ' + en('Louder, please!') + '  Cần nghe lại: ' + en('Again, please!') + ' (bấm 🔁 Đọc lại)',
+               'Mời một bạn: ' + en('[name], say it for the class!') + '  Chuyển mục: ' + en('Well done! Next one!')],
+        '⚡': [en('Listen carefully, then tap the right picture.'),
+               'Chờ các con: ' + en('Have you chosen? Wait a moment.') + '  Hiện đáp án: ' + en('Let\'s check the answer. Yes!'),
+               'Câu có chữ: ' + en('Look and listen, then choose.'),
+               'Nhiều bé chưa đúng: ' + en('That\'s OK. Let\'s listen again.') + ' (bấm ↺ Hỏi lại câu này)',
+               'Bé dùng 1 máy: ' + en('Show me with your fingers: one, two or three?')],
+        '✈️': ['Hiện chữ: ' + en('Which way does the plane fly? Listen and look at the tone mark, then choose.'),
+               'Gợi bốn đường bay: ' + en('Fly flat… fly up… dip and rise… dive down!') + ' (tay vẽ theo từng đường)',
+               'Hiện đáp án: ' + en('Let\'s fly with our hands! Say it with me!'),
+               'Bay bằng tay: ' + en('Point your finger, count 3, 2, 1, then fly!') + '  Chưa giống: ' + en('It\'s OK. Let\'s fly again together.')],
+        '📖': ['Bước ①: ' + en('Listen to the teacher, then say it after her: English first, then Chinese.'),
+               'Bước ②: ' + en('Listen again, then tap the right picture.'),
+               'Hiện đáp án: ' + en('Yes! Let\'s say it together.') + '  Mời một bạn: ' + en('Who wants to read to the class?')],
+        '🐉': ['Bắt đầu: ' + en('The Fire Dragon is here! Let\'s beat it together!'),
+               ba_me + '“Ba mẹ tắt tiếng Zoom của con giúp cô nhé.”  Với các con: ' + en('Listen carefully and choose fast!'),
+               'Giữa trận: ' + en('The dragon is angry! Pull it back together!'),
+               'Hết giờ: ' + en('Time\'s up! We won! Clap your hands!')],
+        '🧩': ['Nghe truyện: ' + en('Sit nicely. Let\'s listen to a story.'),
+               'Xếp tranh: ' + en('Put the pictures in order.') + '  Chờ: ' + en('Who\'s finished? Wait a moment.'),
+               'Hiện đáp án: ' + en('Let\'s check the order. Say it with me.'),
+               'Sang lượt 2: ' + en('This time, we listen in Chinese.')],
+        '🔁': ['Gọi bạn: ' + en('[name], your turn! Look at the picture and listen.'),
+               'Nêu luật: ' + en('I say English, you say Chinese.') + '  Đổi chiều: ' + en('I say Chinese, you say English.'),
+               'Bạn chưa nhớ: ' + en('It\'s OK. I\'ll say it with you.') + '  Cả lớp: ' + en('Let\'s listen to the answer together.') + ' (bấm 👂 Hiện câu)',
+               'Xong lượt: ' + en('Let\'s clap for [name]!')],
+        '🏅': [en('Look at the screen! We got badges!'),
+               en('Great job, everyone!'),
+               'Chào tạm biệt: ' + en('Let\'s learn Day 7 on the website! Goodbye! <b class="zh">再见！</b>')],
     }
 
     def phase(ic, ten, phut, rows, extra=''):
@@ -265,10 +269,10 @@ def mach(L, S):
   <div class="lv-switch" role="tablist" aria-label="Chọn khoá"><button data-lv="seed" class="on">🌱 Little Seed</button><button data-lv="canopy">🌳 Seedling</button></div>
   <div class="card"><h3>🗣 Câu cô dùng suốt buổi</h3>
     <div class="grid g2">
-      <ul class="loi"><li><b>Mời nghe:</b> “Nghe nhé!” · “Nghe kỹ nào!”</li><li><b>Mời nói:</b> “Con nói theo cô nhé.” · “Đến lượt con!”</li><li><b>Cần nghe lại:</b> “Một lần nữa nhé.”</li></ul>
-      <ul class="loi"><li><b>Khen:</b> “Giỏi quá!” · “Hay lắm!” · “Cả lớp vỗ tay nào!”</li><li><b>Bé chưa nói được:</b> “Không sao, cô nói cùng con.”</li><li><b>Cần chờ:</b> “Cô chờ con một chút nhé.”</li></ul>
+      <ul class="loi"><li><b>Mời nghe:</b> <span class="en">“Listen!”</span> · <span class="en">“Listen carefully!”</span></li><li><b>Mời nói:</b> <span class="en">“Say it with me!”</span> · <span class="en">“Your turn!”</span></li><li><b>Cần nghe lại:</b> <span class="en">“Again, please!”</span></li></ul>
+      <ul class="loi"><li><b>Khen:</b> <span class="en">“Great!”</span> · <span class="en">“Well done!”</span> · <span class="en">“Let's clap!”</span></li><li><b>Bé chưa nói được:</b> <span class="en">“It's OK. I'll say it with you.”</span></li><li><b>Cần chờ:</b> <span class="en">“Wait a moment.”</span></li></ul>
     </div>
-    <p class="small">Có thể xen câu tiếng Anh quen tai: Listen! · Say it with me! · Your turn! · Well done! · Again! Không chê, không so sánh, không gọi tên bé chưa đúng.</p></div>
+    <p class="small">Lời cô nói với các con dùng tiếng Anh; chỉ lời nhắc ba mẹ (loa, mic, tiếng Zoom) dùng tiếng Việt. Không chê, không so sánh, không gọi tên bé chưa đúng.</p></div>
   %s
 </section>''' % '\n  '.join(ph)
 
