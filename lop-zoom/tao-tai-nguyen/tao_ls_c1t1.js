@@ -5,13 +5,18 @@
 const path = require('path');
 const { bank, build, REPO } = require('./lib');
 const b = bank(path.join(REPO, 'cuoc-thi-mua-3', 'bai-ls', 'little-seed-data.js'), 6);
-const V = (en, zh) => b.card(en, zh, { v: true }), C = (en, zh) => b.card(en, zh), S = (d, i) => b.scene(d, i);
+const C = (en, zh) => b.card(en, zh), P = (en, zh, kieu) => b.card(en, zh, { s: kieu }), S = (d, i) => b.scene(d, i);
 
 /* ---------- từ, cụm, câu (khớp thẻ học ngày 1–5) ---------- */
 const W = {
-  // từ có 3 kiểu vẽ (_l1 _l2 _l3), cùng một bộ tranh với web học
-  hello: V('hello', '你好'), goodbye: V('goodbye', '再见'), kitten: V('kitten', '小猫'),
-  puppy: V('puppy', '小狗'), teacher: V('teacher', '老师'), friend: V('friend', '朋友'), everyone: V('everyone', '大家'),
+  // từ có 3 kiểu vẽ (_l1 _l2 _l3) ở web học; trong buổi Zoom mỗi từ dùng MỘT kiểu cố định, chọn sao cho các tranh không giống nhau
+  // (trước đây hello, friend, goodbye, everyone hay ra cùng cảnh thỏ và gấu nên con dễ nhầm):
+  hello: P('hello', '你好', 2),        // thỏ và gấu vẫy tay trong vườn
+  goodbye: P('goodbye', '再见', 2),    // bạn nhỏ vẫy tay trên xe buýt
+  friend: P('friend', '朋友', 1),      // hai bạn nhỏ nắm tay
+  everyone: P('everyone', '大家', 3),  // các bạn chơi ở sân chơi
+  teacher: P('teacher', '老师', 1),    // cô hươu trong lớp
+  kitten: P('kitten', '小猫', 2), puppy: P('puppy', '小狗', 3),
   // mẹ và ba của Bông: một tranh cố định (kiểu _l1, người thật như trong truyện Bông), không dùng thỏ / gấu
   mommy: C('mommy', '妈妈'), daddy: C('daddy', '爸爸'),
   // cụm (một tranh cố định)
@@ -29,7 +34,7 @@ const W = {
 };
 
 /* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ). Trong một câu chỉ dùng tranh cùng bộ vẽ,
-   không đặt cạnh nhau các tranh giống nhau (hello, friend, everyone đều là thỏ và gấu). ---------- */
+   tranh mỗi từ cố định nên không có hai tranh giống nhau trong một câu. ---------- */
 const QUIZ = [
   { k: 'mommy', l: 'en', o: ['daddy', 'mommy', 'kitten'] },
   { k: 'teacher', l: 'zh', o: ['teacher', 'puppy', 'mommy'] },

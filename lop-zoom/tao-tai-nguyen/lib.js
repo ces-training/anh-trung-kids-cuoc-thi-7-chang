@@ -31,7 +31,10 @@ function bank(dataFile, ngayToiDa) {
     const core = found.filter(x => !x.plus && x.nen !== 'PreB');
     if (!core.length) { miss.push('ngoài chương trình (chỉ có thẻ plus / PreB): ' + en + ' | ' + zh); return { en, zh, py: '', im: '', v: 0, ea: '', za: '' }; }
     const c = core.find(x => x.img && ex(rel(x.img))) || core[0];
-    return mk(c, en + '|' + zh, opt.v);
+    const r = mk(c, en + '|' + zh, opt.v);
+    /* opt.s: chọn một kiểu vẽ cố định (_l1/_l2/_l3) cho từ có 3 kiểu, để tranh các từ khác nhau không giống nhau */
+    if (opt.s && !opt.v) { const p = r.im.replace(/_l1\.webp$/, '_l' + opt.s + '.webp'); need('tranh ' + en + ' kiểu ' + opt.s, p); r.im = p; }
+    return r;
   }
   /* câu trong truyện: ngày d, thứ tự idx (đếm qua mọi bước "truyen" của ngày đó theo thứ tự xuất hiện) */
   function scene(d, idx) {
