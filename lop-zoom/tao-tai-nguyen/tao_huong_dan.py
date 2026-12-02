@@ -125,60 +125,131 @@ def mach(L, S):
 
     ph = []
 
-    ten_be = '<i>[name]</i>'
-    vai = hai('cô giáo', 'cô Lan')
-    # lời cô nói với các con: tiếng Anh (viết 1 lần, theo khoá ở chỗ cần); lời nói với ba mẹ: tiếng Việt
-    def en(t):
-        return '<span class="en">“%s”</span>' % t
+    # Lời cô nói với các con: tiếng Anh + tiếng Trung (kèm pinyin). Lời nhắc ba mẹ: tiếng Việt.
+    # Câu Trung mới đã tra CC-CEDICT/pypinyin, đối chiếu nguồn mở và có người rà độc lập (02/12/2026);
+    # xem Project: claude/LoiCo_TiengTrung_ChoDuyet.md. Chữ [name] là tên bé.
+    BI = {
+        'g1': ('Listen!', '听一听！', 'Tīng yi tīng!'),
+        'g2': ('Say it with me!', '跟我说！', 'Gēn wǒ shuō!'),
+        'g3': ('Your turn!', '轮到你了！', 'Lúndào nǐ le!'),
+        'g4': ('Great!', '真棒！', 'Zhēn bàng!'),
+        'g5': ('Well done!', '做得好！', 'Zuò de hǎo!'),
+        'g6': ('Again, please!', '请再说一遍。', 'Qǐng zài shuō yí biàn.'),
+        'g7': ('Louder, please!', '大声一点。', 'Dàshēng yìdiǎn.'),
+        'g8': ('It\'s OK.', '没关系。', 'Méi guānxi.'),
+        'g9': ('Wait a moment.', '等一等。', 'Děng yi děng.'),
+        'g10': ('Let\'s say it together.', '我们一起说。', 'Wǒmen yìqǐ shuō.'),
+        'g11': ('Clap your hands!', '拍拍手！', 'Pāipai shǒu!'),
+        'g12': ('Listen carefully!', '仔细听！', 'Zǐxì tīng!'),
+        'p1a': ('Hello, everyone! Can you hear me? Wave to me!', '大家好！你们听得见我吗？向我挥挥手！', 'Dàjiā hǎo! Nǐmen tīng de jiàn wǒ ma? Xiàng wǒ huīhui shǒu!'),
+        'p1b': ('Let\'s wait for the other kids.', '我们再等一等其他小朋友吧。', 'Wǒmen zài děng yi děng qítā xiǎopéngyǒu ba.'),
+        'p1c': ('Let\'s wave to each other!', '我们互相挥挥手！', 'Wǒmen hùxiāng huīhui shǒu!'),
+        'p2a': ('Stand up! Let\'s sing and move!', '站起来！我们一起唱歌，做动作！', 'Zhàn qǐlai! Wǒmen yìqǐ chànggē, zuò dòngzuò!'),
+        'p2b': ('Great! Let\'s say hello to each other!', '真棒！我们互相问好吧！', 'Zhēn bàng! Wǒmen hùxiāng wènhǎo ba!'),
+        'p3a_ls': ('Now [name] is our little teacher!', '现在[name]来当小老师！', 'Xiànzài [name] lái dāng xiǎo lǎoshī!'),
+        'p3a_sd': ('Now [name] is Mrs Lan!', '现在[name]来当Lan老师！', 'Xiànzài [name] lái dāng Lan lǎoshī!'),
+        'p3b': ('Everyone, say hello!', '大家一起打招呼！', 'Dàjiā yìqǐ dǎ zhāohu!'),
+        'p3c': ('Listen, then say it to everyone.', '听一听，再跟大家说。', 'Tīng yi tīng, zài gēn dàjiā shuō.'),
+        'p3d': ('Now let\'s say goodbye.', '现在我们说再见。', 'Xiànzài wǒmen shuō zàijiàn.'),
+        'p3e': ('It\'s OK. I\'ll say it with you.', '没关系，我和你一起说。', 'Méi guānxi, wǒ hé nǐ yìqǐ shuō.'),
+        'p3f': ('Let\'s clap for [name]!', '我们给[name]拍拍手！', 'Wǒmen gěi [name] pāipai shǒu!'),
+        'p4a': ('I say first, then you say it after me.', '我先说，你们跟着说。', 'Wǒ xiān shuō, nǐmen gēnzhe shuō.'),
+        'p4b': ('Say it together!', '大家一起说！', 'Dàjiā yìqǐ shuō!'),
+        'p4c': ('Next one!', '下一个！', 'Xià yí ge!'),
+        'p5a': ('Listen carefully, then tap the right picture.', '仔细听，然后点一下对的图片。', 'Zǐxì tīng, ránhòu diǎn yíxià duì de túpiàn.'),
+        'p5b': ('Have you chosen? We\'ll wait a moment.', '选好了吗？我们再等一等。', 'Xuǎn hǎo le ma? Wǒmen zài děng yi děng.'),
+        'p5c': ('Let\'s check the answer. Yes!', '我们来看答案。对啦！', 'Wǒmen lái kàn dá\'àn. Duì la!'),
+        'p5d': ('Look and listen, then choose.', '看一看，听一听，再选。', 'Kàn yi kàn, tīng yi tīng, zài xuǎn.'),
+        'p5e': ('That\'s OK. Let\'s listen again.', '没关系，我们再听一遍。', 'Méi guānxi, wǒmen zài tīng yí biàn.'),
+        'p5f': ('Show me with your fingers: is it one, two or three?', '用手指比一比：是一、二，还是三？', 'Yòng shǒuzhǐ bǐ yi bǐ: shì yī, èr, háishi sān?'),
+        'p6a': ('Which way does the plane fly? Listen and look, then choose.', '飞机怎么飞？听一听，看一看，再选一选。', 'Fēijī zěnme fēi? Tīng yi tīng, kàn yi kàn, zài xuǎn yi xuǎn.'),
+        'p6b': ('Fly flat… fly up… dip, then rise… dive down!', '平着飞，往上飞，先下后上，往下冲！', 'Píngzhe fēi, wǎng shàng fēi, xiān xià hòu shàng, wǎng xià chōng!'),
+        'p6c': ('Let\'s fly with our little hands!', '我们用小手飞一飞！', 'Wǒmen yòng xiǎoshǒu fēi yi fēi!'),
+        'p6d': ('Point one finger, count 3, 2, 1, then fly!', '伸出一根手指，三、二、一，开始飞！', 'Shēnchū yì gēn shǒuzhǐ, sān, èr, yī, kāishǐ fēi!'),
+        'p6e': ('It\'s OK. Let\'s fly again together.', '没关系，我们一起再飞一次。', 'Méi guānxi, wǒmen yìqǐ zài fēi yí cì.'),
+        'p7a': ('Listen to the teacher, then read after her.', '听老师读，然后跟着读。', 'Tīng lǎoshī dú, ránhòu gēnzhe dú.'),
+        'p7b': ('Listen again, then tap the right picture.', '再听一遍，然后点一下对的图片。', 'Zài tīng yí biàn, ránhòu diǎn yíxià duì de túpiàn.'),
+        'p7c': ('Yes! Let\'s say it together.', '对啦！我们一起说。', 'Duì la! Wǒmen yìqǐ shuō.'),
+        'p7d': ('Who wants to read to the class?', '谁想读给大家听？', 'Shéi xiǎng dú gěi dàjiā tīng?'),
+        'p8a': ('The Fire Dragon is here! Let\'s beat it together!', '火龙来啦！我们一起打败它！', 'Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!'),
+        'p8b': ('Listen carefully and choose fast!', '仔细听，快点选！', 'Zǐxì tīng, kuàidiǎn xuǎn!'),
+        'p8c': ('The dragon is angry! Pull it back together!', '火龙生气啦！我们一起拉住它！', 'Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!'),
+        'p8d': ('Time\'s up! We won! Clap your hands!', '时间到了！我们赢啦！拍拍手！', 'Shíjiān dào le! Wǒmen yíng la! Pāipai shǒu!'),
+        'p9a': ('Sit nicely. Let\'s listen to a story.', '坐好。我们来听故事。', 'Zuò hǎo. Wǒmen lái tīng gùshi.'),
+        'p9b': ('Put the pictures in order.', '把图片按顺序排好。', 'Bǎ túpiàn àn shùnxù pái hǎo.'),
+        'p9c': ('Who\'s finished? We\'ll wait a moment.', '谁排好了？我们再等一等。', 'Shéi pái hǎo le? Wǒmen zài děng yi děng.'),
+        'p9d': ('Let\'s see if the order is right. Say it with me.', '我们来看看顺序对不对。跟我说。', 'Wǒmen lái kànkan shùnxù duì bu duì. Gēn wǒ shuō.'),
+        'p9e': ('This time, we listen in Chinese.', '这一次，我们听中文。', 'Zhè yí cì, wǒmen tīng Zhōngwén.'),
+        'p10a': ('[name], your turn! Look at the picture and listen.', '[name]，轮到你了！看图片，听一听。', '[name], lúndào nǐ le! Kàn túpiàn, tīng yi tīng.'),
+        'p10b': ('I say English, you say Chinese.', '我说英文，你说中文。', 'Wǒ shuō Yīngwén, nǐ shuō Zhōngwén.'),
+        'p10c': ('I say Chinese, you say English.', '我说中文，你说英文。', 'Wǒ shuō Zhōngwén, nǐ shuō Yīngwén.'),
+        'p10d': ('Let\'s listen to the answer together.', '我们一起听答案。', 'Wǒmen yìqǐ tīng dá\'àn.'),
+        'p11a': ('Look at the screen! We got badges!', '看屏幕！我们得到徽章啦！', 'Kàn píngmù! Wǒmen dédào huīzhāng la!'),
+        'p11b': ('Great job, everyone!', '大家真棒！', 'Dàjiā zhēn bàng!'),
+        'p11c': ('Let\'s learn Day 7 on the website!', '我们在网站上学习第七天的内容吧！', 'Wǒmen zài wǎngzhàn shang xuéxí dì qī tiān de nèiróng ba!'),
+        'p11d': ('Goodbye!', '再见！', 'Zàijiàn!'),
+    }
+
+    def bi(*ids):
+        out = ''
+        for i in ids:
+            en_t, zh_t, py = BI[i]
+            out += '<div class="bi"><span class="en">“%s”</span><span class="zh zl">%s</span><span class="py">%s</span></div>' % (e(en_t), e(zh_t), e(py))
+        return out
+
+    def cau(ask):
+        """Câu mẫu lấy thẳng từ dữ liệu buổi học (Anh + Trung)"""
+        return '<div class="bi"><span class="en">“Everyone, say: %s”</span><span class="zh zl">%s</span></div>' % (e(ask['en']['t']), e(ask['zh']['t']))
+
     ba_me = '<b>Với ba mẹ (tiếng Việt):</b> '
-    cau_chao = hai(en('Everyone, say: %s' % e(L['INTRO']['ask']['en']['t'])), en('Everyone, say: %s' % e(S['INTRO']['ask']['en']['t'])))
-    cau_tam_biet = hai(en('Now let\'s say goodbye. Everyone, say: %s' % e(L['INTRO']['dad']['ask']['en']['t'])), en('Now let\'s say goodbye. Everyone, say: %s' % e(S['INTRO']['dad']['ask']['en']['t'])))
-    ban_la = hai(en('Now [name] is our teacher!'), en('Now [name] is Mrs Lan!'))
+    ban_la = hai(bi('p3a_ls'), bi('p3a_sd'))
+    chao = hai(cau(L['INTRO']['ask']), cau(S['INTRO']['ask']))
+    tam_biet = hai(bi('p3d') + cau(L['INTRO']['dad']['ask']), bi('p3d') + cau(S['INTRO']['dad']['ask']))
 
     # Lời cô nói theo từng phần. Nguyên tắc "3 KHÔNG": không chê, không so sánh, không gọi tên bé chưa đúng.
     LOI = {
-        '🚪': [en('Hello, everyone! Can you hear me? Wave to me!'),
+        '🚪': [bi('p1a'),
                ba_me + '“Ba mẹ giúp con bật loa nhé. Máy thứ hai mở trang lớp, con gõ tên con vào. Khi cô nói thì con tắt mic nhé, đến lượt con nói cô sẽ mời.”',
-               en('Let\'s wait for our friends. Let\'s wave to each other!')],
-        '🎵': ['Trước bài: ' + en('Stand up! Let\'s sing and move!'),
-               'Trong bài: ' + en('<b class="zh">你好</b> — wave! <b class="zh">早上好</b> — raise your hands like the sun! <b class="zh">晚上好</b> — put your hands on your cheeks!'),
-               'Sau bài: ' + en('Great! Let\'s say hello to each other! Hello! <b class="zh">你好！</b>')],
-        '🎡': ['Mở vòng quay: ' + ban_la + ' (đến lượt bạn ' + ten_be + ')',
-               'Cả lớp chào: ' + cau_chao,
-               'Với bạn được chọn: ' + en('[name], listen, then say it to everyone.') + ' (bạn nghe mẫu trên máy mình)',
-               'Lượt tạm biệt: ' + cau_tam_biet,
-               'Bạn chưa nhớ: ' + en('It\'s OK. I\'ll say it with you.') + ' Xong lượt: ' + en('Let\'s clap for [name]!')],
-        '🗣️': [en('I say first, then you say it after me. Listen for the click, then it\'s your turn!'),
-               en('Say it together!'),
-               'Con nói nhỏ: ' + en('Louder, please!') + '  Cần nghe lại: ' + en('Again, please!') + ' (bấm 🔁 Đọc lại)',
-               'Mời một bạn: ' + en('[name], say it for the class!') + '  Chuyển mục: ' + en('Well done! Next one!')],
-        '⚡': [en('Listen carefully, then tap the right picture.'),
-               'Chờ các con: ' + en('Have you chosen? Wait a moment.') + '  Hiện đáp án: ' + en('Let\'s check the answer. Yes!'),
-               'Câu có chữ: ' + en('Look and listen, then choose.'),
-               'Nhiều bé chưa đúng: ' + en('That\'s OK. Let\'s listen again.') + ' (bấm ↺ Hỏi lại câu này)',
-               'Bé dùng 1 máy: ' + en('Show me with your fingers: one, two or three?')],
-        '✈️': ['Hiện chữ: ' + en('Which way does the plane fly? Listen and look at the tone mark, then choose.'),
-               'Gợi bốn đường bay: ' + en('Fly flat… fly up… dip and rise… dive down!') + ' (tay vẽ theo từng đường)',
-               'Hiện đáp án: ' + en('Let\'s fly with our hands! Say it with me!'),
-               'Bay bằng tay: ' + en('Point your finger, count 3, 2, 1, then fly!') + '  Chưa giống: ' + en('It\'s OK. Let\'s fly again together.')],
-        '📖': ['Bước ①: ' + en('Listen to the teacher, then say it after her: English first, then Chinese.'),
-               'Bước ②: ' + en('Listen again, then tap the right picture.'),
-               'Hiện đáp án: ' + en('Yes! Let\'s say it together.') + '  Mời một bạn: ' + en('Who wants to read to the class?')],
-        '🐉': ['Bắt đầu: ' + en('The Fire Dragon is here! Let\'s beat it together!'),
-               ba_me + '“Ba mẹ tắt tiếng Zoom của con giúp cô nhé.”  Với các con: ' + en('Listen carefully and choose fast!'),
-               'Giữa trận: ' + en('The dragon is angry! Pull it back together!'),
-               'Hết giờ: ' + en('Time\'s up! We won! Clap your hands!')],
-        '🧩': ['Nghe truyện: ' + en('Sit nicely. Let\'s listen to a story.'),
-               'Xếp tranh: ' + en('Put the pictures in order.') + '  Chờ: ' + en('Who\'s finished? Wait a moment.'),
-               'Hiện đáp án: ' + en('Let\'s check the order. Say it with me.'),
-               'Sang lượt 2: ' + en('This time, we listen in Chinese.')],
-        '🔁': ['Gọi bạn: ' + en('[name], your turn! Look at the picture and listen.'),
-               'Nêu luật: ' + en('I say English, you say Chinese.') + '  Đổi chiều: ' + en('I say Chinese, you say English.'),
-               'Bạn chưa nhớ: ' + en('It\'s OK. I\'ll say it with you.') + '  Cả lớp: ' + en('Let\'s listen to the answer together.') + ' (bấm 👂 Hiện câu)',
-               'Xong lượt: ' + en('Let\'s clap for [name]!')],
-        '🏅': [en('Look at the screen! We got badges!'),
-               en('Great job, everyone!'),
-               'Chào tạm biệt: ' + en('Let\'s learn Day 7 on the website! Goodbye! <b class="zh">再见！</b>')],
+               bi('p1b', 'p1c')],
+        '🎵': ['<b>Trước bài:</b> ' + bi('p2a'),
+               '<b>Trong bài (động tác):</b> <span class="zh">你好</span> — wave · <span class="zh">早上好</span> — raise your hands like the sun · <span class="zh">晚上好</span> — put your hands on your cheeks',
+               '<b>Sau bài:</b> ' + bi('p2b') + '<div class="bi"><span class="en">“Hello!”</span><span class="zh zl">你好！</span></div>'],
+        '🎡': ['<b>Mở vòng quay</b> (đến lượt bạn được chọn): ' + ban_la,
+               '<b>Cả lớp chào:</b> ' + bi('p3b') + chao,
+               '<b>Với bạn được chọn</b> (bạn nghe mẫu trên máy mình): ' + bi('p3c'),
+               '<b>Lượt tạm biệt:</b> ' + tam_biet,
+               '<b>Bạn chưa nhớ:</b> ' + bi('p3e') + '<b>Xong lượt:</b> ' + bi('p3f')],
+        '🗣️': ['<b>Mở đầu</b> (nghe tiếng “tách” là đến lượt con): ' + bi('p4a'),
+               bi('p4b'),
+               '<b>Con nói nhỏ:</b> ' + bi('g7') + '<b>Cần nghe lại</b> (bấm 🔁 Đọc lại): ' + bi('g6'),
+               '<b>Mời một bạn:</b> ' + bi('g3') + '<b>Chuyển mục:</b> ' + bi('g5', 'p4c')],
+        '⚡': [bi('p5a'),
+               '<b>Chờ các con:</b> ' + bi('p5b') + '<b>Hiện đáp án:</b> ' + bi('p5c'),
+               '<b>Câu có chữ:</b> ' + bi('p5d'),
+               '<b>Nhiều bé chưa đúng</b> (bấm ↺ Hỏi lại câu này): ' + bi('p5e'),
+               '<b>Bé dùng 1 máy:</b> ' + bi('p5f')],
+        '✈️': ['<b>Hiện chữ:</b> ' + bi('p6a'),
+               '<b>Gợi bốn đường bay</b> (tay vẽ theo từng đường): ' + bi('p6b'),
+               '<b>Hiện đáp án:</b> ' + bi('p6c', 'g2'),
+               '<b>Bay bằng tay:</b> ' + bi('p6d') + '<b>Chưa giống:</b> ' + bi('p6e')],
+        '📖': ['<b>Bước ①</b> (nói theo, tiếng Anh trước rồi tiếng Trung): ' + bi('p7a'),
+               '<b>Bước ②:</b> ' + bi('p7b'),
+               '<b>Hiện đáp án:</b> ' + bi('p7c') + '<b>Mời một bạn:</b> ' + bi('p7d')],
+        '🐉': ['<b>Bắt đầu:</b> ' + bi('p8a'),
+               ba_me + '“Ba mẹ tắt tiếng Zoom của con giúp cô nhé.”  <b>Với các con:</b> ' + bi('p8b'),
+               '<b>Giữa trận:</b> ' + bi('p8c'),
+               '<b>Hết giờ:</b> ' + bi('p8d')],
+        '🧩': ['<b>Nghe truyện:</b> ' + bi('p9a'),
+               '<b>Xếp tranh:</b> ' + bi('p9b') + '<b>Chờ:</b> ' + bi('p9c'),
+               '<b>Hiện đáp án:</b> ' + bi('p9d'),
+               '<b>Sang lượt 2:</b> ' + bi('p9e')],
+        '🔁': ['<b>Gọi bạn:</b> ' + bi('p10a'),
+               '<b>Nêu luật:</b> ' + bi('p10b') + '<b>Đổi chiều:</b> ' + bi('p10c'),
+               '<b>Bạn chưa nhớ:</b> ' + bi('p3e') + '<b>Cả lớp</b> (bấm 👂 Hiện câu): ' + bi('p10d'),
+               '<b>Xong lượt:</b> ' + bi('p3f')],
+        '🏅': [bi('p11a'),
+               bi('p11b'),
+               '<b>Chào tạm biệt:</b> ' + bi('p11c', 'p11d')],
     }
 
     def phase(ic, ten, phut, rows, extra=''):
@@ -263,18 +334,18 @@ def mach(L, S):
         ('Cô làm', 'Màn chiếu vinh danh từng bạn theo thứ tự trong lớp (không xếp hạng): ảnh, danh hiệu theo việc con làm nhiều nhất, số sao; rồi huy hiệu cả nhóm và thanh năng lượng đầy. Cô khen cả nhóm, chào tạm biệt, nhắc các con vào web cuộc thi học ngày 7 tiếp theo.'),
         ('Sau đó', 'Cô bấm <span class="pill">📤 Gửi về Sheet &amp; cộng sao vào web cuộc thi</span> (xem mục "Sau buổi"). Sao chỉ vào ví sao của con sau khi cô bấm Gửi.')])
 
+    chung = ('<div class="card"><h3>🗣 Câu cô dùng suốt buổi</h3><div class="grid g2">'
+             '<ul class="loi"><li><b>Mời nghe:</b> ' + bi('g1', 'g12') + '</li><li><b>Mời nói:</b> ' + bi('g2', 'g3') + '</li><li><b>Cần nghe lại:</b> ' + bi('g6') + '</li></ul>'
+             '<ul class="loi"><li><b>Khen:</b> ' + bi('g4', 'g5', 'g11') + '</li><li><b>Bé chưa nói được:</b> ' + bi('p3e') + '</li><li><b>Cần chờ:</b> ' + bi('g9') + '</li></ul></div>'
+             '<p class="small">Lời cô nói với các con dùng tiếng Anh và tiếng Trung (có pinyin); chỉ lời nhắc ba mẹ (loa, mic, tiếng Zoom) dùng tiếng Việt. Không chê, không so sánh, không gọi tên bé chưa đúng.</p></div>')
+
     return '''<section id="mach">
   <h2>⏱ Mạch 40 phút</h2>
   <p>Bấm lần lượt các phần ở cột trái màn cô. Đồng hồ chạy từ lúc bắt đầu phần đầu tiên và chuyển đỏ khi quá giờ của phần. Mỗi câu thường là: <b>các con chọn → Hiện đáp án → Câu tiếp</b>. Hai khoá chạy cùng một mạch 11 phần, chỉ khác nội dung.</p>
   <div class="lv-switch" role="tablist" aria-label="Chọn khoá"><button data-lv="seed" class="on">🌱 Little Seed</button><button data-lv="canopy">🌳 Seedling</button></div>
-  <div class="card"><h3>🗣 Câu cô dùng suốt buổi</h3>
-    <div class="grid g2">
-      <ul class="loi"><li><b>Mời nghe:</b> <span class="en">“Listen!”</span> · <span class="en">“Listen carefully!”</span></li><li><b>Mời nói:</b> <span class="en">“Say it with me!”</span> · <span class="en">“Your turn!”</span></li><li><b>Cần nghe lại:</b> <span class="en">“Again, please!”</span></li></ul>
-      <ul class="loi"><li><b>Khen:</b> <span class="en">“Great!”</span> · <span class="en">“Well done!”</span> · <span class="en">“Let's clap!”</span></li><li><b>Bé chưa nói được:</b> <span class="en">“It's OK. I'll say it with you.”</span></li><li><b>Cần chờ:</b> <span class="en">“Wait a moment.”</span></li></ul>
-    </div>
-    <p class="small">Lời cô nói với các con dùng tiếng Anh; chỉ lời nhắc ba mẹ (loa, mic, tiếng Zoom) dùng tiếng Việt. Không chê, không so sánh, không gọi tên bé chưa đúng.</p></div>
   %s
-</section>''' % '\n  '.join(ph)
+  %s
+</section>''' % (chung, '\n  '.join(ph))
 
 
 def main():
