@@ -35,6 +35,7 @@ section{margin:34px 0}
 .links a.btn{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700}
 .links a.btn small{display:block;font-weight:500;color:var(--muted);font-size:13px;word-break:break-all}
 .links a.btn:hover{border-color:var(--red)}
+.links div.btn{display:block;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700}.links div.btn small{display:block;font-weight:500;color:var(--muted);font-size:13px}.links .pair{display:flex;gap:8px;margin-top:8px}.links .pair a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:var(--y-soft);border:1px solid #f1dc9c;border-radius:10px;padding:6px 8px;font-weight:700;font-size:14px}.links .pair a:hover{border-color:var(--red)}
 .links a.btn.main{background:var(--red);border-color:var(--red);color:#fff}.links a.btn.main small{color:#ffe5e5}
 .tip{background:var(--y-soft);border-left:4px solid var(--yellow);border-radius:10px;padding:10px 14px;margin:12px 0}
 .warn{background:#FDECEC;border-left:4px solid var(--red);border-radius:10px;padding:10px 14px;margin:12px 0}
@@ -100,11 +101,9 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
 <section id="link">
   <h2>🔗 Link cần dùng</h2>
   <div class="grid g3 links">
-    <a class="btn main" href="co.html">🧑‍🏫 Màn cô (máy tính của cô)<small>…/lop-zoom/co.html</small></a>
-    <a class="btn" href="./">👧 Link chung cho bé<small>…/lop-zoom/ · ba mẹ nhập mã phòng 4 số</small></a>
-    <a class="btn" href="./?chuan-bi&lop=ls-c1t1">📝 Chuẩn bị vào lớp · Little Seed<small>…/lop-zoom/?chuan-bi&amp;lop=ls-c1t1</small></a>
-    <a class="btn" href="./?chuan-bi&lop=sd-c1t1">📝 Chuẩn bị vào lớp · Seedling<small>…/lop-zoom/?chuan-bi&amp;lop=sd-c1t1</small></a>
-    <a class="btn" href="co.html?mock=1">🧪 Tập thử trên một máy<small>co.html?mock=1 và index.html?mock=1 (mở nhiều tab làm bé)</small></a>
+    <div class="btn">📝 ① Chuẩn bị vào lớp<small>Gửi ba mẹ trước 1–2 ngày, đúng khoá của bé</small><span class="pair"><a href="./?chuan-bi&lop=ls-c1t1">🌱 Little Seed</a><a href="./?chuan-bi&lop=sd-c1t1">🌳 Seedling</a></span></div>
+    <a class="btn main" href="co.html">🧑‍🏫 ② Màn cô<small>Cô mở trên máy tính · màn chiếu mở từ đây</small></a>
+    <a class="btn" href="./">👧 ③ Link cho bé<small>Ba mẹ nhập mã phòng 4 số</small></a>
   </div>
   <p class="tip">Cô muốn tập trước: mở <b>co.html?mock=1</b> ở một tab, mở thêm 2–3 tab <b>index.html?mock=1</b> làm bé (thêm <b>&amp;lop=sd-c1t1</b> để tập bản Seedling). Chế độ này chạy trên một máy, không cần mạng Firebase, không ghi dữ liệu thật.</p>
 </section>
