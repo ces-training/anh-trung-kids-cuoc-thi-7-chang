@@ -170,6 +170,7 @@ def mach(L, S):
         ('Mục tiêu', 'Nghe ra và nói đúng thanh điệu tiếng Trung của các từ đã học.'),
         ('Nội dung', hai('%d chữ: %s. Phần lớn là từ hai chữ nên con chọn 1 trong 4 <b>đường bay hai chặng</b> (ví dụ "lượn + ngang" cho lǎoshī); các lựa chọn sai chỉ khác đáp án ở một chữ.' % (len(L['TONES']), tones(L)),
                         '%d chữ: %s (头, 腿 là chữ đơn: 4 đường bay một chặng; các từ còn lại là hai chặng).' % (len(S['TONES']), tones(S)))),
+        ('Pinyin', 'Pinyin <b>có dấu thanh</b> (ví dụ lǎoshī) luôn hiện trên màn bé và màn chiếu, ngay từ khi hiện chữ, để con không bị rối; con nghe, nhìn dấu rồi chọn đường bay.'),
         ('Bay bằng tay', 'Trên máy bé có nút <span class="pill">✋ Bay bằng tay</span>: con giơ ngón trỏ trước camera, đếm 3-2-1, nghe “tách” thì bay tay theo thanh. Máy vẽ lại đường tay và chọn đường bay giống nhất. Lần đầu ba mẹ bấm đồng ý dùng camera; hình chỉ xử lý trên máy, không ghi, không gửi. Cô tắt bằng ô <i>✋ Cho các con bay bằng tay</i>.'),
         ('Cô bấm', 'Hiện đáp án → màn chiếu hiện pinyin và máy bay bay mẫu; cô hô <b>"Cả lớp đưa tay bay theo, nói theo nhé!"</b> → Câu tiếp.'),
         ('Cô chấm', 'Từng bé ở cột phải khi con nói: <span class="pill">Chuẩn</span> <span class="pill">Gần</span> <span class="pill">Luyện</span>. Bé 1 máy: bấm hộ số đường bay 1–4.')],
