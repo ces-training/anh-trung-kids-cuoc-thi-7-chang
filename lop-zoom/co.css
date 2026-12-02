@@ -89,3 +89,15 @@ button.sc:active{transform:scale(.94)}
 .sc.bump{animation:scbump .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes scbump{40%{transform:scale(1.25);background:var(--yellow-soft)}}
 .sc-star{color:var(--red-dark);font-size:15px;margin-left:2px}
+
+/* Lời cô nói với bé (Anh / Trung + pinyin) ở cuối mỗi phần của màn cô */
+.loi-box{margin-top:12px;border-top:2px dashed var(--line);padding-top:10px}
+.loi-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.loi-sw{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+.loi-sw button,.loi-tg{border:0;background:none;font:700 13px inherit;font-family:inherit;padding:5px 12px;border-radius:999px;cursor:pointer;color:inherit}
+.loi-sw button.on{background:var(--yellow)}
+.loi-tg{margin-left:auto;border:1px solid var(--line);background:#fff}
+.loi{list-style:none;margin:0;padding:0}
+.loi li{background:#FFF8E7;border-left:3px solid var(--yellow);border-radius:8px;padding:6px 10px;margin:4px 0}
+.loi .lb{margin-top:1px}.loi .nt{color:var(--muted);font-size:12px}
+.loi .bi{margin:2px 0 5px}.loi .bi .en{display:block;font-weight:600}.loi .bi .zl{display:block;font-weight:600;color:var(--red-dark,#B81C23)}.loi .bi .py{display:block;color:var(--muted);font-size:12px;font-weight:500}

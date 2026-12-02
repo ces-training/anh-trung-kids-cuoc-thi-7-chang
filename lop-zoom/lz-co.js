@@ -101,9 +101,25 @@ function drawClass() {
     $('#ctl').insertAdjacentHTML('beforeend', `<label class="toggle" style="margin-top:10px"><input type="checkbox" id="hdIn" ${headAllowed(st) ? 'checked' : ''}> 🙆 Phần này các con chọn bằng cách quay đầu (máy đã bật camera; chạm vẫn được)</label>`);
     $('#hdIn').onchange = e => setState({ ['headIn/' + st.ph]: e.target.checked });
   }
+  loiDraw(st.ph);
   c.bind && c.bind(st);
   drawKids(st, c);
   drawBar(st);
+}
+
+/* ---------- Lời cô nói với bé (Anh / Trung + pinyin), dữ liệu sinh ở lz-loi-co.js ---------- */
+let loiLang = 'both', loiOpen = true;
+try { const g = localStorage.getItem('lz-loi-lang'); if (g === 'en' || g === 'zh' || g === 'both') loiLang = g; } catch (e) { }
+function loiDraw(ph) {
+  const D = typeof LOI_CO !== 'undefined' ? LOI_CO[LZ_LOP.slice(0, 2)] : null, items = D && D[ph];
+  if (!items || !items.length) return;
+  const say = x => `<div class="bi">${loiLang !== 'zh' ? `<span class="en">“${esc(x.en)}”</span>` : ''}${loiLang !== 'en' ? `<span class="zh zl">${esc(x.zh)}</span><span class="py">${esc(x.py)}</span>` : ''}</div>`;
+  const row = it => it.vi ? `<li><b>${esc(it.lb)}:</b> “${esc(it.vi)}”</li>`
+    : `<li>${it.lb || it.nt ? `<div class="lb">${it.lb ? `<b>${esc(it.lb)}</b>` : ''}${it.nt ? ` <span class="nt">${esc(it.nt)}</span>` : ''}</div>` : ''}${it.say.map(say).join('')}</li>`;
+  const sw = [['en', 'English'], ['zh', '中文 + pinyin'], ['both', 'Cả hai']].map(([k, t]) => `<button data-loi="${k}" class="${loiLang === k ? 'on' : ''}">${t}</button>`).join('');
+  $('#ctl').insertAdjacentHTML('beforeend', `<div class="loi-box"><div class="loi-h"><b>🗣 Cô nói</b><span class="loi-sw">${sw}</span><button class="loi-tg" id="loiTg">${loiOpen ? 'Ẩn' : 'Hiện'}</button></div>${loiOpen ? `<ul class="loi">${items.map(row).join('')}</ul>` : ''}</div>`);
+  $$('[data-loi]').forEach(b => b.onclick = () => { loiLang = b.dataset.loi; try { localStorage.setItem('lz-loi-lang', loiLang); } catch (e) { } draw(); });
+  $('#loiTg').onclick = () => { loiOpen = !loiOpen; draw(); };
 }
 
 /* ---------- Chế độ chia sẻ lên Zoom ----------

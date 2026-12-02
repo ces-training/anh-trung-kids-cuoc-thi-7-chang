@@ -25,7 +25,7 @@ Nội dung chỉ dùng câu, từ, tranh, giọng của bài ngày 1–6 (đọc
 ```
 node lop-zoom/tao-tai-nguyen/tao_ls_c1t1.js     # → lz-ls-c1t1.js + ls-c1t1.json
 node lop-zoom/tao-tai-nguyen/tao_sd_c1t1.js     # → lz-sd-c1t1.js + sd-c1t1.json
-python3 lop-zoom/tao-tai-nguyen/tao_huong_dan.py # → huong-dan.html (từ huong-dan.mau.html)
+python3 lop-zoom/tao-tai-nguyen/tao_huong_dan.py # → huong-dan.html (từ huong-dan.mau.html) và lz-loi-co.js (lời cô nói Anh/Trung/pinyin cho màn cô; nguồn: tao-tai-nguyen/loi_co.py)
 ```
 Bộ sinh dừng với lỗi rõ nếu thiếu tranh/giọng, đáp án không nằm trong lựa chọn, hai tranh trùng nhau trong một câu hoặc mã thanh điệu lệch pinyin. Buổi Zoom 2 của chặng, hoặc chặng khác: chép `tao_ls_c1t1.js`, đổi ngày, câu, `id` rồi thêm một mục vào `LZ_LOPS`.
 Sửa nội dung bài học thì sửa ở web lớp offline (Project "Chương trình Anh - Trung 9 level"), lấy bài lại, rồi sinh lại các tệp trên.
