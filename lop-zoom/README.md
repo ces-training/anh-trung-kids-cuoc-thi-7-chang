@@ -35,6 +35,8 @@ Sửa nội dung bài học thì sửa ở web lớp offline (Project "Chương 
 ## Đăng ký lịch (từ 03/12/2026)
 Trang `dang-ky.html` (`dk.js`, `dk.css`) cho ba mẹ: chọn nhóm (mùa 3, mùa 2, cộng đồng) → 3 lịch còn chỗ của nhóm → thông tin, khảo sát, ảnh bé (bắt buộc) → mã phòng cố định của lịch, nút sao chép, thẻ PNG tải về, hướng dẫn 2 thiết bị. Máy chủ `apps-script/LopZoomDangKy.gs` (cách dán: `apps-script/HUONG-DAN.md`) giữ luật: 10 lịch ưu tiên, mỗi lịch tối đa 8 bé, cộng đồng chỉ lịch 1/3/6/10, mùa 3 và mùa 2 lịch 2/4/5/7/8/9, một lịch đầy thì lịch kế tiếp của nhóm hiện ra. Dữ liệu ở Sheet (tab "Khung giờ", "Đăng ký slot", "Ảnh nhỏ"), ảnh ở thư mục Drive riêng. Cô vào `co.html?mo=MÃ` hoặc nhập mã ở ô "Mở phòng theo mã đã cấp" để mở đúng phòng ba mẹ đã nhận. Ảnh, số Zalo, tên ba mẹ chỉ ở Sheet và Drive, không vào kho này.
 
+Không còn hỏi mã gia đình khi đăng ký lịch (bỏ 03/12/2026).
+
 ## Sao
 Sao chỉ cộng vào ví sao của con khi cô bấm **📤 Gửi về Sheet & cộng sao vào web cuộc thi** sau buổi: báo cáo vào tab "Lớp Zoom", sao vào tab "Sao Zoom" (Apps Script action `zoom`, `zoommm`); web cuộc thi đọc `?action=zoomsao` (`qua.js`). Gửi lại thì ghi đè, không cộng trùng. Bé không ghép được tên thì dán mã bé vào cột "Mã bé web" của tab "Sao Zoom".
 

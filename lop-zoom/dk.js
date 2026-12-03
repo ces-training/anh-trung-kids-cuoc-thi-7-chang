@@ -22,7 +22,7 @@ const BUOC = ['Nhóm', 'Lịch', 'Thông tin', 'Mã phòng'];
 
 /* trạng thái đang điền (giữ khi quay lại bước trước) */
 const S = {
-  dt: '', gd: '', gdInfo: null, lich: [], lichMa: '', het: false,
+  dt: '', lich: [], lichMa: '', het: false,
   kid: '', tuoi: '', parent: '', sdt: '', ls: '', zh: '', hoc: '', muon: [], muonKhac: '', ghi: '', ok: false, anh: '', nho: '', ava: ''
 };
 const mem = lsGet('lz-dk-me', {}); S.parent = mem.parent || ''; S.sdt = mem.sdt || '';
@@ -83,7 +83,7 @@ function stepNhom() {
       <p class="lead">Mỗi buổi chỉ nhận tối đa <b>8 bạn</b> để cô chú ý được từng bé. Ba mẹ chọn nhóm của con, hệ thống sẽ hiện đúng các lịch còn chỗ.</p>
       ${NHOM.map(n => `<button class="opt" data-n="${n.id}"><span class="ic">${n.ic}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span></button>`).join('')}
     </div></div>`;
-  $$('.opt').forEach(b => b.onclick = () => { S.dt = b.dataset.n; S.lichMa = ''; S.gdInfo = null; stepLich(); });
+  $$('.opt').forEach(b => b.onclick = () => { S.dt = b.dataset.n; S.lichMa = ''; stepLich(); });
   $$('[data-v]').forEach(b => b.onclick = () => stepXong(saved[+b.dataset.v], false));
 }
 
@@ -103,10 +103,6 @@ function drawLich(msg) {
   app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card">
     <button class="dk-back" id="bk">← Chọn nhóm khác</button>
     <h2>${nhom.ic} ${esc(nhom.t)}</h2>
-    ${S.dt === 'mua3' ? `<div class="dk-gd"><label for="gd"><b>Mã gia đình trên web thử thách</b> <span class="mini">(dạng GDxxxxxx, giúp đội nhận ra con)</span></label>
-      <div class="row"><input id="gd" autocomplete="off" placeholder="GD…" value="${esc(S.gd)}"><button class="btn" id="gdOk" type="button">Kiểm tra</button></div>
-      <div id="gdMsg">${S.gdInfo ? `<p class="ok">✅ ${esc(S.gdInfo.kid)}${S.gdInfo.tuoi ? ', ' + esc(S.gdInfo.tuoi) + ' tuổi' : ''}</p>` : ''}</div>
-      <button class="skip" id="gdSkip" type="button">Mình không nhớ mã, vẫn đăng ký</button></div>` : ''}
     ${msg ? `<p class="msg err">${esc(msg)}</p>` : ''}
     ${S.het ? `<p class="msg">Các lịch dành cho nhóm này hiện đã đủ bé. Đội sẽ báo ba mẹ khi có lịch mới nhé.</p>` : `
     <p class="lead" style="margin-bottom:8px">Ba mẹ chọn 1 lịch (giờ Việt Nam):</p>
@@ -117,21 +113,6 @@ function drawLich(msg) {
   $('#bk').onclick = stepNhom;
   $$('.slot').forEach(b => b.onclick = () => { S.lichMa = b.dataset.m; $$('.slot').forEach(x => x.classList.toggle('on', x === b)); $('#nx').disabled = false; });
   if ($('#nx')) $('#nx').onclick = () => { if (S.lichMa) stepForm(); };
-  if ($('#gd')) {
-    $('#gd').oninput = () => { S.gd = $('#gd').value.toUpperCase().replace(/\s+/g, ''); S.gdInfo = null; $('#gdMsg').innerHTML = ''; };
-    $('#gdOk').onclick = async () => {
-      const m = S.gd.replace(/[^A-Z0-9]/g, '');
-      if (m.length < 4) { $('#gdMsg').innerHTML = '<p class="msg err">Ba mẹ nhập mã gia đình (GD…) nhé.</p>'; return; }
-      $('#gdOk').disabled = true;
-      try {
-        const g = await layGet('action=zoomgd&ma=' + encodeURIComponent(m));
-        if (g.ok) { S.gdInfo = g; S.gd = m; if (!S.kid) S.kid = g.kid || ''; if (!S.tuoi && g.tuoi) S.tuoi = String(g.tuoi); $('#gdMsg').innerHTML = `<p class="ok">✅ ${esc(g.kid)}${g.tuoi ? ', ' + esc(g.tuoi) + ' tuổi' : ''}</p>`; }
-        else $('#gdMsg').innerHTML = `<p class="msg err">${g.err === 'gd_chua_mo' ? 'Mã này chưa được mở chặng nào. Ba mẹ báo đội hỗ trợ nhé, hoặc chọn "không nhớ mã" bên dưới.' : 'Chưa thấy mã này. Ba mẹ xem lại mã trên Thẻ gia đình, hoặc chọn "không nhớ mã" bên dưới.'}</p>`;
-      } catch (e) { $('#gdMsg').innerHTML = '<p class="msg err">Mạng chập chờn, ba mẹ bấm Kiểm tra lại nhé.</p>'; }
-      $('#gdOk').disabled = false;
-    };
-    $('#gdSkip').onclick = () => { S.gd = ''; S.gdInfo = null; $('#gd').value = ''; $('#gdMsg').innerHTML = '<p class="mini">Không sao, ba mẹ cứ chọn lịch. Đội sẽ kiểm tra lại sau.</p>'; };
-  }
 }
 
 /* ---------- ③ thông tin + khảo sát + ảnh ---------- */
@@ -216,7 +197,7 @@ async function guiDangKy() {
   let r;
   try {
     r = await layPost({
-      action: 'zoomdk', dt: S.dt, gd: S.gd, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), ls: S.ls, zh: S.zh, hoc: S.hoc,
+      action: 'zoomdk', dt: S.dt, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), ls: S.ls, zh: S.zh, hoc: S.hoc,
       muon: S.muon.concat(S.muonKhac ? ['Khác: ' + S.muonKhac] : []).join('; '), ok: true, anh: S.anh, nho: S.nho
     });
   } catch (e) {
@@ -235,7 +216,6 @@ async function guiDangKy() {
     S.lich = r.lich || []; S.het = !S.lich.length; S.lichMa = '';
     return drawLich(S.het ? '' : 'Lịch ba mẹ chọn vừa đủ chỗ. Mời ba mẹ chọn một lịch khác nhé, thông tin đã điền vẫn được giữ.');
   }
-  if (er === 'gd' || er === 'gd_chua_mo') return drawLich('Mã gia đình chưa đúng. Ba mẹ kiểm tra lại, hoặc bấm "Mình không nhớ mã, vẫn đăng ký".');
   const m = { sdt: 'Số Zalo / điện thoại chưa đúng.', tuoi: 'Tuổi của con chưa hợp lệ.', thieu: 'Ba mẹ điền đủ các ô bắt buộc nhé.', anh: 'Ba mẹ tải ảnh của con lên trước nhé.', anh_lon: 'Ảnh hơi lớn, ba mẹ chọn ảnh khác nhé.', dongy: 'Ba mẹ tích đồng ý để tiếp tục nhé.', ban: 'Hệ thống đang nhiều ba mẹ đăng ký cùng lúc. Ba mẹ đợi vài giây rồi bấm lại nhé.', lich: 'Lịch này không còn nữa, ba mẹ chọn lại nhé.', doituong: 'Ba mẹ chọn lại nhóm nhé.' }[er] || 'Chưa đăng ký được. Ba mẹ thử lại sau ít phút nhé.';
   if (er === 'lich' || er === 'doituong') return stepLich(m);
   stepForm(m);
@@ -278,7 +258,7 @@ function stepXong(rec, dup) {
   scrollTo(0, 0);
   $('#cp').onclick = async () => { const ok = await copyText(rec.phong); $('#act').innerHTML = `<p class="msg">${ok ? '✅ Đã sao chép mã phòng ' + esc(rec.phong) : 'Chưa sao chép được, ba mẹ chụp màn hình giúp cô nhé.'}</p>`; };
   $('#dl').onclick = async () => { $('#dl').disabled = true; try { await taiThe(rec); $('#act').innerHTML = '<p class="msg">✅ Đã tạo thẻ. Nếu máy không tự lưu, ba mẹ nhấn giữ vào ảnh rồi chọn Lưu ảnh nhé.</p>'; } catch (e) { $('#act').innerHTML = '<p class="msg err">Chưa tạo được thẻ, ba mẹ chụp màn hình giúp cô nhé.</p>'; } $('#dl').disabled = false; };
-  $('#more').onclick = () => { S.kid = ''; S.tuoi = ''; S.ls = ''; S.zh = ''; S.hoc = ''; S.muon = []; S.muonKhac = ''; S.ghi = ''; S.ok = false; S.anh = ''; S.nho = ''; S.lichMa = ''; S.gd = ''; S.gdInfo = null; stepNhom(); };
+  $('#more').onclick = () => { S.kid = ''; S.tuoi = ''; S.ls = ''; S.zh = ''; S.hoc = ''; S.muon = []; S.muonKhac = ''; S.ghi = ''; S.ok = false; S.anh = ''; S.nho = ''; S.lichMa = ''; stepNhom(); };
 }
 
 /* Thẻ tham gia: ảnh PNG để ba mẹ lưu về máy */

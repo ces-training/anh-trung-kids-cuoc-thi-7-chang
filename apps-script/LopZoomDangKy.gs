@@ -22,7 +22,6 @@
  */
 const ZDK_ANH_THU_MUC_ID = '1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG';       // thư mục Drive nhận ảnh bé (chị Duyên gửi 03/12/2026)
 const ZDK_CHO_MAC_DINH = 8;                                              // số bé tối đa mỗi lịch nếu ô "Số chỗ" để trống
-const ZDK_BAT_BUOC_MA_GD = false;                                         // true: nhóm mùa 3 bắt buộc mã gia đình hợp lệ; false: quên mã vẫn đăng ký được, đội kiểm lại (cột Ghi chú)
 const ZDK_CACHE_GIAY = 15;                                                // danh sách lịch giữ trong bộ nhớ đệm tối đa 15 giây, xoá ngay khi có đăng ký mới
 const ZDK_SO_LICH_HIEN = 3;                                              // mỗi nhóm luôn thấy tối đa 3 lịch còn chỗ
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
@@ -211,7 +210,7 @@ function zdkLuuAnh_(dataUrl, maDk, ten) {
 function zdkKetQua_(k, ma, dup) {
   return { ok: true, dup: !!dup, ma: ma, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt }, phong: k.phong, zoom: k.zoom };
 }
-/* POST {action:'zoomdk', dt, gd, kid, tuoi, parent, sdt, anh, ls (trình độ Anh), zh (trình độ Trung), hoc, muon, ghi, ok, lich, nho} */
+/* POST {action:'zoomdk', dt, kid, tuoi, parent, sdt, anh, ls (trình độ Anh), zh (trình độ Trung), hoc, muon, ghi, ok, lich, nho} */
 function zoomDangKy_(d) {
   const dt = String(d.dt || ''), nhom = zdkNhomCua_(dt);
   if (!nhom) return { ok: false, err: 'doituong' };
@@ -224,15 +223,6 @@ function zoomDangKy_(d) {
   if (!d.ok) return { ok: false, err: 'dongy' };
   if (!d.anh || String(d.anh).indexOf('data:image/') !== 0) return { ok: false, err: 'anh' };
   if (String(d.anh).length > 1500000) return { ok: false, err: 'anh_lon' };
-  let maGd = '', ghiChuDoi = '';
-  if (dt === 'mua3') {
-    const gdTho = String(d.gd || '').trim();
-    if (gdTho) {                                   // có nhập mã thì mã phải đúng
-      const g = zoomGd_({ ma: gdTho }); if (!g.ok) return { ok: false, err: g.err || 'gd' };
-      maGd = gdTho.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
-    } else if (ZDK_BAT_BUOC_MA_GD) return { ok: false, err: 'gd' };
-    else ghiChuDoi = 'Chưa nhập mã gia đình mùa 3, đội kiểm lại. ';
-  }
   const lock = LockService.getScriptLock();
   try { lock.waitLock(25000); } catch (e) { return { ok: false, err: 'ban' }; }
   try {
@@ -256,11 +246,11 @@ function zoomDangKy_(d) {
     const dong = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]) + 1;
     if (sh.getMaxRows() < dong) sh.insertRowsAfter(sh.getMaxRows(), dong - sh.getMaxRows());
     zdkGhiDong_(sh, c, dong, {
-      'Thời gian': new Date(), 'Tên bé': kid, 'Tuổi': tuoi, 'SĐT / Zalo': sdt, 'Trình độ tiếng Anh': cut(d.ls, 60), 'Học trên web': dt === 'mua3' ? (maGd ? 'Có' : 'Chưa rõ') : 'Không',
-      'Mã gia đình': maGd, 'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv, 'Ảnh trên Drive': link, 'Đồng ý chia sẻ hình ảnh': 'Có',
+      'Thời gian': new Date(), 'Tên bé': kid, 'Tuổi': tuoi, 'SĐT / Zalo': sdt, 'Trình độ tiếng Anh': cut(d.ls, 60), 'Học trên web': dt === 'mua3' ? 'Có' : 'Không',
+      'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv, 'Ảnh trên Drive': link, 'Đồng ý chia sẻ hình ảnh': 'Có',
       'Mã đăng ký': maDk, 'Tên phụ huynh': parent, 'Đối tượng': ZDK_DOI_TUONG[dt], 'Mã lịch': k.ma, 'Mã phòng': k.phong,
       'Trình độ tiếng Trung': cut(d.zh, 60), 'Đã học ở đâu': cut(d.hoc, 200), 'Mong muốn học tiếp': cut(d.muon, 300),
-      'Ghi chú': (ghiChuDoi + cut(d.ghi, 500)).trim(), 'Trạng thái': 'Đã đăng ký'
+      'Ghi chú': cut(d.ghi, 500), 'Trạng thái': 'Đã đăng ký'
     }, ['SĐT / Zalo', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Mã lịch', 'Mã phòng']);
     if (d.nho && String(d.nho).indexOf('data:image/') === 0 && String(d.nho).length < 40000) {
       const nt = zdkTab_('Ảnh nhỏ', ['Mã đăng ký', 'Ảnh nhỏ (web dùng)']);

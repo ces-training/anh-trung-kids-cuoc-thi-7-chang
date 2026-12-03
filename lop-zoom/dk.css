@@ -27,12 +27,6 @@
 .slot .left{margin-left:auto;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sky-soft);color:#1a6aa8;white-space:nowrap}
 .slot .left.few{background:#FFE9C7;color:#9a5a00}
 .dk-note{font-size:14px;color:var(--muted);margin:8px 0 0}
-.dk-gd{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px;background:#fffdf7}
-.dk-gd .row{display:flex;gap:8px}
-.dk-gd .row input{flex:1;min-width:0;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;text-transform:uppercase}
-.dk-gd .row .btn{font-size:16px;padding:10px 16px;box-shadow:0 4px 0 #2a8a57}
-.dk-gd .ok{color:#1d7a4a;font-weight:700;margin:8px 0 0}
-.dk-gd .skip{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px 0 0}
 
 /* biểu mẫu */
 .dk fieldset{border:0;padding:0;margin:0 0 14px}
