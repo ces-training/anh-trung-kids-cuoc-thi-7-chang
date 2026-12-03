@@ -13,7 +13,8 @@
  * Tab (tự tạo, thêm cột nếu thiếu): "Khung giờ", "Đăng ký slot", "Ảnh nhỏ".
  *   - Một dòng ở "Đăng ký slot" = một bé (nhà có hai bé thì đăng ký hai lần). Đổi Trạng thái thành "Huỷ" để trả chỗ cho lịch.
  *   - Cột "Đã đăng ký", "Còn lại" của "Khung giờ" do máy chủ cập nhật sau mỗi lượt đăng ký; chỗ thật luôn đếm từ "Đăng ký slot".
- *   - Gõ giờ ở "Khung giờ" dạng 14:00 (các ô đã để dạng chữ).
+ *   - Gõ giờ ở "Khung giờ" dạng 14:00 (các ô đã để dạng chữ). Ngày gõ dạng 06/12/2026. Cột "Mở đăng ký": Mở hoặc Đóng.
+ *   - Tab dựng sẵn có ô chọn ở dòng trống vẫn dùng được (máy chủ tự tìm dòng cuối thật sự có chữ, không dùng getLastRow).
  *
  * Đã nối sẵn trong Code.gs (bản trong kho):
  *   doPost (trước khoá chung, vì hàm tự khoá riêng): d0.action === 'zoomdk' → zoomDangKy_(d0)
@@ -51,6 +52,27 @@ function zdkGio_(v) {
   return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
 }
 function zdkNhomKey_(s) { return /^c/i.test(String(s || '').trim()) ? 'cd' : 'm'; }   // "Cộng đồng" → cd, còn lại → m
+/* Ngày ở ô có thể là ngày thật, "2026-12-05" hoặc "05/12/2026" → luôn trả "yyyy-MM-dd" */
+function zdkNgay_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  const s = String(v == null ? '' : v).trim(), m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : s;
+}
+/* Ô "Mở đăng ký" / "Trên web": Đóng, Không, FALSE (bỏ tick) = tắt; để trống hoặc Mở, Có, TRUE = bật */
+function zdkDaDong_(v) { return v === false || /^(false|đóng|dong|không|khong|tắt|tat|no)$/i.test(String(v == null ? '' : v).trim()); }
+/* Số cột thật của tab = cột xa nhất trong tiêu đề */
+function zdkRong_(col) { return Math.max.apply(null, Object.keys(col).map(k => col[k]).concat([1])); }
+/* Dòng cuối THẬT SỰ có chữ ở các cột khoá. Không dùng getLastRow(): tab dựng sẵn có ô chọn / kiểm tra hợp lệ ở hàng trăm dòng trống
+ * thì getLastRow trả về dòng cuối của vùng đó, làm lịch trông như đã có dữ liệu và dòng đăng ký mới bị ghi ra ngoài bảng. */
+function zdkCuoi_(sh, cols) {
+  let cuoi = 1; const n = sh.getMaxRows() - 1; if (n < 1) return cuoi;
+  cols.forEach(c => {
+    if (!c) return;
+    const v = sh.getRange(2, c, n, 1).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]).trim() !== '') { if (i + 2 > cuoi) cuoi = i + 2; break; }
+  });
+  return cuoi;
+}
 
 /* Lấy tab, tạo nếu chưa có, thêm các cột còn thiếu vào cuối tiêu đề; trả về {sh, col:{tên→cột bắt đầu từ 1}} */
 function zdkTab_(name, head) {
@@ -79,7 +101,7 @@ function zdkMaPhong_(dung) {
 }
 /* Ghi một dòng theo tên cột (một lần setValues, nhanh hơn ghi từng ô) */
 function zdkGhiDong_(sh, col, dong, obj, textCols) {
-  const w = Math.max(sh.getLastColumn(), 1), arr = [];
+  const w = zdkRong_(col), arr = [];
   for (let i = 0; i < w; i++) arr.push('');
   Object.keys(obj).forEach(h => { if (col[h]) arr[col[h] - 1] = obj[h]; });
   (textCols || []).forEach(h => { if (col[h]) sh.getRange(dong, col[h]).setNumberFormat('@'); });
@@ -88,34 +110,38 @@ function zdkGhiDong_(sh, col, dong, obj, textCols) {
 /* Đọc 10 lịch từ tab "Khung giờ". Tab còn trống thì gieo sẵn 10 lịch (có mã phòng ngẫu nhiên, mỗi lịch một mã).
  * daKhoa = true khi đã giữ khoá (đang đăng ký); khi chỉ xem (GET) thì tự xin khoá ngắn để hai ba mẹ mở trang cùng lúc không gieo hai lần. */
 function zdkKhung_(daKhoa) {
-  let t = zdkTab_('Khung giờ', ZDK_KHUNG_HEAD);
-  if (t.sh.getLastRow() < 2) {
+  const t = zdkTab_('Khung giờ', ZDK_KHUNG_HEAD), keys = [t.col['Mã lịch'], t.col['Ngày']];
+  let cuoi = zdkCuoi_(t.sh, keys);
+  if (cuoi < 2) {
     const lock = daKhoa ? null : LockService.getScriptLock();
     if (lock) lock.waitLock(20000);
-    try { if (t.sh.getLastRow() < 2) zdkGieoLich_(t); } finally { if (lock) lock.releaseLock(); }
+    try { if (zdkCuoi_(t.sh, keys) < 2) zdkGieoLich_(t); } finally { if (lock) lock.releaseLock(); }
+    cuoi = zdkCuoi_(t.sh, keys);
   }
-  const sh = t.sh, c = t.col, n = sh.getLastRow() - 1, vals = n > 0 ? sh.getRange(2, 1, n, Math.max(sh.getLastColumn(), 1)).getValues() : [];
+  const sh = t.sh, c = t.col, n = cuoi - 1, vals = n > 0 ? sh.getRange(2, 1, n, zdkRong_(c)).getValues() : [];
   const out = [];
   vals.forEach((r, i) => {
     const get = h => r[c[h] - 1];
     const ma = zdkTxt_(get('Mã lịch')); if (!ma) return;
     const cho = +get('Số chỗ'), mo = get('Mở đăng ký'), web = get('Trên web');
     out.push({
-      dong: i + 2, ma: ma, ngay: zdkTxt_(get('Ngày')), bd: zdkGio_(get('Bắt đầu')), kt: zdkGio_(get('Kết thúc')), gv: zdkTxt_(get('Giáo viên')),
+      dong: i + 2, ma: ma, ngay: zdkNgay_(get('Ngày')), bd: zdkGio_(get('Bắt đầu')), kt: zdkGio_(get('Kết thúc')), gv: zdkTxt_(get('Giáo viên')),
       cho: cho > 0 ? Math.floor(cho) : ZDK_CHO_MAC_DINH, nhom: zdkNhomKey_(get('Nhóm')), phong: zdkTxt_(get('Mã phòng')), zoom: zdkTxt_(get('Link Zoom')),
-      mo: !(mo === false || String(mo).toUpperCase() === 'FALSE') && !(web === false || String(web).toUpperCase() === 'FALSE')
+      mo: !zdkDaDong_(mo) && !zdkDaDong_(web)
     });
   });
   out.sort((a, b) => (+a.ma) - (+b.ma));
   return { list: out, sh: sh, col: c };
 }
 function zdkGieoLich_(t) {
-  const sh = t.sh, c = t.col, dung = {}, w = Math.max(sh.getLastColumn(), 1), hang = [];
-  ['Ngày', 'Bắt đầu', 'Kết thúc', 'Mã phòng', 'Mã lịch'].forEach(h => sh.getRange(2, c[h], Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@'));
+  const sh = t.sh, c = t.col, dung = {}, w = zdkRong_(c), hang = [], rows = Math.max(sh.getMaxRows() - 1, 1);
+  ['Bắt đầu', 'Kết thúc', 'Mã phòng', 'Mã lịch'].forEach(h => sh.getRange(2, c[h], rows, 1).setNumberFormat('@'));
+  sh.getRange(2, c['Ngày'], rows, 1).setNumberFormat('dd/MM/yyyy');          // ngày thật, gõ lại dạng 06/12/2026 cũng được
+  try { sh.getRange(2, c['Mở đăng ký'], rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Mở', 'Đóng'], true).setAllowInvalid(false).build()); } catch (e) { }
   ZDK_LICH_MAU.forEach((l, i) => {
     const r = new Array(w).fill(''), o = {
-      'Ngày': l[0], 'Bắt đầu': l[1], 'Kết thúc': l[2], 'Số chỗ': ZDK_CHO_MAC_DINH, 'Mở đăng ký': true, 'Đã đăng ký': 0, 'Còn lại': ZDK_CHO_MAC_DINH,
-      'Trên web': true, 'Mã lịch': String(i + 1), 'Nhóm': l[3], 'Mã phòng': zdkMaPhong_(dung)
+      'Ngày': Utilities.parseDate(l[0], 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd'), 'Bắt đầu': l[1], 'Kết thúc': l[2], 'Số chỗ': ZDK_CHO_MAC_DINH, 'Mở đăng ký': 'Mở', 'Đã đăng ký': 0, 'Còn lại': ZDK_CHO_MAC_DINH,
+      'Trên web': 'Có', 'Mã lịch': String(i + 1), 'Nhóm': l[3], 'Mã phòng': zdkMaPhong_(dung)
     };
     Object.keys(o).forEach(h => { r[c[h] - 1] = o[h]; });
     hang.push(r);
@@ -128,8 +154,8 @@ function khoiTaoLichZoom() { zdkKhung_(false); }
 /* Đếm số bé đã đăng ký mỗi lịch (bỏ dòng "Huỷ") */
 function zdkDem_() {
   const t = zdkTab_('Đăng ký slot', ZDK_DK_HEAD), sh = t.sh, c = t.col, dem = {};
-  const n = sh.getLastRow() - 1; if (n < 1) return { dem: dem, t: t, rows: [] };
-  const vals = sh.getRange(2, 1, n, sh.getLastColumn()).getValues();
+  const n = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]) - 1; if (n < 1) return { dem: dem, t: t, rows: [] };
+  const vals = sh.getRange(2, 1, n, zdkRong_(c)).getValues();
   vals.forEach(r => {
     if (/^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim())) return;
     const ma = zdkTxt_(r[c['Mã lịch'] - 1]); if (ma) dem[ma] = (dem[ma] || 0) + 1;
@@ -227,7 +253,9 @@ function zoomDangKy_(d) {
     if (!hien.some(x => x.ma === k.ma)) return { ok: false, err: 'day', lich: hien, het: hien.length === 0 };
     const maDk = zdkMaDk_(), link = zdkLuuAnh_(d.anh, maDk, kid);
     const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-    zdkGhiDong_(sh, c, sh.getLastRow() + 1, {
+    const dong = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]) + 1;
+    if (sh.getMaxRows() < dong) sh.insertRowsAfter(sh.getMaxRows(), dong - sh.getMaxRows());
+    zdkGhiDong_(sh, c, dong, {
       'Thời gian': new Date(), 'Tên bé': kid, 'Tuổi': tuoi, 'SĐT / Zalo': sdt, 'Trình độ tiếng Anh': cut(d.ls, 60), 'Học trên web': dt === 'mua3' ? (maGd ? 'Có' : 'Chưa rõ') : 'Không',
       'Mã gia đình': maGd, 'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv, 'Ảnh trên Drive': link, 'Đồng ý chia sẻ hình ảnh': 'Có',
       'Mã đăng ký': maDk, 'Tên phụ huynh': parent, 'Đối tượng': ZDK_DOI_TUONG[dt], 'Mã lịch': k.ma, 'Mã phòng': k.phong,
@@ -236,7 +264,9 @@ function zoomDangKy_(d) {
     }, ['SĐT / Zalo', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Mã lịch', 'Mã phòng']);
     if (d.nho && String(d.nho).indexOf('data:image/') === 0 && String(d.nho).length < 40000) {
       const nt = zdkTab_('Ảnh nhỏ', ['Mã đăng ký', 'Ảnh nhỏ (web dùng)']);
-      nt.sh.appendRow([maDk, String(d.nho)]);
+      const nd = zdkCuoi_(nt.sh, [nt.col['Mã đăng ký']]) + 1;
+      if (nt.sh.getMaxRows() < nd) nt.sh.insertRowsAfter(nt.sh.getMaxRows(), nd - nt.sh.getMaxRows());
+      nt.sh.getRange(nd, nt.col['Mã đăng ký']).setValue(maDk); nt.sh.getRange(nd, nt.col['Ảnh nhỏ (web dùng)']).setValue(String(d.nho));
     }
     // cập nhật số đã đăng ký / còn lại ở "Khung giờ"
     const dem = (D.dem[k.ma] || 0) + 1;

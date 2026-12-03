@@ -76,6 +76,6 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 **Dữ liệu**
 - Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.
 - Ảnh bé lưu vào thư mục Drive `1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG` (riêng tư, không chia sẻ công khai). Tab *Ảnh nhỏ* giữ bản thu nhỏ để màn cô dùng sau.
-- Tab *Khung giờ*: điền *Giáo viên*, *Link Zoom* cho từng lịch (nếu có) → ba mẹ thấy link ngay sau khi đăng ký. Tắt một lịch: bỏ tick *Mở đăng ký*.
+- Tab *Khung giờ*: điền *Giáo viên*, *Link Zoom* cho từng lịch (nếu có) → ba mẹ thấy link ngay sau khi đăng ký. Tắt một lịch: đổi *Mở đăng ký* từ Mở sang Đóng (cột *Trên web* ghi Không cũng ẩn). Ngày gõ dạng 06/12/2026, giờ gõ dạng 14:00.
 - Gửi lại cùng SĐT + cùng tên bé: trả đăng ký cũ, không chiếm thêm chỗ.
 - Mở phòng đúng mã: `lop-zoom/co.html?mo=MÃ` (màn cô).
