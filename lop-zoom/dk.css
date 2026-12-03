@@ -71,3 +71,5 @@
 .dk a.btn{text-decoration:none}
 .dk a{color:#1a6aa8}
 .dk a.btn{color:var(--ink)}
+.dk-hold{background:#FFF6CC;border:2px solid #F2D45C;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px;line-height:1.45;text-align:left;color:#5b4a00}
+.dk-hold b{display:block;font-size:16px;margin-bottom:2px;color:#4a3b00}

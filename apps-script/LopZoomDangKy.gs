@@ -16,6 +16,9 @@
  *   - Gõ giờ ở "Khung giờ" dạng 14:00 (các ô đã để dạng chữ). Ngày gõ dạng 06/12/2026. Cột "Mở đăng ký": Mở hoặc Đóng.
  *   - Tab dựng sẵn có ô chọn ở dòng trống vẫn dùng được (máy chủ tự tìm dòng cuối thật sự có chữ, không dùng getLastRow).
  *
+ * Giữ chỗ 24 giờ: mỗi dòng mới có "Hạn giữ chỗ (24h)" = giờ đăng ký + 24 giờ và "Xác nhận tham gia" = Chưa xác nhận (chọn trong danh sách thả xuống).
+ *   BTC gọi xác nhận; quá hạn mà chưa xác nhận thì dòng tô đỏ, cô đổi Trạng thái thành "Huỷ" để nhường chỗ cho bạn khác (không tự huỷ).
+ *
  * Đã nối sẵn trong Code.gs (bản trong kho):
  *   doPost (trước khoá chung, vì hàm tự khoá riêng): d0.action === 'zoomdk' → zoomDangKy_(d0)
  *   doGet: action 'zoomlich' → zoomLich_(p); action 'zoomgd' → zoomGd_(p)
@@ -27,7 +30,9 @@ const ZDK_SO_LICH_HIEN = 3;                                              // mỗ
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
 const ZDK_DK_HEAD = ['Thời gian', 'Tên bé', 'Tuổi', 'SĐT / Zalo', 'Trình độ tiếng Anh', 'Học trên web', 'Mã gia đình', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên',
   'Ảnh trên Drive', 'Đồng ý chia sẻ hình ảnh', 'Mã đăng ký', 'Tên phụ huynh', 'Đối tượng', 'Mã lịch', 'Mã phòng', 'Trình độ tiếng Trung', 'Đã học ở đâu',
-  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái'];
+  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái', 'Hạn giữ chỗ (24h)', 'Xác nhận tham gia'];
+const ZDK_GIU_CHO_GIO = 24;                                              // giữ chỗ 24 giờ kể từ lúc đăng ký; BTC gọi xác nhận, không xác nhận được thì nhường chỗ cho bạn khác
+const ZDK_XAC_NHAN = ['Chưa xác nhận', 'Đã xác nhận', 'Gọi chưa được', 'Không tham gia'];
 const ZDK_NHOM_CD = 'Cộng đồng', ZDK_NHOM_M = 'Mùa 3 + mùa 2';
 /* 10 lịch: [ngày, bắt đầu, kết thúc, nhóm]. Chỉ dùng để tạo tab "Khung giờ" lần đầu; sau đó Sheet là nguồn đúng. */
 const ZDK_LICH_MAU = [
@@ -91,8 +96,29 @@ function zdkTab_(name, head) {
     if (sh.getMaxColumns() < next + them.length) sh.insertColumnsAfter(sh.getMaxColumns(), next + them.length - sh.getMaxColumns());
     sh.getRange(1, dau, 1, them.length).setValues([them]).setFontWeight('bold').setBackground('#FFF3C4');
     sh.setFrozenRows(1);
+    if (name === 'Đăng ký slot') zdkTrangTri_(sh, col, them);
   }
   return { sh: sh, col: col };
+}
+function zdkChuCot_(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+/* Chạy một lần khi hai cột giữ chỗ vừa được thêm: định dạng giờ + tô màu dòng theo xác nhận. Lỗi ở đây không được làm hỏng đăng ký. */
+function zdkTrangTri_(sh, col, them) {
+  try {
+    if (them.indexOf('Hạn giữ chỗ (24h)') < 0 && them.indexOf('Xác nhận tham gia') < 0) return;
+    const cH = col['Hạn giữ chỗ (24h)'], cX = col['Xác nhận tham gia'], cT = col['Trạng thái'], cN = col['Tên bé'];
+    if (!cH || !cX || !cT || !cN) return;
+    const sau = Math.max(sh.getMaxRows() - 1, 1);
+    sh.getRange(2, cH, sau, 1).setNumberFormat('dd/MM HH:mm');
+    const H = '$' + zdkChuCot_(cH) + '2', X = '$' + zdkChuCot_(cX) + '2', T = '$' + zdkChuCot_(cT) + '2', N = '$' + zdkChuCot_(cN) + '2';
+    const chua = 'OR(' + X + '="",' + X + '="Chưa xác nhận",' + X + '="Gọi chưa được")', ok = 'NOT(REGEXMATCH(LOWER(' + T + '&""),"^(huỷ|huy)"))';
+    const vung = sh.getRange(2, 1, sau, zdkRong_(col)), R = SpreadsheetApp.newConditionalFormatRule;
+    const luat = sh.getConditionalFormatRules();
+    luat.push(
+      R().whenFormulaSatisfied('=AND(' + N + '<>"",' + H + '<>"",' + H + '<NOW(),' + chua + ',' + ok + ')').setBackground('#FFD6D6').setRanges([vung]).build(),
+      R().whenFormulaSatisfied('=AND(' + N + '<>"",' + H + '<>"",' + H + '>=NOW(),' + chua + ',' + ok + ')').setBackground('#FFF6CC').setRanges([vung]).build(),
+      R().whenFormulaSatisfied('=AND(' + N + '<>"",' + X + '="Đã xác nhận",' + ok + ')').setBackground('#DDF6E5').setRanges([vung]).build());
+    sh.setConditionalFormatRules(luat);
+  } catch (e) { }
 }
 function zdkMaPhong_(dung) {
   for (let k = 0; k < 200; k++) { const c = String(1000 + Math.floor(Math.random() * 9000)); if (!dung[c]) { dung[c] = 1; return c; } }
@@ -207,8 +233,10 @@ function zdkLuuAnh_(dataUrl, maDk, ten) {
     return folder.createFile(blob).getUrl();
   } catch (e) { return 'Lỗi lưu ảnh: ' + e; }
 }
-function zdkKetQua_(k, ma, dup) {
-  return { ok: true, dup: !!dup, ma: ma, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt }, phong: k.phong, zoom: k.zoom };
+function zdkKetQua_(k, ma, dup, han) {
+  const r = { ok: true, dup: !!dup, ma: ma, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt }, phong: k.phong, zoom: k.zoom };
+  const h = han instanceof Date ? han.getTime() : 0; if (h > 0) r.han = h;       // giờ hết hạn giữ chỗ (ms), trang đăng ký hiển thị theo giờ Việt Nam
+  return r;
 }
 /* POST {action:'zoomdk', dt, kid, tuoi, parent, sdt, anh, ls (trình độ Anh), zh (trình độ Trung), hoc, muon, ghi, ok, lich, nho} */
 function zoomDangKy_(d) {
@@ -235,7 +263,7 @@ function zoomDangKy_(d) {
       if (/^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim())) continue;
       if (normPhone_(r[c['SĐT / Zalo'] - 1]) === sdt && String(r[c['Tên bé'] - 1]).trim().toLowerCase().replace(/\s+/g, ' ') === ten) {
         const kk = K.list.filter(x => x.ma === zdkTxt_(r[c['Mã lịch'] - 1]))[0];
-        if (kk) return zdkKetQua_(kk, zdkTxt_(r[c['Mã đăng ký'] - 1]), true);
+        if (kk) return zdkKetQua_(kk, zdkTxt_(r[c['Mã đăng ký'] - 1]), true, c['Hạn giữ chỗ (24h)'] ? r[c['Hạn giữ chỗ (24h)'] - 1] : null);
       }
     }
     // lịch phải thuộc nhóm của ba mẹ, đang mở, và nằm trong 3 lịch còn chỗ đang hiện
@@ -250,8 +278,10 @@ function zoomDangKy_(d) {
       'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv, 'Ảnh trên Drive': link, 'Đồng ý chia sẻ hình ảnh': 'Có',
       'Mã đăng ký': maDk, 'Tên phụ huynh': parent, 'Đối tượng': ZDK_DOI_TUONG[dt], 'Mã lịch': k.ma, 'Mã phòng': k.phong,
       'Trình độ tiếng Trung': cut(d.zh, 60), 'Đã học ở đâu': cut(d.hoc, 200), 'Mong muốn học tiếp': cut(d.muon, 300),
-      'Ghi chú': cut(d.ghi, 500), 'Trạng thái': 'Đã đăng ký'
+      'Ghi chú': cut(d.ghi, 500), 'Trạng thái': 'Đã đăng ký',
+      'Hạn giữ chỗ (24h)': new Date(Date.now() + ZDK_GIU_CHO_GIO * 3600 * 1000), 'Xác nhận tham gia': ZDK_XAC_NHAN[0]
     }, ['SĐT / Zalo', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Mã lịch', 'Mã phòng']);
+    try { if (c['Xác nhận tham gia']) sh.getRange(dong, c['Xác nhận tham gia']).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ZDK_XAC_NHAN, true).setAllowInvalid(true).build()); } catch (e) { }
     if (d.nho && String(d.nho).indexOf('data:image/') === 0 && String(d.nho).length < 40000) {
       const nt = zdkTab_('Ảnh nhỏ', ['Mã đăng ký', 'Ảnh nhỏ (web dùng)']);
       const nd = zdkCuoi_(nt.sh, [nt.col['Mã đăng ký']]) + 1;
@@ -263,6 +293,6 @@ function zoomDangKy_(d) {
     K.sh.getRange(k.dong, K.col['Đã đăng ký']).setValue(dem); K.sh.getRange(k.dong, K.col['Còn lại']).setValue(Math.max(0, k.cho - dem));
     SpreadsheetApp.flush();
     zdkXoaDem_();
-    return zdkKetQua_(k, maDk, false);
+    return zdkKetQua_(k, maDk, false, new Date(Date.now() + ZDK_GIU_CHO_GIO * 3600 * 1000));
   } finally { lock.releaseLock(); }
 }

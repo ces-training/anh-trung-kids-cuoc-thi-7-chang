@@ -31,6 +31,15 @@ const mem = lsGet('lz-dk-me', {}); S.parent = mem.parent || ''; S.sdt = mem.sdt 
 const TH = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 function ngayTxt(iso) { const p = String(iso).split('-').map(Number); if (p.length < 3 || !p[0]) return String(iso); return TH[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2] + '/' + p[1]; }
 function buoi(bd) { const h = +String(bd).slice(0, 2); return h < 12 ? 'Sáng' : h < 18 ? 'Chiều' : 'Tối'; }
+function hanTxt(ms) {
+  if (!(+ms > 0)) return '';
+  try {
+    const p = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' }).formatToParts(new Date(+ms)).reduce((o, x) => (o[x.type] = x.value, o), {});
+    return p.hour + ':' + p.minute + ' ngày ' + p.day + '/' + p.month;
+  } catch (e) { return ''; }
+}
+/* Quy định giữ chỗ: hiện ở form và ở màn thành công */
+const GIU_CHO = 'Ban tổ chức giữ chỗ cho con trong vòng 24 giờ và sẽ gọi điện xác nhận qua số ba mẹ đã nhập (ba mẹ nhớ nghe máy). Nếu ban tổ chức gọi xác nhận mà chưa được, chỗ sẽ nhường cho bạn khác.';
 function lichTxt(l) { return ngayTxt(l.ngay) + ' · ' + l.bd + '–' + l.kt; }
 function phone(s) { let d = String(s || '').replace(/\D/g, ''); if (d.indexOf('84') === 0 && d.length >= 11) d = '0' + d.slice(2); if (d.length === 9) d = '0' + d; return /^0\d{9,10}$/.test(d) ? d : ''; }
 function head(n) { return `<ol class="dk-steps">${BUOC.map((b, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}">${i + 1 < n ? '✓ ' : (i + 1) + '. '}${b}</li>`).join('')}</ol>`; }
@@ -149,6 +158,7 @@ function stepForm(msg, bad) {
       <label class="btn ghost" style="font-size:16px" id="phBtn">${S.nho ? 'Đổi ảnh' : '📷 Tải ảnh của con'}<input type="file" id="ph" accept="image/*" hidden></label></div>
       <p class="mini" style="margin:8px 0 0">Ba mẹ tải ảnh rõ mặt của con (bắt buộc) để cô nhận ra con trong lớp. Ảnh lưu riêng cho đội, không công khai.</p></div>
     <label class="chk ${bad.ok ? 'bad' : ''}"><input type="checkbox" id="ok" ${S.ok ? 'checked' : ''}><span>Mình đồng ý cho cô và các bạn trong buổi Zoom nhìn thấy ảnh, hình ảnh của con, và cho đội lưu ảnh để chuẩn bị lớp.</span></label>
+    <div class="dk-hold" id="hold"><b>⏰ Giữ chỗ trong 24 giờ</b>${esc(GIU_CHO)}</div>
     ${msg ? `<p class="msg err" id="fmMsg">${esc(msg)}</p>` : '<div id="fmMsg"></div>'}
     <button class="btn wide red sub-btn" id="go">Đăng ký lịch này</button>
   </form></div>`;
@@ -205,7 +215,7 @@ async function guiDangKy() {
   }
   if (r && r.ok) {
     const l = S.lich.find(x => x.ma === r.lich.ma) || r.lich;
-    const rec = { ma: r.ma, phong: r.phong, zoom: r.zoom || '', kid: S.kid, lichTxt: lichTxt(r.lich), ngay: r.lich.ngay, bd: r.lich.bd, kt: r.lich.kt, nho: S.nho, dup: !!r.dup };
+    const rec = { ma: r.ma, phong: r.phong, zoom: r.zoom || '', kid: S.kid, lichTxt: lichTxt(r.lich), ngay: r.lich.ngay, bd: r.lich.bd, kt: r.lich.kt, nho: S.nho, dup: !!r.dup, han: r.han || 0 };
     const saved = lsGet('lz-dk', []).filter(x => x.ma !== rec.ma); saved.push(rec); lsSet('lz-dk', saved);
     lsSet('lz-dk-me', { parent: S.parent, sdt: S.sdt });
     if (!lsGet('lz-me', null)) lsSet('lz-me', { kid: S.kid, parent: S.parent, ava: 'bong', photo: S.nho, ok: true, web: '', t: Date.now() });   // máy này vào lớp là có sẵn tên con
@@ -228,6 +238,7 @@ function stepXong(rec, dup) {
     <div class="card ok-top"><div class="big">🎉</div><h2 style="margin:4px 0">${dup ? 'Con đã có chỗ rồi' : 'Đăng ký thành công!'}</h2>
       <p class="lead" style="margin-bottom:8px">${esc(rec.kid)} sẽ học cùng cô vào:</p>
       <div class="dk-sched"><b>${esc(ngayTxt(rec.ngay))}</b>${esc(buoi(rec.bd))} · ${esc(rec.bd)} – ${esc(rec.kt)} (giờ Việt Nam)</div>
+      <div class="dk-hold" id="holdOk"><b>⏰ Chỗ của con được giữ ${hanTxt(rec.han) ? 'đến ' + esc(hanTxt(rec.han)) : 'trong 24 giờ'}</b>${esc(GIU_CHO)}</div>
       <p class="mini" style="margin:14px 0 0"><b>MÃ PHÒNG CỦA CON</b></p>
       <div class="dk-code" aria-label="Mã phòng ${esc(rec.phong)}">${String(rec.phong).split('').map(c => `<span>${esc(c)}</span>`).join('')}</div>
       <div class="dk-actions">

@@ -73,6 +73,12 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - Mỗi nhóm luôn thấy 3 lịch còn chỗ đầu tiên. Một lịch đủ 8 bé thì lịch kế tiếp của nhóm đó hiện ra.
 - Không còn hỏi mã gia đình khi đăng ký (bỏ 03/12/2026). Cột *Mã gia đình* ở tab Đăng ký slot để trống, có thể ẩn đi. Nhóm mùa 3 ghi *Học trên web* = Có, mùa 2 và cộng đồng ghi Không.
 
+**Giữ chỗ 24 giờ và xác nhận tham gia (03/12/2026)**
+- Trang đăng ký nói rõ: ban tổ chức giữ chỗ trong 24 giờ và gọi điện xác nhận; gọi chưa được thì chỗ nhường cho bạn khác.
+- Tab *Đăng ký slot* có hai cột mới ở cuối: **Hạn giữ chỗ (24h)** (= giờ đăng ký + 24 giờ) và **Xác nhận tham gia** (danh sách thả xuống: Chưa xác nhận, Đã xác nhận, Gọi chưa được, Không tham gia; mặc định Chưa xác nhận).
+- Màu dòng: **vàng** = đang trong 24 giờ chưa xác nhận; **đỏ** = quá 24 giờ mà chưa xác nhận (hoặc Gọi chưa được); **xanh** = Đã xác nhận.
+- Dòng đỏ: cô đổi *Trạng thái* thành **Huỷ** để trả chỗ cho bạn khác (máy chủ không tự huỷ). Cột *Hạn giữ chỗ* của bạn cô thêm tại lớp để trống nên không bị tô đỏ.
+
 **Dữ liệu**
 - Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.
 - Ảnh bé lưu vào thư mục Drive `1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG` (riêng tư, không chia sẻ công khai). Tab *Ảnh nhỏ* giữ bản thu nhỏ để màn cô dùng sau.
