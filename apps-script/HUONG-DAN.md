@@ -57,3 +57,25 @@ Sửa máy chủ của trang chính (`apps-script/Code.gs`) không tự sang mù
 - CTV chỉ xem; Sale, Cố vấn, Quản lý cấp, khoá, cấp lại PIN.
 - Bé từng học bằng số điện thoại: khi cấp PIN, ghi **Mã gia đình** (GD…) để máy chủ tìm lại tiến độ cũ (tab TienDo), con giữ sao và bài đã học.
 - Chưa dán bản v20 thì web học không kiểm tra được PIN: mọi bé chỉ học được buổi 1 chặng 1.
+
+## Đăng ký lịch buổi Zoom (từ 03/12/2026, máy chủ v21)
+Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 lịch còn chỗ, điền khảo sát, tải ảnh bé, rồi nhận **mã phòng** của lịch đó.
+1. Mở dự án Apps Script "Cuộc thi mùa 3 – Máy chủ".
+2. Dán đè `Code.gs` bằng bản mới trong thư mục này (nhớ giữ `DATA_ID` của mùa 3).
+3. Bấm **＋ → Tập lệnh**, đặt tên `LopZoomDangKy`, dán toàn bộ `apps-script/LopZoomDangKy.gs`. Bấm **Lưu**.
+4. Chọn hàm `khoiTaoLichZoom` ở thanh trên, bấm **Chạy**, cho phép quyền (Sheet, Drive) nếu Google hỏi. Hàm này tạo sẵn 10 lịch trong tab **Khung giờ** (mỗi lịch một mã phòng 4 số). Bỏ qua bước này cũng được: lần đầu có ba mẹ mở trang, máy chủ tự tạo.
+5. **Triển khai → Quản lý các bản triển khai** → bút chì → **Phiên bản mới** → Triển khai. Link `/exec` giữ nguyên.
+6. Kiểm tra: `/exec?action=ping` trả `"v":21`; `/exec?action=zoomlich&dt=cd` trả 3 lịch (1, 3, 6).
+
+**Luật lịch (đã chốt 03/12/2026)**
+- 10 lịch theo thứ tự ưu tiên 1→10. Mỗi lịch nhận tối đa **8 bé** (sửa ở cột *Số chỗ* của tab Khung giờ).
+- Cộng đồng chỉ có lịch **1, 3, 6, 10**. Mùa 3 và mùa 2 có lịch **2, 4, 5, 7, 8, 9**. Hai nhóm không xếp lẫn lịch của nhau (cột *Nhóm*).
+- Mỗi nhóm luôn thấy 3 lịch còn chỗ đầu tiên. Một lịch đủ 8 bé thì lịch kế tiếp của nhóm đó hiện ra.
+- Mùa 3 phải nhập **mã gia đình** (GD…, đã mở ít nhất một chặng). Mùa 2 và cộng đồng không cần mã.
+
+**Dữ liệu**
+- Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.
+- Ảnh bé lưu vào thư mục Drive `1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG` (riêng tư, không chia sẻ công khai). Tab *Ảnh nhỏ* giữ bản thu nhỏ để màn cô dùng sau.
+- Tab *Khung giờ*: điền *Giáo viên*, *Link Zoom* cho từng lịch (nếu có) → ba mẹ thấy link ngay sau khi đăng ký. Tắt một lịch: bỏ tick *Mở đăng ký*.
+- Gửi lại cùng SĐT + cùng tên bé: trả đăng ký cũ, không chiếm thêm chỗ.
+- Mở phòng đúng mã: `lop-zoom/co.html?mo=MÃ` (màn cô).

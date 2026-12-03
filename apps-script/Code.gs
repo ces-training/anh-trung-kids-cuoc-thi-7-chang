@@ -58,6 +58,7 @@ function doPost(e) {
   if (e && e.parameter && e.parameter.ho_ten_phu_huynh !== undefined) return json_(dangKy_(e.parameter));
   let d0 = {}; try { d0 = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false }); }
   if (d0.action === 'qt') return json_(quanTri_(d0));             // trang quản trị (tệp QuanTri.gs), tự khóa khi cần
+  if (d0.action === 'zoomdk') return json_(zoomDangKy_(d0));       // Đăng ký lịch buổi Zoom (tệp LopZoomDangKy.gs), tự khóa riêng nên đặt trước khóa chung
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const d = d0;
@@ -103,10 +104,12 @@ function doPost(e) {
 
 function doGet(e) {
   const p = e.parameter || {};
+  if (p.action === 'zoomlich') return json_(zoomLich_(p));      // Đăng ký lịch Zoom: 3 lịch còn chỗ của nhóm (tệp LopZoomDangKy.gs)
+  if (p.action === 'zoomgd') return json_(zoomGd_(p));          // Đăng ký lịch Zoom: kiểm mã gia đình mùa 3
   if (p.action === 'zoomsao') return json_(zoomSao_(p));        // web học hỏi số sao Zoom đã cộng cho một bé
   if (p.action === 'vinhdanh') return json_(vinhDanh_(p));      // Góc vinh danh: video trong thư mục Drive, chia theo chặng
   if (p.action === 'pin') return json_(pinKiemTra_(p));               // v20: PIN học viên (tệp Pin.gs), mỗi bé mỗi chặng một PIN
-  if (p.action === 'ping') return json_({ ok: true, v: 20, mua3: '99 ngày · 7 chặng' });          // v20: PIN học viên (Pin.gs, tab gid=0 "PIN học viên"), không tự đăng ký · v19: đóng phí/đang học chỉ mở chặng đang diễn ra · v18: Góc vinh danh (?action=vinhdanh, thư mục Drive theo chặng) · v17: mở khóa theo từng chặng (cột Z "Mở chặng") · v16: Lớp Zoom một màn (tab Lớp Zoom 1 màn, Sao Zoom, ?action=zoomsao) · v15: Lớp Zoom (tab Lớp Zoom, Chuẩn bị Zoom, ảnh con vào Drive) · v14: bỏ tích nhiệm vụ · v13: Gọi tuần 1 gộp (4H + thẻ), CTV ghi đủ 6 ô · v12: Gọi sau 3 buổi (báo cáo + ô tích Đã gọi / Đồng ý Zoom) · v11: phân luồng CTV (chưa kích hoạt) / Sale (đã kích hoạt) / Cố vấn (chỉ định) · v3: Bảng Gia đình · v4: mở khóa 99 ngày · v5: trang quản trị có tài khoản · v7: Xếp hạng · v8: việc theo vai trò CTV/Sale/Cố vấn · v9: offer trong Thẻ gia đình · v10: nhiệm vụ theo bản đồ
+  if (p.action === 'ping') return json_({ ok: true, v: 21, mua3: '99 ngày · 7 chặng' });          // v21: Đăng ký lịch Zoom (LopZoomDangKy.gs, ?action=zoomlich / zoomgd, POST zoomdk) · v20: PIN học viên (Pin.gs, tab gid=0 "PIN học viên"), không tự đăng ký · v19: đóng phí/đang học chỉ mở chặng đang diễn ra · v18: Góc vinh danh (?action=vinhdanh, thư mục Drive theo chặng) · v17: mở khóa theo từng chặng (cột Z "Mở chặng") · v16: Lớp Zoom một màn (tab Lớp Zoom 1 màn, Sao Zoom, ?action=zoomsao) · v15: Lớp Zoom (tab Lớp Zoom, Chuẩn bị Zoom, ảnh con vào Drive) · v14: bỏ tích nhiệm vụ · v13: Gọi tuần 1 gộp (4H + thẻ), CTV ghi đủ 6 ô · v12: Gọi sau 3 buổi (báo cáo + ô tích Đã gọi / Đồng ý Zoom) · v11: phân luồng CTV (chưa kích hoạt) / Sale (đã kích hoạt) / Cố vấn (chỉ định) · v3: Bảng Gia đình · v4: mở khóa 99 ngày · v5: trang quản trị có tài khoản · v7: Xếp hạng · v8: việc theo vai trò CTV/Sale/Cố vấn · v9: offer trong Thẻ gia đình · v10: nhiệm vụ theo bản đồ
   if (p.action === 'xephang') return json_(xepHang_(p));
   if (p.action === 'access') return json_(access_(p));
   if (p.action === 'visit') return visit_(p);
