@@ -1,0 +1,79 @@
+/* Đăng ký lịch buổi Zoom – dùng thêm trên nền lz.css */
+.dk{font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:16px;line-height:1.5}
+.dk h2{font-family:'Baloo 2',sans-serif}
+.dk .lead{margin:0 0 14px;color:var(--muted)}
+.dk-steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.dk-steps li{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);padding:6px 2px;border-radius:12px;background:#fff;border:2px solid var(--line)}
+.dk-steps li.on{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.dk-steps li.done{background:var(--green-soft);border-color:var(--green-soft);color:#1d7a4a}
+.dk-back{background:none;border:0;color:var(--muted);font-weight:700;font-size:15px;padding:4px 0;margin:0 0 6px}
+
+/* chọn nhóm */
+.opt{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 0 12px;box-shadow:0 4px 0 rgba(58,42,26,.08);font-size:17px}
+.opt:active{transform:translateY(2px)}
+.opt .ic{font-size:34px;line-height:1;flex:none}
+.opt b{display:block;font-family:'Baloo 2',sans-serif;font-size:19px;line-height:1.2}
+.opt small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+
+/* lịch */
+.slots{display:grid;gap:12px;margin:6px 0 4px}
+.slot{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid var(--line);border-radius:20px;padding:14px 16px;font-size:16px}
+.slot .rd{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);flex:none;display:grid;place-items:center}
+.slot.on{border-color:var(--green);background:var(--green-soft)}
+.slot.on .rd{border-color:var(--green);background:var(--green)}
+.slot.on .rd::after{content:'✓';color:#fff;font-weight:800;font-size:15px}
+.slot .d{font-family:'Baloo 2',sans-serif;font-size:21px;font-weight:700;line-height:1.15}
+.slot .t{color:var(--muted);font-size:15px}
+.slot .left{margin-left:auto;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sky-soft);color:#1a6aa8;white-space:nowrap}
+.slot .left.few{background:#FFE9C7;color:#9a5a00}
+.dk-note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.dk-gd{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px;background:#fffdf7}
+.dk-gd .row{display:flex;gap:8px}
+.dk-gd .row input{flex:1;min-width:0;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;text-transform:uppercase}
+.dk-gd .row .btn{font-size:16px;padding:10px 16px;box-shadow:0 4px 0 #2a8a57}
+.dk-gd .ok{color:#1d7a4a;font-weight:700;margin:8px 0 0}
+.dk-gd .skip{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;padding:6px 0 0}
+
+/* biểu mẫu */
+.dk fieldset{border:0;padding:0;margin:0 0 14px}
+.dk legend{font-weight:700;margin:0 0 6px;padding:0}
+.dk .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.dk .two{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600}
+.chips button.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.dk .field.bad input,.dk .field.bad select,.dk fieldset.bad .chips{outline:3px solid #ff9b9b;border-radius:14px}
+.dk .lvl-t{font-size:14px;color:var(--muted);margin:0 0 6px}
+.photo-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo-box img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid var(--yellow);background:var(--yellow-soft)}
+.photo-box .ph{width:96px;height:96px;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;font-size:34px;background:#fffdf7}
+.dk .chk{align-items:flex-start}
+.dk .msg{margin:10px 0}
+.dk .sub-btn{margin-top:6px}
+
+/* thẻ mã phòng */
+.ok-top{text-align:center}
+.ok-top .big{font-size:56px;line-height:1}
+.dk-code{display:flex;gap:10px;justify-content:center;margin:10px 0 14px}
+.dk-code span{width:64px;height:80px;border-radius:18px;background:#fff;border:3px solid var(--red);display:grid;place-items:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:46px;color:var(--red)}
+.dk-sched{text-align:center;background:var(--yellow-soft);border-radius:16px;padding:10px 12px;margin:0 0 4px}
+.dk-sched b{display:block;font-family:'Baloo 2',sans-serif;font-size:22px}
+.dk-actions{display:grid;gap:10px;margin:8px 0 0}
+.dev{display:flex;gap:12px;align-items:flex-start;background:#fffdf7;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.dev .ic{font-size:30px;line-height:1.1;flex:none}
+.dev .dt{display:block}
+.dk ol.how{margin:6px 0 0;padding-left:22px}
+.dk ol.how li{margin:0 0 6px}
+.dk .zl{word-break:break-all}
+.dk .mini{font-size:14px;color:var(--muted)}
+.dk-saved{background:var(--green-soft);border:2px solid #bfe8cf;border-radius:18px;padding:12px 14px;margin:0 0 14px}
+.dk-saved .it{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0}
+.dk-saved .it+.it{border-top:1px dashed #bfe8cf}
+.dk-saved .it button{font-size:14px;padding:6px 14px;box-shadow:0 3px 0 var(--line)}
+.dk-wait{text-align:center;padding:26px 8px}
+.dk-wait .sp{display:inline-block;width:34px;height:34px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:dkspin 1s linear infinite}
+@keyframes dkspin{to{transform:rotate(360deg)}}
+.dk .field.bad .photo-box,.dk .chk.bad{outline:3px solid #ff9b9b;border-radius:14px;padding:6px}
+.dk a.btn{text-decoration:none}
+.dk a{color:#1a6aa8}
+.dk a.btn{color:var(--ink)}
