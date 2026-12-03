@@ -71,7 +71,7 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - 10 lịch theo thứ tự ưu tiên 1→10. Mỗi lịch nhận tối đa **8 bé** (sửa ở cột *Số chỗ* của tab Khung giờ).
 - Cộng đồng chỉ có lịch **1, 3, 6, 10**. Mùa 3 và mùa 2 có lịch **2, 4, 5, 7, 8, 9**. Hai nhóm không xếp lẫn lịch của nhau (cột *Nhóm*).
 - Mỗi nhóm luôn thấy 3 lịch còn chỗ đầu tiên. Một lịch đủ 8 bé thì lịch kế tiếp của nhóm đó hiện ra.
-- Mùa 3 phải nhập **mã gia đình** (GD…, đã mở ít nhất một chặng). Mùa 2 và cộng đồng không cần mã.
+- Mùa 3 nhập **mã gia đình** (GD…, đã mở ít nhất một chặng). Nhập sai mã thì không đăng ký được; **quên mã** thì ba mẹ bấm "Mình không nhớ mã" vẫn đăng ký được, dòng đó có ghi chú "Chưa nhập mã gia đình mùa 3, đội kiểm lại" ở tab Đăng ký slot. Muốn bắt buộc mã: đổi `ZDK_BAT_BUOC_MA_GD = true` ở đầu `LopZoomDangKy.gs`. Mùa 2 và cộng đồng không cần mã.
 
 **Dữ liệu**
 - Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.
