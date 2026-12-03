@@ -22,6 +22,7 @@
 const ZDK_ANH_THU_MUC_ID = '1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG';       // thư mục Drive nhận ảnh bé (chị Duyên gửi 03/12/2026)
 const ZDK_CHO_MAC_DINH = 8;                                              // số bé tối đa mỗi lịch nếu ô "Số chỗ" để trống
 const ZDK_BAT_BUOC_MA_GD = false;                                         // true: nhóm mùa 3 bắt buộc mã gia đình hợp lệ; false: quên mã vẫn đăng ký được, đội kiểm lại (cột Ghi chú)
+const ZDK_CACHE_GIAY = 15;                                                // danh sách lịch giữ trong bộ nhớ đệm tối đa 15 giây, xoá ngay khi có đăng ký mới
 const ZDK_SO_LICH_HIEN = 3;                                              // mỗi nhóm luôn thấy tối đa 3 lịch còn chỗ
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
 const ZDK_DK_HEAD = ['Thời gian', 'Tên bé', 'Tuổi', 'SĐT / Zalo', 'Trình độ tiếng Anh', 'Học trên web', 'Mã gia đình', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên',
@@ -37,12 +38,15 @@ const ZDK_LICH_MAU = [
   ['2026-12-06', '19:00', '20:00', ZDK_NHOM_M], ['2026-12-06', '20:30', '21:30', ZDK_NHOM_CD]];
 const ZDK_DOI_TUONG = { mua3: 'Đang tham gia mùa 3', mua2: 'Đã tham gia mùa 2', cd: 'Thành viên cộng đồng' };
 
+/* Mở Sheet một lần cho cả lượt chạy (openById mỗi lần tốn cả giây) */
+let ZDK_SS_ = null;
+function zdkSs_() { return ZDK_SS_ || (ZDK_SS_ = ss_()); }
 function zdkTxt_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
   return String(v == null ? '' : v).trim();
 }
 function zdkGio_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, ss_().getSpreadsheetTimeZone(), 'HH:mm');
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Ho_Chi_Minh', 'HH:mm');
   const m = String(v == null ? '' : v).match(/(\d{1,2}):(\d{2})/);
   return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : '';
 }
@@ -50,7 +54,7 @@ function zdkNhomKey_(s) { return /^c/i.test(String(s || '').trim()) ? 'cd' : 'm'
 
 /* Lấy tab, tạo nếu chưa có, thêm các cột còn thiếu vào cuối tiêu đề; trả về {sh, col:{tên→cột bắt đầu từ 1}} */
 function zdkTab_(name, head) {
-  const ss = ss_();
+  const ss = zdkSs_();
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   const w = Math.max(sh.getLastColumn(), 1);
@@ -59,13 +63,14 @@ function zdkTab_(name, head) {
   cur.forEach((h, i) => { if (h) col[h] = i + 1; });
   let next = cur.length;
   while (next > 0 && !cur[next - 1]) next--;
-  head.forEach(h => {
-    if (col[h]) return;
-    next++; col[h] = next;
-    if (sh.getMaxColumns() < next) sh.insertColumnsAfter(sh.getMaxColumns(), next - sh.getMaxColumns());
-    sh.getRange(1, next).setValue(h).setFontWeight('bold').setBackground('#FFF3C4');
-  });
-  sh.setFrozenRows(1);
+  const them = head.filter(h => !col[h]);
+  if (them.length) {                                   // thêm hết cột thiếu bằng một lần ghi
+    const dau = next + 1;
+    them.forEach((h, i) => { col[h] = dau + i; });
+    if (sh.getMaxColumns() < next + them.length) sh.insertColumnsAfter(sh.getMaxColumns(), next + them.length - sh.getMaxColumns());
+    sh.getRange(1, dau, 1, them.length).setValues([them]).setFontWeight('bold').setBackground('#FFF3C4');
+    sh.setFrozenRows(1);
+  }
   return { sh: sh, col: col };
 }
 function zdkMaPhong_(dung) {
@@ -105,12 +110,17 @@ function zdkKhung_(daKhoa) {
   return { list: out, sh: sh, col: c };
 }
 function zdkGieoLich_(t) {
-  const sh = t.sh, c = t.col, dung = {};
+  const sh = t.sh, c = t.col, dung = {}, w = Math.max(sh.getLastColumn(), 1), hang = [];
   ['Ngày', 'Bắt đầu', 'Kết thúc', 'Mã phòng', 'Mã lịch'].forEach(h => sh.getRange(2, c[h], Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat('@'));
-  ZDK_LICH_MAU.forEach((l, i) => zdkGhiDong_(sh, c, 2 + i, {
-    'Ngày': l[0], 'Bắt đầu': l[1], 'Kết thúc': l[2], 'Số chỗ': ZDK_CHO_MAC_DINH, 'Mở đăng ký': true, 'Đã đăng ký': 0, 'Còn lại': ZDK_CHO_MAC_DINH,
-    'Trên web': true, 'Mã lịch': String(i + 1), 'Nhóm': l[3], 'Mã phòng': zdkMaPhong_(dung)
-  }));
+  ZDK_LICH_MAU.forEach((l, i) => {
+    const r = new Array(w).fill(''), o = {
+      'Ngày': l[0], 'Bắt đầu': l[1], 'Kết thúc': l[2], 'Số chỗ': ZDK_CHO_MAC_DINH, 'Mở đăng ký': true, 'Đã đăng ký': 0, 'Còn lại': ZDK_CHO_MAC_DINH,
+      'Trên web': true, 'Mã lịch': String(i + 1), 'Nhóm': l[3], 'Mã phòng': zdkMaPhong_(dung)
+    };
+    Object.keys(o).forEach(h => { r[c[h] - 1] = o[h]; });
+    hang.push(r);
+  });
+  sh.getRange(2, 1, hang.length, w).setValues(hang);
 }
 /* Chạy tay một lần từ trình soạn Apps Script nếu muốn xem bảng "Khung giờ" trước khi mở link cho ba mẹ */
 function khoiTaoLichZoom() { zdkKhung_(false); }
@@ -137,15 +147,19 @@ function zdkNhomCua_(dt) { return dt === 'cd' ? 'cd' : (dt === 'mua3' || dt === 
 function zoomLich_(p) {
   const nhom = zdkNhomCua_(String(p.dt || ''));
   if (!nhom) return { ok: false, err: 'doituong' };
+  const cache = CacheService.getScriptCache(), key = 'zdk-lich-' + nhom;
+  try { const hit = cache.get(key); if (hit) return JSON.parse(hit); } catch (e) { }
   const k = zdkKhung_(false), d = zdkDem_();
-  const lich = zdkHien_(k.list, d.dem, nhom);
-  return { ok: true, lich: lich, het: lich.length === 0 };
+  const lich = zdkHien_(k.list, d.dem, nhom), out = { ok: true, lich: lich, het: lich.length === 0 };
+  try { cache.put(key, JSON.stringify(out), ZDK_CACHE_GIAY); } catch (e) { }
+  return out;
 }
+function zdkXoaDem_() { try { CacheService.getScriptCache().removeAll(['zdk-lich-cd', 'zdk-lich-m']); } catch (e) { } }
 /* GET ?action=zoomgd&ma=GDxxxxxx  → kiểm mã gia đình đang học mùa 3; chỉ trả tên con, tuổi, khoá (không trả số Zalo, tên ba mẹ) */
 function zoomGd_(p) {
   const ma = String(p.ma || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
   if (ma.length < 4) return { ok: false, err: 'gd' };
-  const sh = ss_().getSheetByName('Gia đình');
+  const sh = zdkSs_().getSheetByName('Gia đình');
   if (!sh || sh.getLastRow() < 2) return { ok: false, err: 'gd' };
   const w = Math.min(Math.max(COT_MO_CHANG, sh.getLastColumn()), sh.getMaxColumns());
   const vals = sh.getRange(2, 1, sh.getLastRow() - 1, w).getValues();
@@ -228,6 +242,7 @@ function zoomDangKy_(d) {
     const dem = (D.dem[k.ma] || 0) + 1;
     K.sh.getRange(k.dong, K.col['Đã đăng ký']).setValue(dem); K.sh.getRange(k.dong, K.col['Còn lại']).setValue(Math.max(0, k.cho - dem));
     SpreadsheetApp.flush();
+    zdkXoaDem_();
     return zdkKetQua_(k, maDk, false);
   } finally { lock.releaseLock(); }
 }
