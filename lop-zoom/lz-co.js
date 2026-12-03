@@ -14,8 +14,12 @@ const kidLink = () => location.href.replace(/co\.html.*$/, '');
 function homeScreen(msg) {
   const old = (lsGet('lz-co-rooms', []) || []).slice(0, 4);
   app.innerHTML = `<div class="wrap"><div class="card"><h2>Mở lớp Zoom</h2>
-    <p>Nhóm tối đa 6 bé, 40 phút. Cô chọn khoá của buổi học: <a href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener">📖 Hướng dẫn giáo viên</a></p>
+    <p>Nhóm tối đa 8 bé, 40 phút. Cô chọn khoá của buổi học: <a href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener">📖 Hướng dẫn giáo viên</a></p>
     ${msg ? `<p class="msg err">${esc(msg)}</p>` : ''}
+    <h3 style="margin-top:18px">Mở phòng theo mã đã cấp cho lịch đăng ký</h3>
+    <p class="tip">Ba mẹ đã nhận mã phòng lúc đăng ký lịch. Mã nằm ở tab "Khung giờ" của Sheet (cột Mã phòng). Cô mở phòng bằng đúng mã đó, nên mở sớm trước giờ học để giữ mã. Một lịch có cả Little Seed và Seedling thì cô bấm đúng khoá của buổi.</p>
+    <input id="fxc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Mã phòng 4 số" aria-label="Mã phòng 4 số" style="width:100%;max-width:240px;padding:10px 14px;font-size:24px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px" value="${esc(QS.get('mo') || '')}">
+    <div class="ctl">${Object.entries(LZ_LOPS).map(([id, c]) => `<button class="btn${id === LZ_LOP ? ' red' : ' ghost'}" data-fx="${id}">Mở mã này · ${esc(c.ten)}</button>`).join('')}</div>
     <div class="ctl">${Object.entries(LZ_LOPS).map(([id, c]) => `<button class="btn${id === LZ_LOP ? ' red' : ''}" data-mk="${id}">Mở phòng mới · ${esc(c.ten)}<br><small style="font-weight:500">${esc(c.chude)}</small></button>`).join('')}</div>
     ${old.length ? `<h3 style="margin-top:18px">Phòng đã mở trên máy này</h3><div class="ctl">${old.map(r => `<button class="btn ghost" data-r="${r.code}">Phòng ${r.code} · ${esc((LZ_LOPS[r.lop] || LZ_LOPS[LZ_DEFAULT]).ten)} · ${esc(r.d || '')}</button>`).join('')}</div>` : ''}
     <p class="tip">Cô dùng <b>cùng một trình duyệt</b> trên máy này từ lúc mở phòng đến hết buổi. Máy khác hoặc cửa sổ ẩn danh không điều khiển được phòng.</p>
@@ -23,6 +27,11 @@ function homeScreen(msg) {
   </div></div>`;
   $$('[data-mk]').forEach(b => b.onclick = () => b.dataset.mk === LZ_LOP ? createRoom() : location.assign(lopUrl(b.dataset.mk, { moi: 1, phong: null })));
   $$('[data-r]').forEach(b => b.onclick = () => openRoom(b.dataset.r));
+  $$('[data-fx]').forEach(b => b.onclick = () => {
+    const code = $('#fxc').value.replace(/\D/g, '').slice(0, 4);
+    if (code.length !== 4) return homeScreen('Mã phòng có 4 số. Cô nhập lại giúp em nhé.');
+    if (b.dataset.fx === LZ_LOP) openFixed(code); else location.assign(lopUrl(b.dataset.fx, { mo: code, phong: null, moi: null }));
+  });
 }
 async function createRoom() {
   for (let k = 0; k < 8; k++) {
@@ -39,13 +48,31 @@ async function createRoom() {
   }
   homeScreen('Chưa mở được phòng. Cô kiểm tra mạng rồi thử lại nhé.');
 }
+/* Mở phòng bằng mã cố định của lịch đăng ký (apps-script/LopZoomDangKy.gs, tab "Khung giờ", cột Mã phòng).
+   Chưa ai mở: trình duyệt này nhận phòng. Trình duyệt này đã mở rồi: mở lại, giữ nguyên buổi đang chạy. Trình duyệt khác đã mở: báo. */
+async function openFixed(code) {
+  code = String(code || '').replace(/\D/g, '').slice(0, 4);
+  if (code.length !== 4) return homeScreen('Mã phòng có 4 số. Cô nhập lại giúp em nhé.');
+  let t;
+  try { t = await DB.get(roomPath(code) + '/teacher'); } catch (e) { return homeScreen('Chưa kết nối được. Cô kiểm tra mạng rồi thử lại nhé.'); }
+  if (t && t !== DB.uid) return homeScreen('Phòng ' + code + ' đang do một trình duyệt khác mở. Cô mở bằng đúng trình duyệt đã mở phòng này, hoặc báo đội đổi mã phòng của lịch.');
+  if (!t) {
+    try {
+      await DB.set(roomPath(code) + '/teacher', DB.uid);
+      await DB.set(roomPath(code) + '/state', { ph: 'cho', run: 0, duyet: false, amCo: true, made: DB.now(), lop: LZ_LOP, ngay: today() });
+    } catch (e) { return homeScreen('Chưa mở được phòng ' + code + '. Cô kiểm tra mạng rồi thử lại nhé.'); }
+  }
+  const list = (lsGet('lz-co-rooms', []) || []).filter(r => r.code !== code);
+  list.unshift({ code, lop: LZ_LOP, d: new Date().toLocaleDateString('vi-VN') }); lsSet('lz-co-rooms', list.slice(0, 8));
+  return openRoom(code);
+}
 async function openRoom(code) {
   const t = await DB.get(roomPath(code) + '/teacher');
   if (t !== DB.uid) return homeScreen('Phòng ' + code + ' không do trình duyệt này mở nên không điều khiển được. Cô mở phòng mới nhé.');
   /* phòng của khoá khác: tải lại màn cô với đúng nội dung */
   const lop = (await DB.get(roomPath(code) + '/state/lop')) || LZ_DEFAULT;
   if (LZ_LOPS[lop] && lop !== LZ_LOP) { location.replace(lopUrl(lop, { phong: code, moi: null })); return; }
-  history.replaceState(null, '', lopUrl(LZ_LOP, { phong: code, moi: null }));
+  history.replaceState(null, '', lopUrl(LZ_LOP, { phong: code, moi: null, mo: null }));
   document.title = 'Màn cô – ' + LZ_CFG.ten;
   CODE = code;
   $('#hdr').innerHTML = `<span class="pill">${esc(LZ_CFG.ten)}</span><span class="code-big" title="Mã phòng">${code}</span>
@@ -986,6 +1013,7 @@ async function sendSheet() {
   try { await DB.init(); } catch (e) { console.error(e); app.innerHTML = '<div class="wrap"><div class="card"><h2>Chưa kết nối được Firebase</h2><p>' + esc(e.message || e) + '</p></div></div>'; return; }
   DB.onConn(ok => $('#net').classList.toggle('off', !ok));
   if (QS.has('moi')) return createRoom();
+  const mo = QS.get('mo'); if (mo) return openFixed(mo);
   const q = QS.get('phong'); if (q) return openRoom(q);
   homeScreen();
 })();
