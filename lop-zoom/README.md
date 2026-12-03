@@ -1,6 +1,6 @@
 # Lớp Zoom cùng cô · Cuộc thi Anh – Trung – Kids mùa 3
 
-Buổi Zoom 40 phút, nhóm tối đa 6 bé, 11 phần: Chờ vào lớp · Hát chào · Chào bạn mới (bạn đóng vai cô giáo) · Nói theo cô · Ôn nhanh · Máy bay thanh điệu · Đọc theo cô · Rồng Lửa · Nghe truyện xếp tranh · Cô nói con nói tiếng kia · Huy hiệu.
+Buổi Zoom 40 phút, nhóm tối đa 8 bé, 11 phần: Chờ vào lớp · Hát chào · Chào bạn mới (bạn đóng vai cô giáo) · Nói theo cô · Ôn nhanh · Máy bay thanh điệu · Đọc theo cô · Rồng Lửa · Nghe truyện xếp tranh · Cô nói con nói tiếng kia · Huy hiệu.
 Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt đầu chiếu") lên Zoom; các con vào `index.html` bằng mã phòng 4 số trên máy thứ hai.
 
 ## Link (https://ces-training.github.io/anh-trung-kids-cuoc-thi-7-chang/lop-zoom/)
@@ -8,6 +8,8 @@ Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt 
 |---|---|
 | Màn cô | `co.html` (Seedling: thêm `?lop=sd-c1t1`) |
 | Bé vào lớp | `./` (nhập mã phòng) |
+| Đăng ký lịch (gửi ba mẹ) | `dang-ky.html` |
+| Cô mở phòng đúng mã đã cấp | `co.html?mo=MÃ` (Seedling: thêm `&lop=sd-c1t1`) |
 | Chuẩn bị vào lớp | `./?chuan-bi&lop=ls-c1t1` · `./?chuan-bi&lop=sd-c1t1` |
 | Tập thử một máy | `co.html?mock=1` + vài tab `index.html?mock=1` (không cần mạng, không ghi dữ liệu thật) |
 | Hướng dẫn giáo viên | `huong-dan.html` |
@@ -29,6 +31,9 @@ python3 lop-zoom/tao-tai-nguyen/tao_huong_dan.py # → huong-dan.html (từ huon
 ```
 Bộ sinh dừng với lỗi rõ nếu thiếu tranh/giọng, đáp án không nằm trong lựa chọn, hai tranh trùng nhau trong một câu hoặc mã thanh điệu lệch pinyin. Buổi Zoom 2 của chặng, hoặc chặng khác: chép `tao_ls_c1t1.js`, đổi ngày, câu, `id` rồi thêm một mục vào `LZ_LOPS`.
 Sửa nội dung bài học thì sửa ở web lớp offline (Project "Chương trình Anh - Trung 9 level"), lấy bài lại, rồi sinh lại các tệp trên.
+
+## Đăng ký lịch (từ 03/12/2026)
+Trang `dang-ky.html` (`dk.js`, `dk.css`) cho ba mẹ: chọn nhóm (mùa 3, mùa 2, cộng đồng) → 3 lịch còn chỗ của nhóm → thông tin, khảo sát, ảnh bé (bắt buộc) → mã phòng cố định của lịch, nút sao chép, thẻ PNG tải về, hướng dẫn 2 thiết bị. Máy chủ `apps-script/LopZoomDangKy.gs` (cách dán: `apps-script/HUONG-DAN.md`) giữ luật: 10 lịch ưu tiên, mỗi lịch tối đa 8 bé, cộng đồng chỉ lịch 1/3/6/10, mùa 3 và mùa 2 lịch 2/4/5/7/8/9, một lịch đầy thì lịch kế tiếp của nhóm hiện ra. Dữ liệu ở Sheet (tab "Khung giờ", "Đăng ký slot", "Ảnh nhỏ"), ảnh ở thư mục Drive riêng. Cô vào `co.html?mo=MÃ` hoặc nhập mã ở ô "Mở phòng theo mã đã cấp" để mở đúng phòng ba mẹ đã nhận. Ảnh, số Zalo, tên ba mẹ chỉ ở Sheet và Drive, không vào kho này.
 
 ## Sao
 Sao chỉ cộng vào ví sao của con khi cô bấm **📤 Gửi về Sheet & cộng sao vào web cuộc thi** sau buổi: báo cáo vào tab "Lớp Zoom", sao vào tab "Sao Zoom" (Apps Script action `zoom`, `zoommm`); web cuộc thi đọc `?action=zoomsao` (`qua.js`). Gửi lại thì ghi đè, không cộng trùng. Bé không ghép được tên thì dán mã bé vào cột "Mã bé web" của tab "Sao Zoom".

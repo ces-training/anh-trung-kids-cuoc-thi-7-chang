@@ -97,11 +97,11 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
 <body class="lv-seed">
 <header class="top"><div class="in">
   <h1><span class="badge">🦌</span>Hướng dẫn giáo viên · Lớp Zoom cùng cô</h1>
-  <p>Cuộc thi Anh – Trung – Kids mùa 3 · <b>Chặng 1 · Zoom 1</b> (cuối tuần 1, sau ngày học thứ 6). Buổi Zoom 40 phút, nhóm tối đa 6 bé: cô điều khiển tốc độ trên máy tính, các con chạm và nói trên máy thứ hai. Có hai bản nội dung: <b>Little Seed</b> (Chào hỏi – Một ngày của Bông) và <b>Seedling</b> (Chào hỏi và cơ thể – Cô Lan, ông và Bông). Mọi câu, tranh, giọng đều lấy từ bài ngày 1–6 của từng khoá.</p>
+  <p>Cuộc thi Anh – Trung – Kids mùa 3 · <b>Chặng 1 · Zoom 1</b> (cuối tuần 1, sau ngày học thứ 6). Buổi Zoom 40 phút, nhóm tối đa 8 bé: cô điều khiển tốc độ trên máy tính, các con chạm và nói trên máy thứ hai. Có hai bản nội dung: <b>Little Seed</b> (Chào hỏi – Một ngày của Bông) và <b>Seedling</b> (Chào hỏi và cơ thể – Cô Lan, ông và Bông). Mọi câu, tranh, giọng đều lấy từ bài ngày 1–6 của từng khoá.</p>
 </div></header>
 
 <nav class="toc"><div class="in">
-  <a href="#link">Chuẩn bị</a><a href="#noi-dung">Nội dung</a><a href="#mach">Mạch 40 phút</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#sau">Sau buổi</a><a href="#su-co">Sự cố</a>
+  <a href="#link">Chuẩn bị</a><a href="#lich-dk">Lịch đăng ký</a><a href="#noi-dung">Nội dung</a><a href="#mach">Mạch 40 phút</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#sau">Sau buổi</a><a href="#su-co">Sự cố</a>
 </div></nav>
 
 <main>
@@ -111,8 +111,28 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
   <div class="grid g2 links">
     <a class="btn main" href="co.html">🧑‍🏫 ① Màn cô<small>Cô mở trên máy tính · màn chiếu mở từ đây</small></a>
     <a class="btn" href="./">👧 ② Link cho bé<small>Ba mẹ nhập mã phòng 4 số</small></a>
+    <a class="btn" href="dang-ky.html">📅 ③ Đăng ký lịch (gửi ba mẹ)<small>Ba mẹ chọn lịch và nhận mã phòng</small></a>
   </div>
   <p class="tip">Cô muốn tập trước: mở <b>co.html?mock=1</b> ở một tab, mở thêm 2–3 tab <b>index.html?mock=1</b> làm bé (thêm <b>&amp;lop=sd-c1t1</b> để tập bản Seedling). Chế độ này chạy trên một máy, không cần mạng Firebase, không ghi dữ liệu thật.</p>
+</section>
+
+<section id="lich-dk">
+  <h2>📅 Lịch đăng ký</h2>
+  <p>10 lịch theo thứ tự ưu tiên, <b>mỗi lịch tối đa 8 bé</b>. Ba mẹ chọn nhóm của con, hệ thống tự hiện <b>3 lịch còn chỗ</b> đầu tiên của nhóm đó. Một lịch đủ 8 bé thì lịch kế tiếp của nhóm hiện ra.</p>
+  <div class="tbl"><table>
+    <tr><th>#</th><th>Lịch (giờ Việt Nam)</th><th>Nhóm được đăng ký</th></tr>
+    <tr><td>1</td><td>Thứ Bảy 5/12 · 14:00–15:00</td><td>Cộng đồng</td></tr>
+    <tr><td>2</td><td>Thứ Bảy 5/12 · 15:30–16:30</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>3</td><td>Thứ Bảy 5/12 · 19:00–20:00</td><td>Cộng đồng</td></tr>
+    <tr><td>4</td><td>Thứ Bảy 5/12 · 20:30–21:30</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>5</td><td>Chủ nhật 6/12 · 9:00–10:00</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>6</td><td>Chủ nhật 6/12 · 10:30–11:30</td><td>Cộng đồng</td></tr>
+    <tr><td>7</td><td>Chủ nhật 6/12 · 14:00–15:00</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>8</td><td>Chủ nhật 6/12 · 15:30–16:30</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>9</td><td>Chủ nhật 6/12 · 19:00–20:00</td><td>Mùa 3 + mùa 2</td></tr>
+    <tr><td>10</td><td>Chủ nhật 6/12 · 20:30–21:30</td><td>Cộng đồng</td></tr>
+  </table></div>
+  <p class="tip">Dữ liệu nằm trong Sheet: tab <b>Khung giờ</b> (mã phòng, số chỗ, link Zoom, tắt mở lịch), tab <b>Đăng ký slot</b> (mỗi dòng một bé, có khảo sát và link ảnh trên Drive; đổi Trạng thái thành <b>Huỷ</b> để trả chỗ). Ảnh bé lưu trong thư mục Drive riêng, không công khai.</p>
 </section>
 
 <section id="ba-man">
@@ -127,14 +147,14 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
   <h2>📋 Trước buổi học</h2>
   <div class="grid g2">
     <div class="card"><h3>1–2 ngày trước</h3><ul class="check">
-      <li>Cô (hoặc sale) gửi ba mẹ link <b>Chuẩn bị vào lớp</b> đúng khoá (Little Seed hoặc Seedling): ba mẹ điền tên con, tên ba/mẹ, con chọn bạn đồng hành, ảnh con nếu muốn.</li>
+      <li>Gửi ba mẹ link <b>Đăng ký lịch</b> (③ ở mục Link cần dùng). Ba mẹ chọn nhóm, chọn lịch, điền khảo sát, tải ảnh bé và nhận <b>mã phòng</b> của lịch đó. Xem <a href="#lich-dk">Lịch đăng ký</a>.</li>
       <li>Dặn ba mẹ chuẩn bị <b>2 máy</b>: một máy vào Zoom, một máy mở trang lớp. Chỉ có 1 máy vẫn học được: con giơ ngón tay, cô bấm hộ.</li>
       <li>Cô tập thử một lượt bằng chế độ <b>?mock=1</b> nếu là lần đầu dạy.</li>
     </ul></div>
     <div class="card"><h3>15 phút trước giờ</h3><ul class="check">
       <li>Dùng <b>máy tính</b>, trình duyệt Chrome. Từ lúc mở phòng đến hết buổi chỉ dùng <b>đúng một trình duyệt này</b> (không dùng cửa sổ ẩn danh, không đổi máy).</li>
       <li>Cắm sạc, bật loa, mở Zoom.</li>
-      <li>Mở <b>Màn cô</b>, mở phòng mới đúng khoá (xem bước dưới).</li>
+      <li>Mở <b>Màn cô</b>, ở ô <b>Mở phòng theo mã đã cấp</b> nhập mã phòng của lịch này (Sheet, tab <i>Khung giờ</i>, cột <i>Mã phòng</i>), bấm đúng khoá. Nên mở phòng sớm hơn giờ học để giữ mã.</li>
       <li>Bấm <b>Chép link cho ba mẹ</b>, dán vào khung chat Zoom.</li>
     </ul></div>
   </div>
@@ -144,7 +164,7 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
   <div class="grid g2">
     <div>
       <ol class="steps">
-        <li><b>Mở phòng mới.</b> Trên màn cô bấm <span class="pill">Mở phòng mới · Little Seed · Chặng 1</span> hoặc <span class="pill">Mở phòng mới · Seedling · Chặng 1</span>. Web tạo <b>mã phòng 4 số</b> hiện to ở góc trên.</li>
+        <li><b>Mở phòng.</b> Buổi có đăng ký lịch: nhập mã phòng của lịch ở ô <i>Mở phòng theo mã đã cấp</i>, bấm <span class="pill">Mở mã này · Little Seed</span> hoặc <span class="pill">Mở mã này · Seedling</span> (ba mẹ đã nhận đúng mã này lúc đăng ký). Mở lại cùng trình duyệt thì buổi đang chạy được giữ nguyên. Không có mã: bấm <span class="pill">Mở phòng mới · …</span>, web tạo <b>mã phòng 4 số</b> ngẫu nhiên.</li>
         <li><b>Gửi link.</b> Bấm <span class="pill">🔗 Chép link cho ba mẹ</span> rồi dán vào chat Zoom, hoặc đọc mã phòng cho ba mẹ.</li>
         <li><b>Bé vào lớp.</b> Ba mẹ mở link, nhập mã, gõ tên con và tên ba/mẹ (máy đã chuẩn bị hoặc đã đăng nhập web cuộc thi thì điền sẵn). Bé hiện ở cột <b>Các bé</b> bên phải màn cô.</li>
         <li><b>Cô thêm bé nhanh</b> (thẻ <span class="pill">Thêm bé</span>) nếu ba mẹ loay hoay:
