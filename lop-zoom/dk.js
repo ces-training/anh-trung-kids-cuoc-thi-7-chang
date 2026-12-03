@@ -11,7 +11,7 @@ const app = $('#app');
 const PAGE = location.origin + location.pathname.replace(/[^/]*$/, '');       // thư mục lop-zoom/
 
 const NHOM = [
-  { id: 'mua3', ic: '🌟', t: 'Con đang tham gia thử thách mùa 3', s: 'Con đang học trên web cuộc thi 99 ngày' },
+  { id: 'mua3', ic: '🌟', t: 'Con đang tham gia thử thách mùa 3', s: 'Con đang học trên web cuộc thi' },
   { id: 'mua2', ic: '🏅', t: 'Con đã tham gia thử thách mùa 2', s: 'Con từng học cùng thử thách mùa trước' },
   { id: 'cd', ic: '🌱', t: 'Mình là thành viên cộng đồng', s: 'Con chưa tham gia thử thách nào' }
 ];
