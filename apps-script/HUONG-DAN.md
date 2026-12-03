@@ -65,7 +65,7 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 3. Bấm **＋ → Tập lệnh**, đặt tên `LopZoomDangKy`, dán toàn bộ `apps-script/LopZoomDangKy.gs`. Bấm **Lưu**.
 4. Chọn hàm `khoiTaoLichZoom` ở thanh trên, bấm **Chạy**, cho phép quyền (Sheet, Drive) nếu Google hỏi. Hàm này tạo sẵn 10 lịch trong tab **Khung giờ** (mỗi lịch một mã phòng 4 số). Bỏ qua bước này cũng được: lần đầu có ba mẹ mở trang, máy chủ tự tạo.
 5. **Triển khai → Quản lý các bản triển khai** → bút chì → **Phiên bản mới** → Triển khai. Link `/exec` giữ nguyên.
-6. Kiểm tra: `/exec?action=ping` trả `"v":21`; `/exec?action=zoomlich&dt=cd` trả 3 lịch (1, 3, 6).
+6. Kiểm tra: `/exec?action=ping` trả `"v":22`; `/exec?action=zoomlich&dt=cd` trả 3 lịch (1, 3, 6).
 
 **Luật lịch (đã chốt 03/12/2026)**
 - 10 lịch theo thứ tự ưu tiên 1→10. Mỗi lịch nhận tối đa **8 bé** (sửa ở cột *Số chỗ* của tab Khung giờ).
@@ -78,6 +78,13 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - Tab *Đăng ký slot* có hai cột mới ở cuối: **Hạn giữ chỗ (24h)** (= giờ đăng ký + 24 giờ) và **Xác nhận tham gia** (danh sách thả xuống: Chưa xác nhận, Đã xác nhận, Gọi chưa được, Không tham gia; mặc định Chưa xác nhận).
 - Màu dòng: **vàng** = đang trong 24 giờ chưa xác nhận; **đỏ** = quá 24 giờ mà chưa xác nhận (hoặc Gọi chưa được); **xanh** = Đã xác nhận.
 - Dòng đỏ: cô đổi *Trạng thái* thành **Huỷ** để trả chỗ cho bạn khác (máy chủ không tự huỷ). Cột *Hạn giữ chỗ* của bạn cô thêm tại lớp để trống nên không bị tô đỏ.
+
+**Màn cô: lịch đã đăng ký, danh sách bé, điểm danh**
+- `lop-zoom/co.html` có thẻ **Lịch đã đăng ký**: cô nhập **Mã cô** một lần trên mỗi máy, chọn đúng khung giờ rồi bấm *Mở lớp*. Phòng mở bằng đúng mã phòng của khung đó, các bé đã đăng ký có sẵn chỗ ngồi theo tên (bé vào bằng mã phòng sẽ nhận đúng tên).
+- **Mã cô** do máy chủ tự tạo lần đầu, nằm ở tab *Cài đặt quản trị*, dòng *Mã cô lớp Zoom* (sửa ô bên cạnh để đổi). Nhập sai 8 lần thì khoá 15 phút. Không gửi mã cho ba mẹ.
+- Tab **Điểm danh** trong phòng: Có mặt / Vắng cho từng bé, thêm bạn chưa đăng ký, bấm **Lưu điểm danh về Sheet** (ghi cột *Điểm danh*; bạn cô thêm thành dòng mới, Trạng thái *Bổ sung tại lớp*). Bấm *Gửi về Sheet & cộng sao* ở thẻ Kết quả cũng tự lưu điểm danh.
+- Màn cô chỉ nhận tên bé, tuổi, trình độ, tên ba mẹ, trạng thái xác nhận. Không có số Zalo, không có ảnh.
+- Cập nhật máy chủ: dán đè cả `Code.gs` và `LopZoomDangKy.gs`, rồi Triển khai → Phiên bản mới.
 
 **Dữ liệu**
 - Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.

@@ -37,6 +37,8 @@ Trang `dang-ky.html` (`dk.js`, `dk.css`) cho ba mẹ: chọn nhóm (mùa 3, mùa
 
 Giữ chỗ 24 giờ: trang đăng ký ghi rõ ban tổ chức giữ chỗ 24 giờ và gọi xác nhận; gọi chưa được thì nhường chỗ cho bạn khác. Tab "Đăng ký slot" có cột *Hạn giữ chỗ (24h)* và *Xác nhận tham gia* (dòng quá hạn chưa xác nhận tô đỏ, cô đổi Trạng thái thành Huỷ để trả chỗ). Không còn hỏi mã gia đình khi đăng ký.
 
+Màn cô (`co.html`): thẻ "Lịch đã đăng ký" (nhập Mã cô một lần, chọn khung giờ, mở lớp đúng mã phòng) và tab "Điểm danh" trong phòng (danh sách bé đã đăng ký có sẵn, Có mặt/Vắng, thêm bạn chưa đăng ký, lưu về Sheet). Máy chủ: `zoomco` trong `LopZoomDangKy.gs`; Mã cô ở tab "Cài đặt quản trị". Màn cô không nhận số Zalo, ảnh.
+
 ## Sao
 Sao chỉ cộng vào ví sao của con khi cô bấm **📤 Gửi về Sheet & cộng sao vào web cuộc thi** sau buổi: báo cáo vào tab "Lớp Zoom", sao vào tab "Sao Zoom" (Apps Script action `zoom`, `zoommm`); web cuộc thi đọc `?action=zoomsao` (`qua.js`). Gửi lại thì ghi đè, không cộng trùng. Bé không ghép được tên thì dán mã bé vào cột "Mã bé web" của tab "Sao Zoom".
 

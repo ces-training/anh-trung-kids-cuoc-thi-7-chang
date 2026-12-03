@@ -16,11 +16,15 @@
  *   - Gõ giờ ở "Khung giờ" dạng 14:00 (các ô đã để dạng chữ). Ngày gõ dạng 06/12/2026. Cột "Mở đăng ký": Mở hoặc Đóng.
  *   - Tab dựng sẵn có ô chọn ở dòng trống vẫn dùng được (máy chủ tự tìm dòng cuối thật sự có chữ, không dùng getLastRow).
  *
+ * Màn cô (co.html, từ 03/12/2026): danh sách bé đăng ký theo khung giờ, điểm danh, thêm bạn. Chỉ cô có "Mã cô lớp Zoom" mới xem được
+ *   (tab "Cài đặt quản trị", dòng "Mã cô lớp Zoom"; để trống thì máy chủ tự tạo mã ngẫu nhiên 6 ký tự lần đầu dùng).
+ *   Màn cô nhận tên bé, tuổi, trình độ, tên ba mẹ; KHÔNG nhận số Zalo hay ảnh. Cột "Điểm danh" của "Đăng ký slot": Có mặt / Vắng.
+ *   Bạn cô thêm tại lớp ghi thành dòng mới, Trạng thái "Bổ sung tại lớp".
  * Giữ chỗ 24 giờ: mỗi dòng mới có "Hạn giữ chỗ (24h)" = giờ đăng ký + 24 giờ và "Xác nhận tham gia" = Chưa xác nhận (chọn trong danh sách thả xuống).
  *   BTC gọi xác nhận; quá hạn mà chưa xác nhận thì dòng tô đỏ, cô đổi Trạng thái thành "Huỷ" để nhường chỗ cho bạn khác (không tự huỷ).
  *
  * Đã nối sẵn trong Code.gs (bản trong kho):
- *   doPost (trước khoá chung, vì hàm tự khoá riêng): d0.action === 'zoomdk' → zoomDangKy_(d0)
+ *   doPost (trước khoá chung, vì hàm tự khoá riêng): d0.action === 'zoomdk' → zoomDangKy_(d0); d0.action === 'zoomco' → zoomCo_(d0)
  *   doGet: action 'zoomlich' → zoomLich_(p); action 'zoomgd' → zoomGd_(p)
  */
 const ZDK_ANH_THU_MUC_ID = '1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG';       // thư mục Drive nhận ảnh bé (chị Duyên gửi 03/12/2026)
@@ -30,7 +34,7 @@ const ZDK_SO_LICH_HIEN = 3;                                              // mỗ
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
 const ZDK_DK_HEAD = ['Thời gian', 'Tên bé', 'Tuổi', 'SĐT / Zalo', 'Trình độ tiếng Anh', 'Học trên web', 'Mã gia đình', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên',
   'Ảnh trên Drive', 'Đồng ý chia sẻ hình ảnh', 'Mã đăng ký', 'Tên phụ huynh', 'Đối tượng', 'Mã lịch', 'Mã phòng', 'Trình độ tiếng Trung', 'Đã học ở đâu',
-  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái', 'Hạn giữ chỗ (24h)', 'Xác nhận tham gia'];
+  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái', 'Điểm danh', 'Hạn giữ chỗ (24h)', 'Xác nhận tham gia'];
 const ZDK_GIU_CHO_GIO = 24;                                              // giữ chỗ 24 giờ kể từ lúc đăng ký; BTC gọi xác nhận, không xác nhận được thì nhường chỗ cho bạn khác
 const ZDK_XAC_NHAN = ['Chưa xác nhận', 'Đã xác nhận', 'Gọi chưa được', 'Không tham gia'];
 const ZDK_NHOM_CD = 'Cộng đồng', ZDK_NHOM_M = 'Mùa 3 + mùa 2';
@@ -294,5 +298,105 @@ function zoomDangKy_(d) {
     SpreadsheetApp.flush();
     zdkXoaDem_();
     return zdkKetQua_(k, maDk, false, new Date(Date.now() + ZDK_GIU_CHO_GIO * 3600 * 1000));
+  } finally { lock.releaseLock(); }
+}
+
+/* ======================= Màn cô: lịch đã đăng ký, danh sách bé, điểm danh ======================= */
+const ZDK_MA_CO_MUC = 'Mã cô lớp Zoom';
+const ZDK_BO_SUNG = 'Bổ sung tại lớp';
+function zdkNgauNhien_(n) {
+  const bo = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', u = (Utilities.getUuid() + Utilities.getUuid()).replace(/[^0-9a-f]/g, '');
+  let s = ''; for (let i = 0; i < n; i++) s += bo[parseInt(u.substr(i * 2, 2), 16) % bo.length];
+  return s;
+}
+function zdkChuanMa_(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+/* Mã cô nằm ở tab "Cài đặt quản trị" (cột Mục / Giá trị / Ghi chú). Chưa có thì tạo; tự khoá ngắn khi tạo */
+function zdkMaCo_() {
+  const t = zdkTab_('Cài đặt quản trị', ['Mục', 'Giá trị', 'Ghi chú']), sh = t.sh, cM = t.col['Mục'], cG = t.col['Giá trị'];
+  const tim = () => {
+    const cuoi = zdkCuoi_(sh, [cM]); if (cuoi < 2) return { dong: 0, cuoi: cuoi, ma: '' };
+    const v = sh.getRange(2, cM, cuoi - 1, 1).getValues();
+    for (let i = 0; i < v.length; i++) if (String(v[i][0]).trim() === ZDK_MA_CO_MUC) return { dong: i + 2, cuoi: cuoi, ma: String(sh.getRange(i + 2, cG).getValue() || '').trim() };
+    return { dong: 0, cuoi: cuoi, ma: '' };
+  };
+  let r = tim(); if (r.ma) return r.ma;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    r = tim(); if (r.ma) return r.ma;
+    const ma = zdkNgauNhien_(6), dong = r.dong || r.cuoi + 1;
+    if (!r.dong) {
+      if (sh.getMaxRows() < dong) sh.insertRowsAfter(sh.getMaxRows(), dong - sh.getMaxRows());
+      sh.getRange(dong, cM).setValue(ZDK_MA_CO_MUC);
+      sh.getRange(dong, t.col['Ghi chú']).setValue('Mã để cô mở danh sách bé đăng ký và điểm danh ở màn cô (co.html). Đổi mã: sửa ô bên trái. Không gửi cho ba mẹ.');
+    }
+    sh.getRange(dong, cG).setNumberFormat('@').setValue(ma);
+    return ma;
+  } finally { lock.releaseLock(); }
+}
+const zdkHuy_ = (r, c) => /^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim());
+/* Danh sách bé của một lịch (bỏ dòng Huỷ). Không trả số Zalo, ảnh. */
+function zdkDanhSach_(k, D) {
+  const c = D.t.col, out = [];
+  D.rows.forEach((r, i) => {
+    if (zdkTxt_(r[c['Mã lịch'] - 1]) !== k.ma || zdkHuy_(r, c)) return;
+    const g = h => zdkTxt_(r[c[h] - 1]);
+    out.push({ id: g('Mã đăng ký'), ten: g('Tên bé'), tuoi: g('Tuổi'), ph: g('Tên phụ huynh'), ls: g('Trình độ tiếng Anh'), zh: g('Trình độ tiếng Trung'),
+      hoc: g('Đã học ở đâu'), muon: g('Mong muốn học tiếp'), dt: g('Đối tượng'), dd: g('Điểm danh'), xn: g('Xác nhận tham gia'), bs: g('Trạng thái') === ZDK_BO_SUNG, dong: i + 2 });
+  });
+  return out;
+}
+/* POST {action:'zoomco', op:'lich'|'ds'|'dd', mac:<mã cô>, ...} */
+function zoomCo_(d) {
+  const c = CacheService.getScriptCache(), n = +(c.get('zdk_f_co') || 0);
+  if (n >= 8) return { ok: false, err: 'khoa' };                    // sai quá nhiều: khoá 15 phút
+  const nhap = zdkChuanMa_(d.mac);
+  if (!nhap || nhap !== zdkChuanMa_(zdkMaCo_())) { c.put('zdk_f_co', String(n + 1), 900); return { ok: false, err: 'ma_co' }; }
+  const op = String(d.op || '');
+  if (op === 'lich') {
+    const K = zdkKhung_(false), D = zdkDem_();
+    return { ok: true, lich: K.list.map(k => ({ ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt, phong: k.phong, gv: k.gv, nhom: k.nhom, cho: k.cho, mo: k.mo, dk: D.dem[k.ma] || 0 })) };
+  }
+  if (op === 'ds') {
+    const K = zdkKhung_(false), D = zdkDem_(), k = K.list.filter(x => x.phong && x.phong === String(d.phong || '').trim())[0];
+    if (!k) return { ok: false, err: 'phong' };
+    return { ok: true, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt, phong: k.phong, gv: k.gv }, ds: zdkDanhSach_(k, D) };
+  }
+  if (op === 'dd') return zdkDiemDanh_(d);
+  return { ok: false, err: 'op' };
+}
+/* Lưu điểm danh: d.dd = {<mã đăng ký>: 'Có mặt'|'Vắng'|''}, d.them = [{id, ten, tuoi, dd}] (bạn cô thêm tại lớp). Trả danh sách mới. */
+function zdkDiemDanh_(d) {
+  const lock = LockService.getScriptLock();
+  try { lock.waitLock(25000); } catch (e) { return { ok: false, err: 'ban' }; }
+  try {
+    const K = zdkKhung_(true), D = zdkDem_(), k = K.list.filter(x => x.phong && x.phong === String(d.phong || '').trim())[0];
+    if (!k) return { ok: false, err: 'phong' };
+    const c = D.t.col, sh = D.t.sh, dd = d.dd && typeof d.dd === 'object' ? d.dd : {}, them = Array.isArray(d.them) ? d.them.slice(0, 30) : [];
+    const gia = v => v === 'Có mặt' || v === 'Vắng' ? v : '';
+    const chuan = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const byId = {}, byTen = {};
+    D.rows.forEach((r, i) => {
+      if (zdkTxt_(r[c['Mã lịch'] - 1]) !== k.ma || zdkHuy_(r, c)) return;
+      byId[zdkTxt_(r[c['Mã đăng ký'] - 1])] = i + 2; byTen[chuan(r[c['Tên bé'] - 1])] = i + 2;
+    });
+    let nDd = 0, nMoi = 0;
+    Object.keys(dd).slice(0, 60).forEach(id => { const dong = byId[id]; if (!dong) return; sh.getRange(dong, c['Điểm danh']).setValue(gia(dd[id])); nDd++; });
+    let dong = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]);
+    them.forEach(t => {
+      const ten = String(t && t.ten || '').trim().slice(0, 60); if (!ten) return;
+      const trang = gia(t.dd) || 'Có mặt', co = byTen[chuan(ten)];
+      if (co) { sh.getRange(co, c['Điểm danh']).setValue(trang); nDd++; return; }   // đã có tên này ở lịch: chỉ cập nhật điểm danh
+      const tuoi = Math.floor(+t.tuoi);
+      dong++; if (sh.getMaxRows() < dong) sh.insertRowsAfter(sh.getMaxRows(), dong - sh.getMaxRows());
+      zdkGhiDong_(sh, c, dong, {
+        'Thời gian': new Date(), 'Tên bé': ten, 'Tuổi': tuoi >= 2 && tuoi <= 15 ? tuoi : '', 'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv,
+        'Mã đăng ký': zdkMaDk_(), 'Đối tượng': 'Cô thêm tại lớp', 'Mã lịch': k.ma, 'Mã phòng': k.phong, 'Ghi chú': 'Cô thêm khi điểm danh', 'Trạng thái': ZDK_BO_SUNG, 'Điểm danh': trang
+      }, ['Ngày', 'Bắt đầu', 'Kết thúc', 'Mã lịch', 'Mã phòng']);
+      byTen[chuan(ten)] = dong; nMoi++;
+    });
+    SpreadsheetApp.flush();
+    zdkXoaDem_();
+    const D2 = zdkDem_();
+    return { ok: true, n: nDd, moi: nMoi, ds: zdkDanhSach_(k, D2) };
   } finally { lock.releaseLock(); }
 }

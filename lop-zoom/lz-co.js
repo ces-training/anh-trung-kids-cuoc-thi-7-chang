@@ -16,6 +16,8 @@ function homeScreen(msg) {
   app.innerHTML = `<div class="wrap"><div class="card"><h2>Mở lớp Zoom</h2>
     <p>Nhóm tối đa 8 bé, 40 phút. Cô chọn khoá của buổi học: <a href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener">📖 Hướng dẫn giáo viên</a></p>
     ${msg ? `<p class="msg err">${esc(msg)}</p>` : ''}
+    <h3 style="margin-top:14px">📅 Lịch đã đăng ký · cô chọn đúng khung giờ</h3>
+    <div id="lichBox"><p class="small">Đang tải…</p></div>
     <h3 style="margin-top:18px">Mở phòng theo mã đã cấp cho lịch đăng ký</h3>
     <p class="tip">Ba mẹ đã nhận mã phòng lúc đăng ký lịch. Mã nằm ở tab "Khung giờ" của Sheet (cột Mã phòng). Cô mở phòng bằng đúng mã đó, nên mở sớm trước giờ học để giữ mã. Một lịch có cả Little Seed và Seedling thì cô bấm đúng khoá của buổi.</p>
     <input id="fxc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Mã phòng 4 số" aria-label="Mã phòng 4 số" style="width:100%;max-width:240px;padding:10px 14px;font-size:24px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px" value="${esc(QS.get('mo') || '')}">
@@ -25,6 +27,7 @@ function homeScreen(msg) {
     <p class="tip">Cô dùng <b>cùng một trình duyệt</b> trên máy này từ lúc mở phòng đến hết buổi. Máy khác hoặc cửa sổ ẩn danh không điều khiển được phòng.</p>
     ${LZ_MOCK ? '<p class="tip">Đang ở <b>chế độ thử trên máy</b> (?mock=1): không dùng Firebase, mở thêm tab <code>index.html?mock=1</code> để làm bé.</p>' : ''}
   </div></div>`;
+  lichBox();
   $$('[data-mk]').forEach(b => b.onclick = () => b.dataset.mk === LZ_LOP ? createRoom() : location.assign(lopUrl(b.dataset.mk, { moi: 1, phong: null })));
   $$('[data-r]').forEach(b => b.onclick = () => openRoom(b.dataset.r));
   $$('[data-fx]').forEach(b => b.onclick = () => {
@@ -81,7 +84,8 @@ async function openRoom(code) {
   $('#shareBtn').onclick = openShare;
   $('#cp').onclick = () => { const l = kidLink() + '?phong=' + code + '&lop=' + LZ_LOP + (LZ_MOCK ? '&mock=1' : ''); navigator.clipboard && navigator.clipboard.writeText(`Lớp Zoom cùng cô: ${l}  (mã phòng ${code})`); toast('Đã chép: ' + l); };
   app.innerHTML = `<nav class="tabs" id="tabs"></nav><div id="body"></div>`;
-  DB.on(base(), v => { room = v || {}; draw(); });
+  dkReset();
+  DB.on(base(), v => { room = v || {}; draw(); if (!DK.tried) { DK.tried = true; if (maCo()) loadDK(false); } });
   clearInterval(tick); tick = setInterval(drawTimer, 1000);
 }
 
@@ -90,13 +94,15 @@ function seatsAll() { return buildSeats(room.players); }
 function seatsIn() { return seatsAll().filter(s => s.ok); }
 function draw() {
   const waiting = seatsAll().filter(s => !s.ok).length;
-  $('#tabs').innerHTML = [['lop', 'Buổi học'], ['them', 'Thêm bé' + (waiting ? `<span class="n">${waiting}</span>` : '')], ['kq', 'Kết quả']]
+  const chuaDd = DK.ok ? seatsIn().filter(s => ((room.marks || {})[s.id] || {}).dd === undefined).length : 0;
+  $('#tabs').innerHTML = [['lop', 'Buổi học'], ['dd', 'Điểm danh' + (chuaDd ? `<span class="n">${chuaDd}</span>` : '')], ['them', 'Thêm bé' + (waiting ? `<span class="n">${waiting}</span>` : '')], ['kq', 'Kết quả']]
     .map(([id, n]) => `<button data-t="${id}" class="${TAB === id ? 'on' : ''}">${n}</button>`).join('');
   $$('#tabs button').forEach(b => b.onclick = () => { TAB = b.dataset.t; dirty = false; if (sharing && TAB !== 'lop') { sharing = false; $('#share').classList.add('hide'); } draw(); });
   // đang gõ trong ô nhập thì để yên, vẽ lại khi rời ô
   const ae = document.activeElement;
   if (ae && $('#body').contains(ae) && (/TEXTAREA|SELECT/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(ae.type)))) { dirty = true; return; }   // ô tích không chặn vẽ lại
   dirty = false;
+  if (TAB === 'dd') return drawDD();
   if (TAB === 'them') return drawAdd();
   if (TAB === 'kq') return drawResults();
   drawClass();
@@ -793,6 +799,7 @@ function proxyOk(st, k) {
 function srcTag(s) {
   if (/^t_/.test(s.id) && s.ids.length < 2) return `<span class="tag tam" title="Chỗ ngồi tạm cô tạo, chưa có máy bé nhận">tạm</span>`;
   if (s.src === 'zoom') return '<span class="tag zoom">từ Zoom</span>';
+  if (s.src === 'dk') return '<span class="tag dk" title="Ba mẹ đã đăng ký lịch này">đã đăng ký</span>';
   return '';
 }
 function kidActions() {
@@ -903,7 +910,7 @@ function latest(seat, prefix, qids) {
 function xepRes(seat, r, qids) { const a = latest(seat, 'xep_' + r, qids); return a ? (a.ok ? 'đúng cả 4' : `${a.n || 0}/4 vị trí`) : ''; }
 function results() {
   const st = room.state || {}, qids = allQids(), M = room.marks || {}, plog = st.plog || {}, llog = st.llog || {};
-  return seatsIn().map(s => {
+  return seatsIn().filter(s => !(s.src === 'dk' && s.ids.length < 2 && ((M[s.id] || {}).dd) !== 1)).map(s => {
     const m = M[s.id] || {}, r = { id: s.id, kid: s.kid, parent: s.parent, web: s.web || '', src: /^t_/.test(s.id) && s.ids.length < 2 ? 'chỗ tạm' : s.src === 'zoom' ? 'từ Zoom' : 'tự vào' };
     const c = { en: [0, 0], zh: [0, 0], doc: [0, 0] }, times = [], det = { on: [], tone: [], pair: [] };
     QUIZ.forEach((q, i) => { const a = latest(s, 'on_' + i, qids), L = quizLang(q); c[L][1]++; if (a && a.ok) c[L][0]++; if (a && a.ms && !a.ho) times.push(a.ms); det.on.push(a ? (a.ok ? 1 : 0) : null); });
@@ -995,6 +1002,7 @@ async function sendSheet() {
   try {
     const j = await apiPost({ action: 'zoom', room: CODE, ngay, lop: LZ_CFG.ten, rows: csvRows(rows) });
     msg = j && j.ok ? `<p class="msg">Đã ghi ${j.n} dòng vào tab "Lớp Zoom" của Sheet.</p>` : '<p class="msg err">Máy chủ chưa nhận báo cáo. Cô bấm Tải CSV để giữ kết quả.</p>';
+    if (DK.ok) { try { if (await saveDD(true)) msg = '<p class="msg">Đã lưu điểm danh vào tab "Đăng ký slot".</p>' + msg; } catch (e) { } }
   } catch (e) { m.innerHTML = '<p class="msg err">Chưa gửi được (mạng hoặc máy chủ chưa cập nhật). Cô bấm Tải CSV để giữ kết quả.</p>'; return; }
   /* cộng sao vào ví sao web cuộc thi (tab "Sao Zoom"; gửi lại cùng phòng + ngày thì ghi đè, không cộng trùng) */
   try {
@@ -1006,6 +1014,151 @@ async function sendSheet() {
     const need = (j2.rows || []).filter(x => !x.web).map(x => (rows.find(r => r.id === x.ma) || {}).kid).filter(Boolean);
     m.innerHTML = msg + `<p class="msg">⭐ Đã ghi sao của ${j2.n} bé vào tab "Sao Zoom". ${need.length ? `<b>Chưa ghép được với tài khoản web cuộc thi: ${need.map(esc).join(', ')}</b> (bé không vào bằng máy đã đăng nhập web cuộc thi, hoặc tên khác trên web). Sale dán mã bé vào cột "Mã bé web" của tab "Sao Zoom" là web tự cộng sao.` : 'Các bé đã ghép với tài khoản web cuộc thi: lần tới con mở web là thấy sao trong ví đổi quà.'}</p>`;
   } catch (e) { m.innerHTML = msg + '<p class="msg err">Chưa cộng sao được (mạng hoặc máy chủ). Cô bấm lại sau; gửi lại không bị cộng trùng.</p>'; }
+}
+
+/* ======================= Đăng ký lịch: mã cô, lịch, danh sách bé, điểm danh =======================
+   Máy chủ: apps-script/LopZoomDangKy.gs (POST zoomco: op lich / ds / dd). Cô nhập "Mã cô lớp Zoom" một lần trên máy này (lz-co-ma).
+   Danh sách bé đã đăng ký được đưa vào phòng thành chỗ ngồi (players/dk_<mã đăng ký>, chỉ có tên bé), bé vào đúng tên tự nhận chỗ.
+   Tuổi, trình độ, tên ba mẹ chỉ hiện trên máy cô, không ghi vào phòng. Điểm danh lưu ở marks/<chỗ>/dd (1 có mặt, 0 vắng). */
+const MA_CO_KEY = 'lz-co-ma';
+const maCo = () => String(lsGet(MA_CO_KEY, '') || '');
+let DK = {};
+function dkReset() { DK = { ok: false, loading: false, err: '', lich: null, ds: [], saving: false, msg: '', tried: false }; }
+dkReset();
+async function coApi(op, extra) { return apiPost(Object.assign({ action: 'zoomco', op, mac: maCo() }, extra || {})); }
+const THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+function lichTxt(l) {
+  const m = String(l.ngay || '').match(/(\d{4})-(\d{2})-(\d{2})/); if (!m) return `${l.ngay || ''} · ${l.bd}–${l.kt}`;
+  return `${THU[new Date(+m[1], +m[2] - 1, +m[3]).getDay()]} ${+m[3]}/${+m[2]} · ${l.bd}–${l.kt}`;
+}
+function maCoForm(msg, bad) {
+  return `<p class="${bad ? 'msg err' : 'tip'}">${esc(msg)}</p><div class="ctl" style="margin-top:0"><input id="macIn" autocomplete="off" maxlength="12" placeholder="Mã cô" aria-label="Mã cô" style="padding:8px 12px;font-size:18px;font-weight:800;letter-spacing:2px;text-transform:uppercase;width:170px;border:2px solid var(--line);border-radius:12px"><button class="btn sm" id="macOk">Xem danh sách</button></div>
+    <p class="small">Mã cô do đội gửi (nằm ở tab "Cài đặt quản trị" của Sheet, dòng "Mã cô lớp Zoom"). Cô chỉ nhập một lần trên mỗi máy. Không gửi mã này cho ba mẹ.</p>`;
+}
+function bindMaCo(root, again) {
+  const go = () => { const v = $('#macIn', root).value.replace(/[^A-Za-z0-9]/g, '').toUpperCase(); if (!v) return toast('Cô nhập Mã cô nhé.'); lsSet(MA_CO_KEY, v); again(); };
+  $('#macOk', root).onclick = go; $('#macIn', root).onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+const coLoi = r => r && r.err === 'khoa' ? 'Nhập sai Mã cô quá nhiều lần. Đợi 15 phút rồi thử lại.' : r && r.err === 'ma_co' ? 'Mã cô chưa đúng. Cô nhập lại giúp em nhé.' : 'Máy chủ chưa cập nhật bản mới (cần Apps Script v22) hoặc đang bận. Cô thử lại sau ít phút.';
+/* Màn mở lớp: các khung giờ đã có bé đăng ký */
+async function lichBox() {
+  const box = $('#lichBox'); if (!box) return;
+  if (!maCo()) { box.innerHTML = maCoForm('Cô nhập Mã cô để xem các khung giờ đã có bé đăng ký, rồi bấm mở đúng lớp.'); bindMaCo(box, lichBox); return; }
+  box.innerHTML = '<p class="small">Đang tải lịch…</p>';
+  let r; try { r = await coApi('lich'); } catch (e) { r = null; }
+  if (!$('#lichBox')) return;
+  if (!r || !r.ok) {
+    if (r && r.err === 'ma_co') lsSet(MA_CO_KEY, '');
+    box.innerHTML = (r && (r.err === 'ma_co') ? maCoForm(coLoi(r), true) : `<p class="msg err">${esc(r ? coLoi(r) : 'Chưa kết nối được máy chủ. Cô kiểm tra mạng rồi thử lại.')}</p><div class="ctl"><button class="btn ghost sm" id="lichRe">Thử lại</button></div>`);
+    if (r && r.err === 'ma_co') bindMaCo(box, lichBox); else $('#lichRe').onclick = lichBox;
+    return;
+  }
+  const hn = today();
+  box.innerHTML = r.lich.map(l => `<div class="lich-row${l.ngay === hn ? ' today' : ''}"><div><b>${esc(lichTxt(l))}</b>${l.ngay === hn ? ' <span class="tag dk">hôm nay</span>' : ''}<div class="small">${l.dk} bé đăng ký · mã phòng ${esc(l.phong)}${l.mo ? '' : ' · đã đóng đăng ký'}</div></div>
+    <div class="ctl">${Object.entries(LZ_LOPS).map(([id, c]) => `<button class="btn sm${id === LZ_LOP ? ' red' : ' ghost'}" data-sl="${esc(l.phong)}|${id}">Mở lớp · ${esc(c.ten)}</button>`).join('')}</div></div>`).join('')
+    + '<p class="small">Mở lớp xong, thẻ <b>Điểm danh</b> có danh sách bé đã đăng ký của khung giờ đó. <a href="#" id="macDoi">Đổi Mã cô</a></p>';
+  $$('[data-sl]').forEach(b => b.onclick = () => { const [code, lop] = b.dataset.sl.split('|'); if (lop === LZ_LOP) openFixed(code); else location.assign(lopUrl(lop, { mo: code, phong: null, moi: null })); });
+  $('#macDoi').onclick = e => { e.preventDefault(); lsSet(MA_CO_KEY, ''); lichBox(); };
+}
+/* Trong phòng: tải danh sách đăng ký của khung giờ, đưa vào phòng */
+async function loadDK(manual) {
+  if (!maCo()) { DK.err = 'ma_co'; draw(); return; }
+  DK.loading = true; DK.err = ''; draw();
+  let r; try { r = await coApi('ds', { phong: CODE }); } catch (e) { r = null; }
+  DK.loading = false;
+  if (r && r.ok) { DK.ok = true; DK.lich = r.lich; DK.ds = r.ds || []; DK.err = ''; seedSeats(manual); }
+  else if (r && r.err === 'ma_co') { lsSet(MA_CO_KEY, ''); DK.ok = false; DK.err = 'ma_co'; }
+  else { DK.ok = false; DK.err = r ? r.err || 'mang' : 'mang'; DK.errR = r; }
+  draw();
+}
+function restoreDd(seatId, x) {
+  const cur = ((room.marks || {})[seatId] || {}).dd;
+  if (cur === undefined && (x.dd === 'Có mặt' || x.dd === 'Vắng')) mark(seatId, 'dd', x.dd === 'Có mặt' ? 1 : 0);
+}
+function seedSeats(manual) {
+  const P = room.players || {}, have = seatsAll();
+  let n = 0;
+  DK.ds.forEach(x => {
+    const id = 'dk_' + x.id, seat = have.find(s => s.id === id || normName(s.kid) === normName(x.ten));
+    if (seat) return restoreDd(seat.id, x);
+    DB.set(base() + '/players/' + id, { kid: x.ten, parent: '', ava: AVATARS[(Object.keys(P).length + n) % AVATARS.length].id, src: x.bs ? 'go' : 'dk', ok: true, ord: DB.now() + n, t: DB.now() }).catch(err);
+    restoreDd(id, x); n++;
+  });
+  if (manual) toast(n ? `Đã thêm ${n} bé từ danh sách đăng ký vào phòng.` : 'Các bé đã đăng ký đều đã có trong phòng.');
+}
+function dkInfo(s) {
+  return DK.ds.find(x => 'dk_' + x.id === s.id) || DK.ds.find(x => normName(x.ten) === normName(s.kid)) || null;
+}
+function drawDD() {
+  const seats = seatsIn(), M = room.marks || {}, P = room.players || {};
+  const vDd = s => (M[s.id] || {}).dd;
+  const co = seats.filter(s => vDd(s) === 1).length, vang = seats.filter(s => vDd(s) === 0).length, chua = seats.length - co - vang;
+  const dangKy = DK.ds.filter(x => !x.bs).length;
+  let top = '';
+  if (!maCo() || DK.err === 'ma_co') top = maCoForm(DK.err === 'ma_co' ? 'Mã cô chưa đúng. Cô nhập lại giúp em nhé.' : 'Cô nhập Mã cô để xem danh sách bé đã đăng ký của khung giờ này.', DK.err === 'ma_co');
+  else if (DK.loading && !DK.ok) top = '<p class="small">Đang tải danh sách đăng ký…</p>';
+  else if (DK.err === 'phong') top = '<p class="tip">Phòng này không thuộc lịch đăng ký (phòng cô tự mở). Cô vẫn điểm danh được ở dưới nhưng chưa lưu về Sheet. Muốn có danh sách đăng ký, cô mở lớp từ thẻ "Lịch đã đăng ký" ở màn mở lớp.</p>';
+  else if (DK.err) top = `<p class="msg err">${esc(DK.err === 'khoa' ? coLoi({ err: 'khoa' }) : coLoi(DK.errR || {}))}</p><div class="ctl"><button class="btn ghost sm" id="ddRe">Thử lại</button></div>`;
+  const rows = seats.map(s => {
+    const x = dkInfo(s), v = vDd(s), tuoi = x && x.tuoi ? x.tuoi : (P[s.id] || {}).tuoi;
+    const tag = x && x.bs ? '<span class="tag tam">cô thêm</span>' : s.src === 'dk' || x ? '<span class="tag dk">đã đăng ký</span>' : x && x.bs ? '<span class="tag tam">cô thêm</span>' : s.src === 'go' ? '<span class="tag tam">cô thêm</span>' : '<span class="tag zoom">chưa đăng ký</span>';
+    const xn = x && !x.bs && x.xn && x.xn !== 'Đã xác nhận' ? ` <span class="tag tam" title="Ban tổ chức chưa ghi xác nhận ở cột Xác nhận tham gia của Sheet">${esc(x.xn.toLowerCase())}</span>` : '';
+    const chips = [tuoi ? tuoi + ' tuổi' : '', x && x.ls ? 'Anh: ' + x.ls : '', x && x.zh ? 'Trung: ' + x.zh : ''].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+    const ph = (x && x.ph) || s.parent || '';
+    return `<div class="dd-row${v === 1 ? ' co' : v === 0 ? ' vang' : ''}"><img src="${faceOf(s)}" alt="">
+      <div><b>${esc(s.kid)}</b> ${tag}${xn}<span class="dot${s.on ? ' on' : ''}" title="${s.on ? 'Đã vào lớp trên web' : 'Chưa vào lớp trên web'}"></span>
+        <div class="small">${esc(ph)}${ph && s.on ? ' · ' : ''}${s.on ? 'đã vào web' : ''}</div><div>${chips}</div>
+        ${x && (x.muon || x.hoc) ? `<details class="small"><summary>Ba mẹ chia sẻ</summary>${x.hoc ? esc('Đã học: ' + x.hoc + '. ') : ''}${esc(x.muon || '')}</details>` : ''}</div>
+      <div class="dd-btns"><button class="mk${v === 1 ? ' on' : ''}" data-dd="${s.id}|1">✅ Có mặt</button><button class="mk${v === 0 ? ' on o' : ''}" data-dd="${s.id}|0">❌ Vắng</button></div></div>`;
+  }).join('') || '<p class="small">Chưa có bé nào trong phòng. Cô thêm bạn ở ô dưới, hoặc chờ ba mẹ nhập mã phòng.</p>';
+  $('#body').innerHTML = `<div style="padding:12px 14px 40px;max-width:960px"><div class="panel">
+    <h3>Điểm danh · ${DK.lich ? esc(lichTxt(DK.lich)) : 'phòng ' + CODE}</h3>
+    ${top}
+    <div class="dd-sum"><span style="background:#DDF6E5;color:#1E7A48">Có mặt ${co}</span><span style="background:#FFE9D2;color:#A85A00">Vắng ${vang}</span><span>Chưa điểm danh ${chua}</span>${DK.ok ? `<span style="background:var(--sky-soft);color:#1a6aa8">Đăng ký ${dangKy}</span>` : ''}</div>
+    ${rows}
+    <div class="ctl"><button class="btn ghost sm" id="ddWeb" title="Bé đã vào lớp trên web mà cô chưa bấm gì thì tính là có mặt">✓ Bé đã vào web = có mặt</button></div>
+    <h3 style="margin-top:14px">➕ Thêm bạn chưa đăng ký</h3>
+    <div class="ctl" style="margin-top:0"><input id="ddk" placeholder="Tên bé" autocomplete="off" style="padding:8px 12px;font-size:16px;border:2px solid var(--line);border-radius:12px;width:200px"><input id="ddt" placeholder="Tuổi" inputmode="numeric" maxlength="2" autocomplete="off" style="padding:8px 12px;font-size:16px;border:2px solid var(--line);border-radius:12px;width:80px"><button class="btn sm" id="ddAdd">Thêm bạn</button></div>
+    <div class="ctl"><button class="btn" id="ddSave" ${DK.ok && !DK.saving ? '' : 'disabled style="opacity:.5"'}>💾 Lưu điểm danh về Sheet</button><button class="btn ghost sm" id="ddRe2" ${maCo() ? '' : 'hidden'}>↻ Tải lại danh sách đăng ký</button></div>
+    <div id="ddMsg">${DK.msg ? `<p class="msg${/^Chưa/.test(DK.msg) ? ' err' : ''}">${esc(DK.msg)}</p>` : ''}</div>
+    <p class="small">Điểm danh được giữ trong phòng. Bấm Lưu để ghi vào cột "Điểm danh" của tab "Đăng ký slot" (bạn cô thêm sẽ thành dòng mới, Trạng thái "Bổ sung tại lớp"). Khi cô bấm "Gửi về Sheet &amp; cộng sao" ở thẻ Kết quả, điểm danh cũng được lưu.</p>
+  </div></div>`;
+  if (!maCo() || DK.err === 'ma_co') bindMaCo($('#body'), () => loadDK(true));
+  $$('[data-dd]').forEach(b => b.onclick = () => { const [id, v] = b.dataset.dd.split('|'), cur = ((room.marks || {})[id] || {}).dd; mark(id, 'dd', cur === +v ? null : +v); });
+  $('#ddWeb').onclick = () => { const k = seatsIn().filter(s => s.on && vDd(s) === undefined); k.forEach(s => mark(s.id, 'dd', 1)); toast(k.length ? `Đã tính ${k.length} bé có mặt.` : 'Không có bé nào cần tính thêm.'); };
+  const add = () => {
+    const k = $('#ddk').value.trim().replace(/\s+/g, ' '); if (!k) return toast('Cô gõ tên bé nhé.');
+    const have = seatsAll().find(s => normName(s.kid) === normName(k));
+    if (have) { toast(have.kid + ' đã có trong danh sách rồi.'); return; }
+    const t = Math.floor(+$('#ddt').value), id = 't_' + rid(), p = { kid: k, parent: '', ava: AVATARS[Object.keys(room.players || {}).length % AVATARS.length].id, src: 'go', ok: true, ord: DB.now(), t: DB.now() };
+    if (t >= 2 && t <= 15) p.tuoi = t;
+    DB.set(base() + '/players/' + id, p).then(() => mark(id, 'dd', 1)).catch(err);
+    toast('Đã thêm ' + k + ' (có mặt).');
+  };
+  $('#ddAdd').onclick = add; $('#ddk').onkeydown = $('#ddt').onkeydown = e => { if (e.key === 'Enter') add(); };
+  const re = () => loadDK(true);
+  $('#ddRe') && ($('#ddRe').onclick = re); $('#ddRe2') && ($('#ddRe2').onclick = re);
+  $('#ddSave').onclick = () => saveDD(false);
+}
+/* Lưu điểm danh về Sheet. Bé đăng ký: theo mã đăng ký. Bé cô thêm / bé tự vào chưa đăng ký: gửi tên (chưa bấm gì thì tính có mặt) */
+async function saveDD(auto) {
+  if (!DK.ok) return false;
+  const M = room.marks || {}, P = room.players || {}, dd = {}, them = [];
+  seatsIn().forEach(s => {
+    const v = (M[s.id] || {}).dd, st = v === 1 ? 'Có mặt' : v === 0 ? 'Vắng' : '';
+    if (/^dk_/.test(s.id)) dd[s.id.slice(3)] = st;
+    else them.push({ id: s.id, ten: s.kid, tuoi: (P[s.id] || {}).tuoi, dd: st || 'Có mặt' });
+  });
+  DK.saving = true; DK.msg = ''; if (TAB === 'dd') draw();
+  let r; try { r = await coApi('dd', { phong: CODE, dd, them }); } catch (e) { r = null; }
+  DK.saving = false;
+  if (r && r.ok) {
+    DK.ds = r.ds || DK.ds;
+    const c1 = Object.values(dd).filter(v => v === 'Có mặt').length + them.filter(t => t.dd === 'Có mặt').length, v1 = Object.values(dd).filter(v => v === 'Vắng').length + them.filter(t => t.dd === 'Vắng').length;
+    DK.msg = `Đã lưu điểm danh về Sheet: ${c1} có mặt, ${v1} vắng${r.moi ? `, thêm ${r.moi} bạn mới` : ''}.`;
+  } else DK.msg = 'Chưa lưu được điểm danh: ' + (r ? coLoi(r) : 'mạng hoặc máy chủ chưa phản hồi') + ' Cô thử lại, điểm danh vẫn được giữ trong phòng.';
+  draw();
+  return !!(r && r.ok);
 }
 
 /* ======================= khởi động ======================= */
