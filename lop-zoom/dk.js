@@ -34,11 +34,19 @@ function buoi(bd) { const h = +String(bd).slice(0, 2); return h < 12 ? 'Sáng' :
 function lichTxt(l) { return ngayTxt(l.ngay) + ' · ' + l.bd + '–' + l.kt; }
 function phone(s) { let d = String(s || '').replace(/\D/g, ''); if (d.indexOf('84') === 0 && d.length >= 11) d = '0' + d.slice(2); if (d.length === 9) d = '0' + d; return /^0\d{9,10}$/.test(d) ? d : ''; }
 function head(n) { return `<ol class="dk-steps">${BUOC.map((b, i) => `<li class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}">${i + 1 < n ? '✓ ' : (i + 1) + '. '}${b}</li>`).join('')}</ol>`; }
-function wait(t) { app.innerHTML = `<div class="wrap dk"><div class="card dk-wait"><div class="sp"></div><p>${esc(t)}</p></div></div>`; scrollTo(0, 0); }
+let waitTimer = 0;
+function wait(t) {
+  clearTimeout(waitTimer);
+  app.innerHTML = `<div class="wrap dk"><div class="card dk-wait"><div class="sp"></div><p>${esc(t)}</p><p class="mini" id="waitHint"></p></div></div>`; scrollTo(0, 0);
+  waitTimer = setTimeout(() => { const h = $('#waitHint'); if (h) h.textContent = 'Máy chủ đang chậm hơn thường một chút, ba mẹ đợi thêm vài giây nhé.'; }, 6000);
+}
 async function layGet(q) {
-  const r = await fetch(DK_API + '?' + q + '&t=' + Date.now());
-  if (!r.ok) throw new Error('http ' + r.status);
-  return r.json();
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+  try {
+    const r = await fetch(DK_API + '?' + q + '&t=' + Date.now(), { signal: ac.signal });
+    if (!r.ok) throw new Error('http ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(to); }
 }
 async function layPost(body) {
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45000);
@@ -83,9 +91,9 @@ function stepNhom() {
 async function stepLich(msg) {
   wait('Đang tìm lịch còn chỗ…');
   let r;
-  try { r = await layGet('action=zoomlich&dt=' + encodeURIComponent(S.dt)); }
-  catch (e) { app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Chưa tải được lịch. Ba mẹ kiểm tra mạng rồi thử lại nhé.</p><button class="btn wide" id="again">Thử lại</button><p><button class="dk-back" id="bk">← Chọn nhóm khác</button></p></div></div>`; $('#again').onclick = () => stepLich(); $('#bk').onclick = stepNhom; return; }
-  if (!r || !r.ok) { app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Máy chủ chưa sẵn sàng. Ba mẹ thử lại sau ít phút nhé.</p><button class="btn wide" id="again">Thử lại</button></div></div>`; $('#again').onclick = () => stepLich(); return; }
+  try { r = await layGet('action=zoomlich&dt=' + encodeURIComponent(S.dt)); clearTimeout(waitTimer); }
+  catch (e) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Chưa tải được lịch (mạng hoặc máy chủ đang chậm). Ba mẹ bấm Thử lại nhé.</p><button class="btn wide" id="again">Thử lại</button><p><button class="dk-back" id="bk">← Chọn nhóm khác</button></p></div></div>`; $('#again').onclick = () => stepLich(); $('#bk').onclick = stepNhom; return; }
+  if (!r || !r.ok) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Máy chủ chưa sẵn sàng. Ba mẹ thử lại sau ít phút nhé.</p><button class="btn wide" id="again">Thử lại</button></div></div>`; $('#again').onclick = () => stepLich(); return; }
   S.lich = r.lich || []; S.het = !S.lich.length;
   if (S.lichMa && !S.lich.some(l => l.ma === S.lichMa)) S.lichMa = '';
   drawLich(msg);
