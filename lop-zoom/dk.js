@@ -19,13 +19,18 @@ const MUC_EN = ['Chưa biết gì', 'Biết vài từ, vài câu', 'Nói đượ
 const MUC_ZH = ['Chưa biết gì', 'Biết vài từ, vài câu', 'Nói được câu ngắn', 'Nói khá tự tin'];
 const MUON = ['Con học vui, thích học', 'Con nói tự tin hơn', 'Cân bằng cả Anh và Trung', 'Có lộ trình rõ ràng, giáo viên theo sát', 'Học online linh hoạt tại nhà', 'Chuẩn bị vào lớp 1 / chuyển cấp'];
 const BUOC = ['Nhóm', 'Lịch', 'Thông tin', 'Mã phòng'];
+/* 34 tỉnh, thành phố hiện hành (từ 01/07/2025): 6 thành phố trực thuộc trung ương trước, 28 tỉnh theo vần, rồi "Ở nước ngoài". Máy chủ giữ cùng danh sách (ZDK_TINH). */
+const TINH = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Huế', 'Cần Thơ',
+  'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh', 'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng',
+  'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long',
+  'Ở nước ngoài'];
 
 /* trạng thái đang điền (giữ khi quay lại bước trước) */
 const S = {
   dt: '', lich: [], lichMa: '', het: false,
-  kid: '', tuoi: '', parent: '', sdt: '', ls: '', zh: '', hoc: '', muon: [], muonKhac: '', ghi: '', ok: false, anh: '', nho: '', ava: ''
+  kid: '', tuoi: '', parent: '', sdt: '', tinh: '', ls: '', zh: '', hoc: '', muon: [], muonKhac: '', ghi: '', ok: false, anh: '', nho: '', ava: ''
 };
-const mem = lsGet('lz-dk-me', {}); S.parent = mem.parent || ''; S.sdt = mem.sdt || '';
+const mem = lsGet('lz-dk-me', {}); S.parent = mem.parent || ''; S.sdt = mem.sdt || ''; S.tinh = TINH.indexOf(mem.tinh) >= 0 ? mem.tinh : '';
 
 /* ---------- tiện ích ---------- */
 const TH = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -144,6 +149,7 @@ function stepForm(msg, bad) {
       <label class="field ${bad.sdt ? 'bad' : ''}"><span>Số Zalo / điện thoại</span><input id="sdt" type="tel" inputmode="tel" autocomplete="tel" value="${esc(S.sdt)}" placeholder="09xx xxx xxx"></label>
     </div>
     <p class="mini" style="margin:-6px 0 14px">Đội chỉ dùng số này để gửi thông tin buổi học. Không hiện ra trang công khai.</p>
+    <label class="field ${bad.tinh ? 'bad' : ''}"><span>Tỉnh / thành phố đang sống</span><select id="tinh" autocomplete="address-level1"><option value="">Chọn tỉnh / thành phố</option>${TINH.map(t => `<option value="${esc(t)}" ${S.tinh === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
 
     <h2>Khảo sát nhanh cho cô</h2>
     <fieldset class="${bad.ls ? 'bad' : ''}"><legend>Trình độ tiếng Anh của con</legend>${chipGroup('ls', MUC_EN, S.ls)}</fieldset>
@@ -163,10 +169,10 @@ function stepForm(msg, bad) {
     <button class="btn wide red sub-btn" id="go">Đăng ký lịch này</button>
   </form></div>`;
   const keep = () => {
-    S.kid = $('#kid').value.trim(); S.tuoi = $('#tuoi').value; S.parent = $('#parent').value.trim(); S.sdt = $('#sdt').value.trim();
+    S.kid = $('#kid').value.trim(); S.tuoi = $('#tuoi').value; S.parent = $('#parent').value.trim(); S.sdt = $('#sdt').value.trim(); S.tinh = $('#tinh').value;
     S.hoc = $('#hoc').value.trim(); S.muonKhac = $('#muonKhac').value.trim(); S.ok = $('#ok').checked;
   };
-  ['kid', 'tuoi', 'parent', 'sdt', 'hoc', 'muonKhac', 'ok'].forEach(id => { $('#' + id).onchange = keep; $('#' + id).oninput = keep; });
+  ['kid', 'tuoi', 'parent', 'sdt', 'tinh', 'hoc', 'muonKhac', 'ok'].forEach(id => { $('#' + id).onchange = keep; $('#' + id).oninput = keep; });
   $('#fm').addEventListener('input', e => { const f = e.target.closest('.field,.chk'); if (f) f.classList.remove('bad'); });
   $('#fm').addEventListener('click', e => { const g = e.target.closest('fieldset'); if (g && e.target.closest('button')) g.classList.remove('bad'); });
   $('#bk').onclick = () => { keep(); drawLich(); };
@@ -188,6 +194,7 @@ function kiemForm() {
   if (!S.tuoi) bad.tuoi = 1;
   if (!S.parent) bad.parent = 1;
   if (!phone(S.sdt)) bad.sdt = 1;
+  if (!S.tinh) bad.tinh = 1;
   if (!S.ls) bad.ls = 1;
   if (!S.zh) bad.zh = 1;
   if (!S.muon.length && !S.muonKhac) bad.muon = 1;
@@ -195,7 +202,7 @@ function kiemForm() {
   if (!S.ok) bad.ok = 1;
   return bad;
 }
-const LOI = { kid: 'Tên của con', tuoi: 'Tuổi', parent: 'Tên ba hoặc mẹ', sdt: 'Số Zalo / điện thoại (ví dụ 0912 345 678)', ls: 'Trình độ tiếng Anh', zh: 'Trình độ tiếng Trung', muon: 'Mong muốn tìm chương trình học', anh: 'Ảnh của con', ok: 'Ô đồng ý' };
+const LOI = { kid: 'Tên của con', tuoi: 'Tuổi', parent: 'Tên ba hoặc mẹ', sdt: 'Số Zalo / điện thoại (ví dụ 0912 345 678)', tinh: 'Tỉnh / thành phố', ls: 'Trình độ tiếng Anh', zh: 'Trình độ tiếng Trung', muon: 'Mong muốn tìm chương trình học', anh: 'Ảnh của con', ok: 'Ô đồng ý' };
 async function guiDangKy() {
   const bad = kiemForm(), ks = Object.keys(bad);
   if (ks.length) {
@@ -206,8 +213,9 @@ async function guiDangKy() {
   wait('Đang giữ chỗ và lưu ảnh của con… (khoảng vài giây, ba mẹ đừng đóng trang nhé)');
   let r;
   try {
+    // ghi: cầu nối để máy chủ cũ (trước v22) vẫn lưu tỉnh/thành vào cột Ghi chú; từ v22 máy chủ lưu cột riêng "Tỉnh/thành" và bỏ câu này khỏi Ghi chú
     r = await layPost({
-      action: 'zoomdk', dt: S.dt, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), ls: S.ls, zh: S.zh, hoc: S.hoc,
+      action: 'zoomdk', dt: S.dt, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), tinh: S.tinh, ghi: 'Tỉnh/thành: ' + S.tinh, ls: S.ls, zh: S.zh, hoc: S.hoc,
       muon: S.muon.concat(S.muonKhac ? ['Khác: ' + S.muonKhac] : []).join('; '), ok: true, anh: S.anh, nho: S.nho
     });
   } catch (e) {
@@ -217,7 +225,7 @@ async function guiDangKy() {
     const l = S.lich.find(x => x.ma === r.lich.ma) || r.lich;
     const rec = { ma: r.ma, phong: r.phong, zoom: r.zoom || '', kid: S.kid, lichTxt: lichTxt(r.lich), ngay: r.lich.ngay, bd: r.lich.bd, kt: r.lich.kt, nho: S.nho, dup: !!r.dup, han: r.han || 0 };
     const saved = lsGet('lz-dk', []).filter(x => x.ma !== rec.ma); saved.push(rec); lsSet('lz-dk', saved);
-    lsSet('lz-dk-me', { parent: S.parent, sdt: S.sdt });
+    lsSet('lz-dk-me', { parent: S.parent, sdt: S.sdt, tinh: S.tinh });
     if (!lsGet('lz-me', null)) lsSet('lz-me', { kid: S.kid, parent: S.parent, ava: 'bong', photo: S.nho, ok: true, web: '', t: Date.now() });   // máy này vào lớp là có sẵn tên con
     return stepXong(rec, !!r.dup);
   }

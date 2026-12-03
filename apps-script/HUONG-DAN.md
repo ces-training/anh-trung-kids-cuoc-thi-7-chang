@@ -78,6 +78,7 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - Tab *Đăng ký slot* có hai cột mới ở cuối: **Hạn giữ chỗ (24h)** (= giờ đăng ký + 24 giờ) và **Xác nhận tham gia** (danh sách thả xuống: Chưa xác nhận, Đã xác nhận, Gọi chưa được, Không tham gia; mặc định Chưa xác nhận).
 - Màu dòng: **vàng** = đang trong 24 giờ chưa xác nhận; **đỏ** = quá 24 giờ mà chưa xác nhận (hoặc Gọi chưa được); **xanh** = Đã xác nhận.
 - Dòng đỏ: cô đổi *Trạng thái* thành **Huỷ** (hoặc *Xác nhận tham gia* thành **Không tham gia**) để trả chỗ cho bạn khác (máy chủ không tự huỷ). Cả hai cách đều trả chỗ: trang đăng ký, màn cô và cột *Đã đăng ký / Còn lại* ở tab *Khung giờ* đều bỏ dòng đó. *Gọi chưa được* vẫn giữ chỗ. Cột *Hạn giữ chỗ* của bạn cô thêm tại lớp để trống nên không bị tô đỏ.
+- Ô **Tỉnh / thành phố đang sống** ở bước Thông tin của con (bắt buộc, 34 tỉnh thành hiện hành + Ở nước ngoài) được lưu vào cột **Tỉnh/thành** (cột cuối của tab *Đăng ký slot*; máy chủ tự thêm cột nếu chưa có). Trước khi triển khai v22, máy chủ cũ không có cột này nên tỉnh/thành nằm tạm trong cột *Ghi chú* dạng "Tỉnh/thành: Đà Nẵng".
 
 **Màn cô: lịch đã đăng ký, danh sách bé, điểm danh**
 - `lop-zoom/co.html` có thẻ **Lịch đã đăng ký**: cô nhập **Mã cô** một lần trên mỗi máy, chọn đúng khung giờ rồi bấm *Mở lớp*. Phòng mở bằng đúng mã phòng của khung đó, các bé đã đăng ký có sẵn chỗ ngồi theo tên (bé vào bằng mã phòng sẽ nhận đúng tên).

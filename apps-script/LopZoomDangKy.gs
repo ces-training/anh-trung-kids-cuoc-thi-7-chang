@@ -34,9 +34,14 @@ const ZDK_SO_LICH_HIEN = 3;                                              // mỗ
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
 const ZDK_DK_HEAD = ['Thời gian', 'Tên bé', 'Tuổi', 'SĐT / Zalo', 'Trình độ tiếng Anh', 'Học trên web', 'Mã gia đình', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên',
   'Ảnh trên Drive', 'Đồng ý chia sẻ hình ảnh', 'Mã đăng ký', 'Tên phụ huynh', 'Đối tượng', 'Mã lịch', 'Mã phòng', 'Trình độ tiếng Trung', 'Đã học ở đâu',
-  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái', 'Điểm danh', 'Hạn giữ chỗ (24h)', 'Xác nhận tham gia'];
+  'Mong muốn học tiếp', 'Ghi chú', 'Trạng thái', 'Điểm danh', 'Hạn giữ chỗ (24h)', 'Xác nhận tham gia', 'Tỉnh/thành'];
 const ZDK_GIU_CHO_GIO = 24;                                              // giữ chỗ 24 giờ kể từ lúc đăng ký; BTC gọi xác nhận, không xác nhận được thì nhường chỗ cho bạn khác
 const ZDK_XAC_NHAN = ['Chưa xác nhận', 'Đã xác nhận', 'Gọi chưa được', 'Không tham gia'];
+/* 34 tỉnh, thành phố hiện hành (từ 01/07/2025) + "Ở nước ngoài": cùng danh sách với TINH trong lop-zoom/dk.js. Giá trị lạ thì cột để trống. */
+const ZDK_TINH = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Huế', 'Cần Thơ',
+  'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh', 'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng',
+  'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi', 'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long',
+  'Ở nước ngoài'];
 const ZDK_NHOM_CD = 'Cộng đồng', ZDK_NHOM_M = 'Mùa 3 + mùa 2';
 /* 10 lịch: [ngày, bắt đầu, kết thúc, nhóm]. Chỉ dùng để tạo tab "Khung giờ" lần đầu; sau đó Sheet là nguồn đúng. */
 const ZDK_LICH_MAU = [
@@ -291,6 +296,9 @@ function zoomDangKy_(d) {
     if (!hien.some(x => x.ma === k.ma)) return { ok: false, err: 'day', lich: hien, het: hien.length === 0 };
     const maDk = zdkMaDk_(), link = zdkLuuAnh_(d.anh, maDk, kid);
     const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+    const tinh = ZDK_TINH.indexOf(String(d.tinh == null ? '' : d.tinh).trim()) >= 0 ? String(d.tinh).trim() : '';
+    let ghi = cut(d.ghi, 500), cauTinh = 'Tỉnh/thành: ' + tinh;       // trang gửi kèm câu "Tỉnh/thành: …" cho máy chủ cũ; đã có cột riêng thì bỏ câu đó khỏi Ghi chú
+    if (tinh && ghi.indexOf(cauTinh) === 0) ghi = ghi.slice(cauTinh.length).replace(/^[;,.\s]+/, '');
     const dong = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]) + 1;
     if (sh.getMaxRows() < dong) sh.insertRowsAfter(sh.getMaxRows(), dong - sh.getMaxRows());
     zdkGhiDong_(sh, c, dong, {
@@ -298,7 +306,7 @@ function zoomDangKy_(d) {
       'Ngày': k.ngay, 'Bắt đầu': k.bd, 'Kết thúc': k.kt, 'Giáo viên': k.gv, 'Ảnh trên Drive': link, 'Đồng ý chia sẻ hình ảnh': 'Có',
       'Mã đăng ký': maDk, 'Tên phụ huynh': parent, 'Đối tượng': ZDK_DOI_TUONG[dt], 'Mã lịch': k.ma, 'Mã phòng': k.phong,
       'Trình độ tiếng Trung': cut(d.zh, 60), 'Đã học ở đâu': cut(d.hoc, 200), 'Mong muốn học tiếp': cut(d.muon, 300),
-      'Ghi chú': cut(d.ghi, 500), 'Trạng thái': 'Đã đăng ký',
+      'Ghi chú': ghi, 'Tỉnh/thành': tinh, 'Trạng thái': 'Đã đăng ký',
       'Hạn giữ chỗ (24h)': new Date(Date.now() + ZDK_GIU_CHO_GIO * 3600 * 1000), 'Xác nhận tham gia': ZDK_XAC_NHAN[0]
     }, ['SĐT / Zalo', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Mã lịch', 'Mã phòng']);
     try { if (c['Xác nhận tham gia']) sh.getRange(dong, c['Xác nhận tham gia']).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ZDK_XAC_NHAN, true).setAllowInvalid(true).build()); } catch (e) { }
