@@ -176,17 +176,33 @@ function zdkGieoLich_(t) {
     hang.push(r);
   });
   sh.getRange(2, 1, hang.length, w).setValues(hang);
+  try { const dk = zdkTab_('Đăng ký slot', ZDK_DK_HEAD).col; for (let i = 0; i < hang.length; i++) zdkGhiCongThucDem_(t, dk, i + 2); } catch (e) { }
 }
 /* Chạy tay một lần từ trình soạn Apps Script nếu muốn xem bảng "Khung giờ" trước khi mở link cho ba mẹ */
 function khoiTaoLichZoom() { zdkKhung_(false); }
 
-/* Đếm số bé đã đăng ký mỗi lịch (bỏ dòng "Huỷ") */
+/* Dòng không còn giữ chỗ: Trạng thái "Huỷ", hoặc Xác nhận tham gia "Không tham gia".
+ * Đếm chỗ, kiểm gửi trùng, danh sách bé của cô đều bỏ dòng này. */
+function zdkHuy_(r, c) {
+  const v = h => (c[h] ? String(r[c[h] - 1] || '').trim().normalize('NFC') : '');
+  return /^huỷ|^huy/i.test(v('Trạng thái')) || /^không tham gia|^khong tham gia/i.test(v('Xác nhận tham gia'));
+}
+/* "Khung giờ": Đã đăng ký và Còn lại là công thức COUNTIFS đếm từ "Đăng ký slot" (bỏ Huỷ, bỏ Không tham gia),
+ * nên cô đổi ô nào trong Sheet thì số cũng đổi ngay, không cần chờ máy chủ. */
+function zdkGhiCongThucDem_(K, dk, dong) {
+  const L = zdkChuCot_, rg = h => "'Đăng ký slot'!$" + L(dk[h]) + '$2:$' + L(dk[h]) + '$5000';
+  const ml = '$' + L(K.col['Mã lịch']) + dong, cho = '$' + L(K.col['Số chỗ']) + dong, da = '$' + L(K.col['Đã đăng ký']) + dong;
+  const tt = rg('Trạng thái'), xn = rg('Xác nhận tham gia');
+  K.sh.getRange(dong, K.col['Đã đăng ký']).setFormula('=IF(' + ml + '="","",COUNTIFS(' + rg('Mã lịch') + ',' + ml + ',' + tt + ',"<>Huỷ*",' + tt + ',"<>Huy*",' + xn + ',"<>Không tham gia*",' + xn + ',"<>Khong tham gia*"))');
+  K.sh.getRange(dong, K.col['Còn lại']).setFormula('=IF(' + ml + '="","",MAX(0,IF(' + cho + '="",' + ZDK_CHO_MAC_DINH + ',' + cho + ')-' + da + '))');
+}
+/* Đếm số bé đã đăng ký mỗi lịch (bỏ dòng Huỷ và dòng Không tham gia) */
 function zdkDem_() {
   const t = zdkTab_('Đăng ký slot', ZDK_DK_HEAD), sh = t.sh, c = t.col, dem = {};
   const n = zdkCuoi_(sh, [c['Tên bé'], c['Mã đăng ký'], c['Mã lịch']]) - 1; if (n < 1) return { dem: dem, t: t, rows: [] };
   const vals = sh.getRange(2, 1, n, zdkRong_(c)).getValues();
   vals.forEach(r => {
-    if (/^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim())) return;
+    if (zdkHuy_(r, c)) return;
     const ma = zdkTxt_(r[c['Mã lịch'] - 1]); if (ma) dem[ma] = (dem[ma] || 0) + 1;
   });
   return { dem: dem, t: t, rows: vals };
@@ -261,10 +277,10 @@ function zoomDangKy_(d) {
     const K = zdkKhung_(true), D = zdkDem_(), k = K.list.filter(x => x.ma === String(d.lich))[0];
     if (!k) return { ok: false, err: 'lich' };
     const c = D.t.col, sh = D.t.sh, ten = kid.toLowerCase().replace(/\s+/g, ' ');
-    // gửi lại (bấm hai lần, tải lại trang): cùng số Zalo + cùng tên bé, chưa huỷ → trả lại đăng ký cũ, không chiếm thêm chỗ
+    // gửi lại (bấm hai lần, tải lại trang): cùng số Zalo + cùng tên bé, chưa huỷ, chưa "Không tham gia" → trả lại đăng ký cũ, không chiếm thêm chỗ
     for (let i = 0; i < D.rows.length; i++) {
       const r = D.rows[i];
-      if (/^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim())) continue;
+      if (zdkHuy_(r, c)) continue;
       if (normPhone_(r[c['SĐT / Zalo'] - 1]) === sdt && String(r[c['Tên bé'] - 1]).trim().toLowerCase().replace(/\s+/g, ' ') === ten) {
         const kk = K.list.filter(x => x.ma === zdkTxt_(r[c['Mã lịch'] - 1]))[0];
         if (kk) return zdkKetQua_(kk, zdkTxt_(r[c['Mã đăng ký'] - 1]), true, c['Hạn giữ chỗ (24h)'] ? r[c['Hạn giữ chỗ (24h)'] - 1] : null);
@@ -292,9 +308,8 @@ function zoomDangKy_(d) {
       if (nt.sh.getMaxRows() < nd) nt.sh.insertRowsAfter(nt.sh.getMaxRows(), nd - nt.sh.getMaxRows());
       nt.sh.getRange(nd, nt.col['Mã đăng ký']).setValue(maDk); nt.sh.getRange(nd, nt.col['Ảnh nhỏ (web dùng)']).setValue(String(d.nho));
     }
-    // cập nhật số đã đăng ký / còn lại ở "Khung giờ"
-    const dem = (D.dem[k.ma] || 0) + 1;
-    K.sh.getRange(k.dong, K.col['Đã đăng ký']).setValue(dem); K.sh.getRange(k.dong, K.col['Còn lại']).setValue(Math.max(0, k.cho - dem));
+    // "Khung giờ": đặt công thức đếm cho dòng này (lỗi ở đây không được làm hỏng đăng ký)
+    try { zdkGhiCongThucDem_(K, c, k.dong); } catch (e) { }
     SpreadsheetApp.flush();
     zdkXoaDem_();
     return zdkKetQua_(k, maDk, false, new Date(Date.now() + ZDK_GIU_CHO_GIO * 3600 * 1000));
@@ -333,8 +348,7 @@ function zdkMaCo_() {
     return ma;
   } finally { lock.releaseLock(); }
 }
-const zdkHuy_ = (r, c) => /^huỷ|^huy/i.test(String(r[c['Trạng thái'] - 1] || '').trim());
-/* Danh sách bé của một lịch (bỏ dòng Huỷ). Không trả số Zalo, ảnh. */
+/* Danh sách bé của một lịch (bỏ dòng Huỷ và dòng Không tham gia). Không trả số Zalo, ảnh. */
 function zdkDanhSach_(k, D) {
   const c = D.t.col, out = [];
   D.rows.forEach((r, i) => {

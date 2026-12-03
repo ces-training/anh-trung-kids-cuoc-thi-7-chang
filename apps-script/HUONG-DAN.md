@@ -77,7 +77,7 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - Trang đăng ký nói rõ: ban tổ chức giữ chỗ trong 24 giờ và gọi điện xác nhận; gọi chưa được thì chỗ nhường cho bạn khác.
 - Tab *Đăng ký slot* có hai cột mới ở cuối: **Hạn giữ chỗ (24h)** (= giờ đăng ký + 24 giờ) và **Xác nhận tham gia** (danh sách thả xuống: Chưa xác nhận, Đã xác nhận, Gọi chưa được, Không tham gia; mặc định Chưa xác nhận).
 - Màu dòng: **vàng** = đang trong 24 giờ chưa xác nhận; **đỏ** = quá 24 giờ mà chưa xác nhận (hoặc Gọi chưa được); **xanh** = Đã xác nhận.
-- Dòng đỏ: cô đổi *Trạng thái* thành **Huỷ** để trả chỗ cho bạn khác (máy chủ không tự huỷ). Cột *Hạn giữ chỗ* của bạn cô thêm tại lớp để trống nên không bị tô đỏ.
+- Dòng đỏ: cô đổi *Trạng thái* thành **Huỷ** (hoặc *Xác nhận tham gia* thành **Không tham gia**) để trả chỗ cho bạn khác (máy chủ không tự huỷ). Cả hai cách đều trả chỗ: trang đăng ký, màn cô và cột *Đã đăng ký / Còn lại* ở tab *Khung giờ* đều bỏ dòng đó. *Gọi chưa được* vẫn giữ chỗ. Cột *Hạn giữ chỗ* của bạn cô thêm tại lớp để trống nên không bị tô đỏ.
 
 **Màn cô: lịch đã đăng ký, danh sách bé, điểm danh**
 - `lop-zoom/co.html` có thẻ **Lịch đã đăng ký**: cô nhập **Mã cô** một lần trên mỗi máy, chọn đúng khung giờ rồi bấm *Mở lớp*. Phòng mở bằng đúng mã phòng của khung đó, các bé đã đăng ký có sẵn chỗ ngồi theo tên (bé vào bằng mã phòng sẽ nhận đúng tên).
@@ -87,7 +87,7 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 - Cập nhật máy chủ: dán đè cả `Code.gs` và `LopZoomDangKy.gs`, rồi Triển khai → Phiên bản mới.
 
 **Dữ liệu**
-- Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** để trả chỗ.
+- Tab *Đăng ký slot*: một dòng = một bé (tên, tuổi, SĐT/Zalo, trình độ Anh–Trung, mong muốn, khung giờ tiện, link ảnh trên Drive, mã phòng…). Đổi *Trạng thái* thành **Huỷ** hoặc *Xác nhận tham gia* thành **Không tham gia** để trả chỗ.
 - Ảnh bé lưu vào thư mục Drive `1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG` (riêng tư, không chia sẻ công khai). Tab *Ảnh nhỏ* giữ bản thu nhỏ để màn cô dùng sau.
 - Tab *Khung giờ*: điền *Giáo viên*, *Link Zoom* cho từng lịch (nếu có) → ba mẹ thấy link ngay sau khi đăng ký. Tắt một lịch: đổi *Mở đăng ký* từ Mở sang Đóng (cột *Trên web* ghi Không cũng ẩn). Ngày gõ dạng 06/12/2026, giờ gõ dạng 14:00.
 - Gửi lại cùng SĐT + cùng tên bé: trả đăng ký cũ, không chiếm thêm chỗ.
