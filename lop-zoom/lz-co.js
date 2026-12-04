@@ -79,9 +79,10 @@ async function openRoom(code) {
   document.title = 'Màn cô – ' + LZ_CFG.ten;
   CODE = code;
   $('#hdr').innerHTML = `<span class="pill">${esc(LZ_CFG.ten)}</span><span class="code-big" title="Mã phòng">${code}</span>
-    <button class="pill y" id="shareBtn">🖥 Chia sẻ lên Zoom</button><button class="pill" id="chieu" title="Mở màn chiếu ở cửa sổ riêng">📺 Cửa sổ riêng</button><button class="pill" id="cp">🔗 Chép link cho ba mẹ</button><a class="pill" href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">📖 Hướng dẫn</a>`;
+    <button class="pill y" id="shareBtn">🖥 Chia sẻ lên Zoom</button><button class="pill" id="chieu" title="Mở màn chiếu ở cửa sổ riêng">📺 Cửa sổ riêng</button><button class="pill y" id="mcBtn" title="Lấy link màn chiếu để mở trên máy khác, rồi share máy đó lên Zoom">📲 Màn chiếu máy khác</button><button class="pill" id="cp">🔗 Chép link cho ba mẹ</button><a class="pill" href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">📖 Hướng dẫn</a>`;
   $('#chieu').onclick = () => window.open(kidLink() + 'index.html?chieu=' + code + '&lop=' + LZ_LOP + (LZ_MOCK ? '&mock=1' : ''), 'lz-chieu', 'width=1100,height=760');
   $('#shareBtn').onclick = openShare;
+  $('#mcBtn').onclick = () => mcOpen(code);
   $('#cp').onclick = () => { const l = kidLink() + '?phong=' + code + '&lop=' + LZ_LOP + (LZ_MOCK ? '&mock=1' : ''); navigator.clipboard && navigator.clipboard.writeText(`Lớp Zoom cùng cô: ${l}  (mã phòng ${code})`); toast('Đã chép: ' + l); };
   app.innerHTML = `<nav class="tabs" id="tabs"></nav><div id="body"></div>`;
   dkReset();
@@ -1184,3 +1185,40 @@ async function saveDD(auto) {
   const q = QS.get('phong'); if (q) return openRoom(q);
   homeScreen();
 })();
+
+/* ===== Màn chiếu trên máy khác: lấy link (chép / gửi qua Zalo / quét QR), mở trên máy share Zoom; màn đó chạy theo bảng điều khiển của cô ===== */
+function mcLink(code) { return kidLink() + 'index.html?chieu=' + code + '&lop=' + LZ_LOP + (LZ_MOCK ? '&mock=1' : ''); }
+function mcCopy(t) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, () => mcCopyOld(t));
+  return Promise.resolve(mcCopyOld(t));
+}
+function mcCopyOld(t) { try { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; } }
+function mcQR(box, link) {
+  const draw = () => { try { const q = qrcode(0, 'M'); q.addData(link); q.make(); box.innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { box.textContent = ''; } };
+  if (window.qrcode) return draw();
+  const sc = document.createElement('script'); sc.src = 'qrcode-gen.js?v=1.4.4';   /* qrcode-generator 1.4.4 (Kazuhiko Arase, MIT), chép sẵn trong kho */
+  sc.onload = draw; sc.onerror = () => { box.innerHTML = '<small>Không tải được mã QR, cô dùng nút Sao chép hoặc Gửi.</small>'; }; document.head.appendChild(sc);
+}
+function mcOpen(code) {
+  let el = $('#mcBox');
+  if (!el) { el = document.createElement('div'); el.id = 'mcBox'; el.className = 'mc-wrap'; document.body.appendChild(el); }
+  const link = mcLink(code), msg = `Màn chiếu Lớp Zoom (phòng ${code}): ${link}`;
+  el.innerHTML = `<div class="mc-card" role="dialog" aria-label="Màn chiếu trên máy khác">
+    <button class="mc-x" id="mcX" aria-label="Đóng">✖</button>
+    <h2>📲 Màn chiếu trên máy khác · phòng <span class="code-big">${code}</span></h2>
+    <div class="mc-row"><input id="mcIn" readonly value="${esc(link)}"><div id="mcQR" class="mc-qr" aria-label="Mã QR của link màn chiếu"></div></div>
+    <div class="ctl"><button class="btn" id="mcCp">📋 Sao chép link</button>${navigator.share ? '<button class="btn y" id="mcSh">📤 Gửi qua Zalo…</button>' : ''}<a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none">↗ Mở thử</a></div>
+    <ol class="mc-steps">
+      <li>Gửi link sang máy share Zoom: bấm <b>Sao chép</b> rồi dán vào Zalo${navigator.share ? ', hoặc bấm <b>Gửi qua Zalo…</b>' : ''}; hoặc dùng máy kia quét mã QR.</li>
+      <li>Trên máy kia mở link, bấm <b>🔊 Bắt đầu chiếu (bật tiếng)</b>. Nên dùng laptop hoặc máy tính bảng xoay ngang.</li>
+      <li>Trên Zoom của máy kia: <b>Share Screen</b> → chọn cửa sổ màn chiếu → tích <b>Share sound</b> → Share.</li>
+      <li>Cô điều khiển ở màn này như bình thường: bấm gì thì màn chiếu máy kia đổi theo. Máy này không cần bấm "Chia sẻ lên Zoom" hay "Cửa sổ riêng" (để khỏi phát hai tiếng).</li>
+    </ol></div>`;
+  el.classList.remove('hide');
+  const close = () => el.classList.add('hide');
+  $('#mcX').onclick = close; el.onclick = e => { if (e.target === el) close(); };
+  $('#mcIn').onclick = e => e.target.select();
+  $('#mcCp').onclick = () => mcCopy(msg).then(ok => toast(ok ? 'Đã chép link màn chiếu, cô dán vào Zalo nhé.' : 'Chưa chép được, cô bấm vào ô link rồi chép tay.'));
+  if ($('#mcSh')) $('#mcSh').onclick = () => navigator.share({ title: 'Màn chiếu Lớp Zoom · phòng ' + code, text: msg, url: link }).catch(() => {});
+  mcQR($('#mcQR'), link);
+}
