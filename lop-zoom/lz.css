@@ -459,3 +459,6 @@ body.boss-play .stage{padding:6px}
 .pick.pb-c .pb-ic{width:64px;height:64px;box-shadow:none;padding:0}
 .chieu .pb-eq{font-size:96px}.chieu .pb-eq .pb-bo{font-size:120px}.chieu .pb-card .pb-big{font-size:110px}
 @media (max-width:520px){.pb-eq{font-size:48px;padding:8px 14px}.pb-eq .pb-bo{font-size:60px}.pb-card .pb-big{font-size:60px}.pick.pb-c b{font-size:70px}.pb-ic{width:84px;height:84px}}
+/* slide giới thiệu Máy bay thanh điệu */
+.tone-gt .path{text-align:center}.gt-mk{display:block;font-size:22px;color:var(--red)}.chieu .gt-mk{font-size:34px}
+@media (max-width:640px){.chieu .tone-gt,.tone-gt{grid-template-columns:repeat(2,1fr)}}

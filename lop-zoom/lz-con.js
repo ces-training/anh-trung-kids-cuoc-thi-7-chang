@@ -461,7 +461,19 @@ function planeSVG(t, id, big) {
     <g opacity="${big ? 1 : 0}"><path d="M-6,-1.6 L4,-1.6 L8,0 L4,1.6 L-6,1.6 Z M-2,-1.6 L-5,-7 L-2.6,-7 L2,-1.6 Z M-2,1.6 L-5,7 L-2.6,7 L2,1.6 Z M-6,-1.6 L-8,-4 L-6.5,-4 L-4.6,-1.6Z" fill="#E3262E" transform="scale(${big ? 1.2 : .9})"/>
     <animateMotion id="${id}" dur="${big ? '1.8s' : '1.3s'}" ${big ? 'repeatCount="indefinite"' : 'begin="indefinite" fill="freeze"'} rotate="auto" path="${d}"/>${big ? '' : `<set attributeName="opacity" to="1" begin="${id}.begin"/>`}</g></svg>`;
 }
+/* slide giới thiệu trước câu 1: 4 đường bay bay mẫu, chưa hỏi gì (cô giới thiệu hoạt động) */
+function vToneGt() {
+  const mk = { 1: 'ā', 2: 'á', 3: 'ǎ', 4: 'à' };
+  const two = TONES.some(x => x.o);
+  return {
+    key: 'tone-gt', akey: 'tone-gt', audio: [],
+    html: `<h1>✈️ Máy bay thanh điệu</h1>
+      <div class="paths locked tone-gt">${[1, 2, 3, 4].map(t => `<div class="path"><b class="gt-mk">${t} · ${mk[t]}</b>${planeSVG(t, 'gt' + t, true)}<span>${TONE_NAME[t]}</span></div>`).join('')}</div>
+      <p class="sub">${CHIEU ? 'Cả lớp' : 'Con'} nghe chữ, nhìn dấu thanh, rồi chọn đường bay đúng nhé!${two ? '<br>Từ hai chữ: máy bay bay hai chặng.' : ''}</p>`
+  };
+}
 function vTone(st, seats) {
+  if (st.step === 'gt') return vToneGt();
   const i = Math.min(TONES.length - 1, st.i || 0), x = TONES[i], qid = `tone_${i}_${st.run || 0}`, rv = st.step === 'rv';
   const my = myAnswer(qid), a = toneAudio(x);
   const key = ['tone', i, st.run || 0, rv ? 1 : 0, my ? my.c : '-'].join('|');

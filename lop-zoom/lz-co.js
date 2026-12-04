@@ -226,7 +226,7 @@ function drawBar(st) {
   if (st.ph === 'dtc') lb += ` ${(st.i || 0) + 1}/${DTC_N}`;
   if (st.ph === 'pb') { const p = st.pb || {}; lb += ` · ${PB.buoc[p.s || 0]}` + ((p.s || 0) === 5 ? ` ${(p.i || 0) + 1}/${PB.luyen.length}` : ''); }
   if (st.ph === 'noi') lb += ` ${(st.i || 0) + 1}/${NOI.length}`;
-  if (st.ph === 'tone') lb += ` ${(st.i || 0) + 1}/${TONES.length}`;
+  if (st.ph === 'tone') lb += st.step === 'gt' ? ' · Giới thiệu' : ` ${(st.i || 0) + 1}/${TONES.length}`;
   if (st.ph === 'story') lb += ` ${(st.scene || 0) + 1}/${STORY.length}`;
   if (st.ph === 'xep') lb += ` · lượt ${((st.xep || {}).r || 0) + 1}/2`;
   const qid = (CTL[st.ph] || {}).qid ? CTL[st.ph].qid(st) : '';
@@ -253,6 +253,7 @@ function goPhase(ph) {
   const p = { ph, step: 'ask', rp: 0 };
   if (!st.t0 && ph !== 'cho') p.t0 = DB.now();
   if (ph === 'on' || ph === 'tone' || ph === 'noi') p.i = 0;
+  if (ph === 'tone') p.step = 'gt';
   if (ph === 'dtc') { p.i = 0; p.step = 'say'; }
   if (ph === 'pb') { p.pb = { s: 0, i: 0, v: 0, f: 0 }; p.run = (st.run || 0) + 1; }
   if (ph === 'noi') p.auto = false;
@@ -390,6 +391,11 @@ const CTL = {
   },
   tone: {
     html: st => {
+      if (st.step === 'gt') return `<h2>✈️ Máy bay thanh điệu · Giới thiệu</h2>
+        <p>Màn chiếu đang hiện <b>4 đường bay</b> bay mẫu liên tục: 1 bay ngang (ā), 2 bay lên (á), 3 lượn xuống rồi lên (ǎ), 4 lao xuống (à). Chưa có câu hỏi, các con chưa chọn gì.</p>
+        <p>Cô giới thiệu hoạt động, cho cả lớp đưa tay bay theo từng đường. Sẵn sàng thì bấm <b>Bắt đầu câu 1</b>.</p>
+        ${TONE_TIP ? `<p class="tip">${TONE_TIP}</p>` : ''}
+        <div class="ctl"><button class="btn" id="nx">▶ Bắt đầu câu 1</button></div>`;
       const i = st.i || 0, x = TONES[i], rv = st.step === 'rv';
       return `<h2>✈️ Máy bay thanh điệu · ${i + 1}/${TONES.length}</h2>
         <p><span class="bigtxt zh">${toneChar(x)}</span> <span class="bigtxt" style="color:var(--red)">${x.py}</span> · ${x.o ? 'đường bay ' + x.t + ': ' : 'thanh ' + x.t + ' – '}${TONE_NAME[toneOpt(x, x.t)]}</p>
@@ -399,9 +405,14 @@ const CTL = {
         <label class="toggle"><input type="checkbox" id="tayOn" ${st.tayOn !== false ? 'checked' : ''}> ✋ Cho các con <b>bay bằng tay</b> trước camera (máy bé nhận đường tay bay, chọn đường bay giống nhất). Con vẫn chạm được.</label>
         <p class="tip">Sau khi hiện đáp án: cả lớp đưa tay bay theo, nói theo. Cô chấm từng bé ở cột phải: <b>Chuẩn</b> / <b>Gần</b> / <b>Luyện</b>. Bé 1 máy: bấm hộ số đường bay 1–4.</p>`;
     },
-    bind(st) { qBind(st, TONES.length, 'dtc'); $('#tayOn').onchange = e => setState({ tayOn: e.target.checked }); },
-    qid: st => `tone_${st.i || 0}_${st.run || 0}`, opts: 4,
+    bind(st) {
+      if (st.step === 'gt') { $('#nx').onclick = () => setState({ i: 0, step: 'ask', rp: 0 }); return; }
+      qBind(st, TONES.length, 'dtc'); $('#tayOn').onchange = e => setState({ tayOn: e.target.checked });
+      if (!(st.i || 0)) $('#pv').onclick = () => setState({ step: 'gt', rp: 0 });   /* câu 1: ◀ về slide giới thiệu */
+    },
+    qid: st => st.step === 'gt' ? '' : `tone_${st.i || 0}_${st.run || 0}`, opts: 4,
     kid(s, st) {
+      if (st.step === 'gt') return '';
       const v = ((((room.marks || {})[s.id] || {}).tone) || {})[st.i || 0];
       return [[2, 'Chuẩn', ''], [1, 'Gần', ' y'], [0, 'Luyện', ' o']].map(([n, t, c]) => `<button class="mk${v === n ? ' on' + c : ''}" data-tone="${s.id}|${n}">${t}</button>`).join('');
     },
