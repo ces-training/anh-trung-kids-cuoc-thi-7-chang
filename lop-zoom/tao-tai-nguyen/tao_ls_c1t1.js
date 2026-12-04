@@ -33,8 +33,9 @@ const W = {
   s_gp: S(5, 5),    // Good night, puppy!
 };
 
-/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ). Trong một câu chỉ dùng tranh cùng bộ vẽ,
-   tranh mỗi từ cố định nên không có hai tranh giống nhau trong một câu. ---------- */
+/* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ), mỗi câu một mục khác nhau
+   (8 từ trừ everyone + good morning + Let's go!; good night có ở Máy bay thanh điệu). Tranh mỗi từ cố định, không có hai tranh giống nhau trong một câu;
+   tranh Let's go! (Bông đi cùng ba) không đặt cạnh tranh daddy. ---------- */
 const QUIZ = [
   { k: 'mommy', l: 'en', o: ['daddy', 'mommy', 'kitten'] },
   { k: 'teacher', l: 'zh', o: ['teacher', 'puppy', 'mommy'] },
@@ -43,9 +44,9 @@ const QUIZ = [
   { k: 'daddy', l: 'doc', chu: '爸爸', a: 'zh', nghe: true, o: ['mommy', 'daddy', 'teacher'] },
   { k: 'puppy', l: 'en', o: ['puppy', 'teacher', 'goodbye'] },
   { k: 'hello', l: 'zh', o: ['goodbye', 'hello', 'kitten'] },
-  { k: 'teacher', l: 'en', o: ['mommy', 'kitten', 'teacher'] },
-  { k: 'daddy', l: 'zh', o: ['daddy', 'puppy', 'mommy'] },
-  { k: 'teacher', l: 'doc', chu: '老师', a: 'zh', nghe: true, o: ['kitten', 'teacher', 'puppy'] },
+  { k: 'friend', l: 'en', o: ['puppy', 'kitten', 'friend'] },
+  { k: 'gm', l: 'zh', o: ['gm', 'gn', 'kitten'] },
+  { k: 'lg', l: 'doc', chu: '走吧', a: 'zh', nghe: true, o: ['gn', 'lg', 'gm'] },
 ];
 
 /* ---------- Máy bay thanh điệu: từ hai chữ, thanh đầu + thanh sau đều rõ (bỏ từ có thanh nhẹ và biến điệu: 妈妈, 你好, 小狗…).
@@ -111,14 +112,19 @@ const INTRO = {
   tip: 'Mỗi lượt cô quay chọn một bạn. Bạn được chọn <b>đóng vai cô giáo</b> đứng trước lớp: cả lớp chào "<b>Hello, teacher!</b>" (hoặc tạm biệt "Goodbye, teacher!"), bạn nói lại như cô trong bài: <b>Hello, everyone!</b> / <b class="zh">大家好！</b> (hoặc <b>Goodbye, all! See you tomorrow!</b> / <b class="zh">大家再见！明天见！</b>). Nên xen kẽ hai nút. Con nói tiếng nào cũng khen; con nói được thì cô mời nói thêm tiếng kia, hoặc cô nói cùng con. Không sửa lỗi riêng, chưa nói được thì cả lớp nói cùng bạn.'
 };
 
-/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm) ---------- */
+/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
+   cum: good morning, good night, Let's go! hỏi trong nhóm riêng (không có daddy, vì tranh Let's go! có ba của Bông).
+   sents2: chỉ để hỏi "Goodbye, all!" (tranh cô hươu), không có tranh "Hello, teacher!" (cũng có cô hươu) để con khỏi lẫn. ---------- */
 const BOSS = {
   story: '⚔️ Rồng Lửa nghịch ngợm muốn làm lẫn lộn lời chào của Bông! Cả lớp tiếp sức cho anh hùng Bông nhé!',
   cats: {
-    words: ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello'],
+    words: ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello', 'friend'],
+    cum: ['gm', 'gn', 'lg', 'hello', 'goodbye'],
     sents: ['s_gm', 's_bk', 's_ht', 's_hf', 's_hd', 's_hp', 's_gp'],
+    sents2: ['s_ba', 's_gm', 's_bk', 's_hf', 's_hd', 's_hp', 's_gp'],
   },
-  ask: [['words', ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello']], ['sents', ['s_gm', 's_bk', 's_ht', 's_hf', 's_hd', 's_hp', 's_gp']]],
+  ask: [['words', ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello', 'friend']], ['cum', ['gm', 'gn', 'lg']],
+    ['sents', ['s_gm', 's_bk', 's_ht', 's_hf', 's_hd', 's_hp', 's_gp']], ['sents2', ['s_ba']]],
   doc: [['daddy', 'words'], ['mommy', 'words'], ['teacher', 'words'], ['kitten', 'words']],
 };
 
