@@ -456,7 +456,7 @@ const CTL = {
         body = `<div class="prev"><img src="${it.img}" alt=""><div><div class="bigtxt zh">${pbColor(it.zh)}</div><div class="small">${esc(it.py)} · ${esc(it.en)}</div><div>Đáp án: <b class="bigtxt ${it.g === 'he' ? 'pb-he' : 'pb-she'}">${it.g === 'he' ? A.chu : Bq.chu}</b></div></div></div>
         <p>Bài ${i + 1}/${PB.luyen.length}: màn chiếu phát câu tiếng Trung (nghe đều là tā), các con nhìn tranh rồi chạm chữ <b>${A.chu}</b> hoặc <b>${Bq.chu}</b>${i < (PB.goiY || 0) ? ' (bài đầu có hình bộ chữ gợi ý)' : ''}. Hiện đáp án: màn chiếu đọc câu tiếng Anh rồi tiếng Trung, cả lớp nói lại.</p>
         <div class="ctl"><button class="btn ghost" id="pbi0">◀ Bài trước</button><button class="btn ghost" id="rp">🔁 Phát lại</button><button class="btn ghost" id="lp">🔊 Nghe trên máy cô</button>
-          ${rv ? '<button class="btn ghost" id="ag">↺ Hỏi lại</button>' : '<button class="btn y" id="rv">👁 Hiện đáp án</button>'}
+          ${rvBtns(rv, '↺ Hỏi lại')}
           <button class="btn" id="pbi1">${i + 1 < PB.luyen.length ? 'Bài tiếp ▶' : 'Tiếp: Ôn nhanh ▶'}</button></div>${i === 0 ? loi(['luyen']) : ''}
         <p class="small">Bé 1 máy: giơ 1 ngón tay là ${A.chu}, 2 ngón là ${Bq.chu}; cô bấm hộ <b>1</b> / <b>2</b> ở cột phải.</p>`; }
       return `<h2>🔍 ${esc(PB.ten)} · ${s + 1}/${PB.buoc.length} ${esc(PB.buoc[s])}</h2>${tabs}${body}
@@ -476,7 +476,7 @@ const CTL = {
       $('#pbv1') && ($('#pbv1').onclick = () => v + 1 < PB.vd.length ? set_({ v: v + 1 }) : set_({ s: 5, i: 0 }));
       $('#pbi0') && ($('#pbi0').onclick = () => i > 0 && set_({ i: i - 1 }));
       $('#pbi1') && ($('#pbi1').onclick = () => i + 1 < PB.luyen.length ? set_({ i: i + 1 }) : goPhase('on'));
-      $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' }));
+      $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' })); bindRh();
       $('#ag') && ($('#ag').onclick = () => setState({ step: 'ask', run: (st.run || 0) + 1, rp: 0 }));
       $('#lp') && ($('#lp').onclick = () => { const it = PB.luyen[i]; SND.play([it.za]); });
     },
@@ -492,7 +492,7 @@ const CTL = {
           : `<p>Cô Hươu đọc lại bằng <span class="flag ${l}">${l === 'zh' ? '中文' : 'English'}</span>, các con chạm 1 trong 3 tranh trên máy mình (bé 1 máy: giơ ngón tay, cô bấm hộ).</p>
           <div class="prev">${it.o.map((k, c) => pv(pic(k, 3), k === it.k)).join('')}</div>
           <div class="ctl"><button class="btn ghost" id="dsay">◀ Đọc theo lại</button><button class="btn ghost" id="rp">🔁 Phát lại (màn chiếu)</button><button class="btn ghost" id="dlp">🔊 Nghe trên máy cô</button>
-            ${rv ? '<button class="btn ghost" id="ag">↺ Hỏi lại</button>' : '<button class="btn y" id="rv">👁 Hiện đáp án</button>'}
+            ${rvBtns(rv, '↺ Hỏi lại')}
             <button class="btn" id="nx">${i + 1 < DTC_N ? 'Lượt tiếp ▶' : 'Tiếp: Đấu Rồng Lửa ▶'}</button></div>`}
         <p class="tip">Mỗi lượt: đọc theo trước, rồi chọn tranh để kiểm tra con nghe hiểu. Câu chọn tranh luân phiên tiếng Anh / tiếng Trung.<br>Giọng cô Hươu tự phát trên <b>màn chiếu</b> (máy chia sẻ Zoom, đã bấm "Bắt đầu chiếu", không tắt tiếng). Nút <b>🔊 Nghe trên máy cô</b> để cô nghe ngay trên máy này.</p>`;
     },
@@ -503,7 +503,7 @@ const CTL = {
       $('#dgo') && ($('#dgo').onclick = () => setState({ step: 'ask', rp: 0 }));
       $('#dlp').onclick = () => { const it = dtcItem(i); SND.play((st.step || 'say') === 'say' ? [aud(it.k, 'en'), 1500, aud(it.k, 'zh')] : [aud(it.k, it.l)]); };
       $('#dsay') && ($('#dsay').onclick = () => setState({ step: 'say', rp: (st.rp || 0) + 1 }));
-      $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' }));
+      $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' })); bindRh();
       $('#ag') && ($('#ag').onclick = () => setState({ step: 'ask', run: (st.run || 0) + 1, rp: 0 }));
       $('#nx') && ($('#nx').onclick = () => i + 1 < DTC_N ? setState({ i: i + 1, step: 'say', rp: 0 }) : goPhase('boss'));
     },
@@ -739,16 +739,19 @@ function noiAuto(st) {
   }, est);
 }
 function spin(seat, l) { if (!seat) return toast('Chưa có bé nào trong lớp.'); const sp = (room.state || {}).spin || {}, [lg, q] = String(l).split('|'); setState({ spin: { seat, l: lg, q: q || null, n: (sp.n || 0) + 1 } }); }
+/* Nút đáp án luôn có trên màn cô: chưa hiện → "Hiện đáp án"; đã hiện → "Ẩn đáp án" (về lại câu hỏi, giữ các lượt các bé đã chọn) + "Hỏi lại" (xoá lượt chọn, cho chọn lại) */
+const rvBtns = (rv, ag) => rv ? `<button class="btn y" id="rh">🙈 Ẩn đáp án</button><button class="btn ghost" id="ag">${ag}</button>` : '<button class="btn y" id="rv">👁 Hiện đáp án</button>';
+const bindRh = () => { const b = $('#rh'); if (b) b.onclick = () => setState({ step: 'ask', rp: 0 }); };
 function qButtons(st, i, n, rv) {
   return `<div class="ctl"><button class="btn ghost" id="pv">◀ Câu trước</button><button class="btn ghost" id="rp">🔁 Phát lại</button>
-    ${rv ? '<button class="btn ghost" id="ag">↺ Hỏi lại câu này</button>' : '<button class="btn y" id="rv">👁 Hiện đáp án</button>'}
+    ${rvBtns(rv, '↺ Hỏi lại câu này')}
     <button class="btn" id="nx">${i + 1 < n ? 'Câu tiếp ▶' : 'Sang phần tiếp ▶'}</button></div>`;
 }
 function qBind(st, n, nextPh) {
   const i = st.i || 0;
   $('#pv').onclick = () => i > 0 && setState({ i: i - 1, step: 'ask', rp: 0 });
   $('#rp').onclick = () => setState({ rp: (st.rp || 0) + 1 });
-  $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' }));
+  $('#rv') && ($('#rv').onclick = () => setState({ step: 'rv' })); bindRh();
   $('#ag') && ($('#ag').onclick = () => setState({ step: 'ask', run: (st.run || 0) + 1, rp: 0 }));
   $('#nx').onclick = () => i + 1 < n ? setState({ i: i + 1, step: 'ask', rp: 0 }) : goPhase(nextPh);
 }
