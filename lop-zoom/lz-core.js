@@ -477,6 +477,8 @@ const AVATARS = [
 function avaImg(id) { if (id && id.indexOf('/') >= 0) return TN + id; const a = AVATARS.find(x => x.id === id); return (a || AVATARS[0]).img; }
 /* ảnh hiện cho cả lớp: ảnh con (khi ba mẹ đồng ý) hoặc avatar */
 function faceOf(p) { return (p && p.photo) ? p.photo : avaImg(p && p.ava); }
+/* ảnh bé lấy từ Drive không tải được (mạng, hoặc thư mục đã khoá): thay bằng bạn đồng hành mặc định, không để hiện ảnh vỡ trong lớp */
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && /googleusercontent\.com|drive\.google\.com/.test(t.src || '') && !t.dataset.fb) { t.dataset.fb = '1'; t.src = avaImg('bong'); } }, true);
 
 /* Thu nhỏ ảnh con thành JPEG vuông */
 function shrinkPhoto(file, size) {

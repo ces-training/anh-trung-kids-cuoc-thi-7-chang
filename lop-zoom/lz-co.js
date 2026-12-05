@@ -86,7 +86,7 @@ async function openRoom(code) {
   $('#cp').onclick = () => { const l = kidLink() + '?phong=' + code + '&lop=' + LZ_LOP + (LZ_MOCK ? '&mock=1' : ''); navigator.clipboard && navigator.clipboard.writeText(`Lớp Zoom cùng cô: ${l}  (mã phòng ${code})`); toast('Đã chép: ' + l); };
   app.innerHTML = `<nav class="tabs" id="tabs"></nav><div id="body"></div>`;
   dkReset();
-  DB.on(base(), v => { room = v || {}; draw(); if (!DK.tried) { DK.tried = true; if (maCo()) loadDK(false); } });
+  DB.on(base(), v => { room = v || {}; draw(); if (!DK.tried) { DK.tried = true; seedLink(); if (maCo()) loadDK(false); } });
   clearInterval(tick); tick = setInterval(drawTimer, 1000);
 }
 
@@ -1035,6 +1035,27 @@ async function sendSheet() {
    Máy chủ: apps-script/LopZoomDangKy.gs (POST zoomco: op lich / ds / dd). Cô nhập "Mã cô lớp Zoom" một lần trên máy này (lz-co-ma).
    Danh sách bé đã đăng ký được đưa vào phòng thành chỗ ngồi (players/dk_<mã đăng ký>, chỉ có tên bé), bé vào đúng tên tự nhận chỗ.
    Tuổi, trình độ, tên ba mẹ chỉ hiện trên máy cô, không ghi vào phòng. Điểm danh lưu ở marks/<chỗ>/dd (1 có mặt, 0 vắng). */
+/* Link cô có sẵn danh sách bé (?ds=…), không cần máy chủ: mã hoá của [[mã đăng ký, tên bé, mã ảnh Drive]].
+   Ảnh lấy thẳng từ thư mục Drive của đội (đã mở công khai bằng link), chỉ giữ địa chỉ ảnh trong phòng. Danh sách nằm trong link gửi cô, không nằm trong kho. */
+const driveImg = id => 'https://lh3.googleusercontent.com/d/' + id + '=w240';
+function parseLinkDs(raw) {
+  try {
+    let b = String(raw || '').replace(/-/g, '+').replace(/_/g, '/'); b += '='.repeat((4 - b.length % 4) % 4);
+    const j = JSON.parse(decodeURIComponent(escape(atob(b))));
+    return (Array.isArray(j) ? j : []).slice(0, 40).map(a => ({ id: String(a[0] || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12), ten: String(a[1] || '').trim().replace(/\s+/g, ' ').slice(0, 60), p: /^[\w-]{20,60}$/.test(String(a[2] || '')) ? String(a[2]) : '' })).filter(x => x.id && x.ten);
+  } catch (e) { return []; }
+}
+const LINK_DS = parseLinkDs(QS.get('ds'));
+function seedLink() {
+  if (!LINK_DS.length) return;
+  const P = room.players || {}, have = seatsAll(); let n = 0;
+  LINK_DS.forEach(x => {
+    const id = 'dk_' + x.id, url = x.p ? driveImg(x.p) : '', seat = have.find(t => t.id === id || normName(t.kid) === normName(x.ten));
+    if (seat) { if (url && /^dk_/.test(seat.id) && !seat.photo) DB.update(base() + '/players/' + seat.id, { photo: url }).catch(err); return; }
+    DB.set(base() + '/players/' + id, Object.assign({ kid: x.ten, parent: '', ava: AVATARS[(Object.keys(P).length + n) % AVATARS.length].id, src: 'dk', ok: true, ord: DB.now() + n, t: DB.now() }, url ? { photo: url } : {})).catch(err);
+    n++;
+  });
+}
 const MA_CO_KEY = 'lz-co-ma';
 const maCo = () => String(lsGet(MA_CO_KEY, '') || '');
 let DK = {};
