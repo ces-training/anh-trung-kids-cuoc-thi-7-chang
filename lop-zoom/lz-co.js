@@ -1095,8 +1095,11 @@ function seedSeats(manual) {
   let n = 0;
   DK.ds.forEach(x => {
     const id = 'dk_' + x.id, seat = have.find(s => s.id === id || normName(s.kid) === normName(x.ten));
-    if (seat) return restoreDd(seat.id, x);
-    DB.set(base() + '/players/' + id, { kid: x.ten, parent: '', ava: AVATARS[(Object.keys(P).length + n) % AVATARS.length].id, src: x.bs ? 'go' : 'dk', ok: true, ord: DB.now() + n, t: DB.now() }).catch(err);
+    if (seat) {   // chỗ dk_ đã có từ trước (bản chưa có ảnh): bổ sung ảnh nhỏ cho bé ba mẹ đồng ý
+      if (x.nho && /^dk_/.test(seat.id) && !seat.photo) DB.update(base() + '/players/' + seat.id, { photo: x.nho }).catch(err);
+      return restoreDd(seat.id, x);
+    }
+    DB.set(base() + '/players/' + id, Object.assign({ kid: x.ten, parent: '', ava: AVATARS[(Object.keys(P).length + n) % AVATARS.length].id, src: x.bs ? 'go' : 'dk', ok: true, ord: DB.now() + n, t: DB.now() }, x.nho ? { photo: x.nho } : {})).catch(err);
     restoreDd(id, x); n++;
   });
   if (manual) toast(n ? `Đã thêm ${n} bé từ danh sách đăng ký vào phòng.` : 'Các bé đã đăng ký đều đã có trong phòng.');
@@ -1180,6 +1183,11 @@ async function saveDD(auto) {
 (async function () {
   try { await DB.init(); } catch (e) { console.error(e); app.innerHTML = '<div class="wrap"><div class="card"><h2>Chưa kết nối được Firebase</h2><p>' + esc(e.message || e) + '</p></div></div>'; return; }
   DB.onConn(ok => $('#net').classList.toggle('off', !ok));
+  /* link của cô có sẵn Mã cô (?mac=…): lưu vào máy này rồi bỏ khỏi thanh địa chỉ, cô bấm là có ngay danh sách bé */
+  if (QS.get('mac')) {
+    const m = QS.get('mac').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12); if (m) lsSet(MA_CO_KEY, m);
+    const q = new URLSearchParams(location.search); q.delete('mac'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  }
   if (QS.has('moi')) return createRoom();
   const mo = QS.get('mo'); if (mo) return openFixed(mo);
   const q = QS.get('phong'); if (q) return openRoom(q);

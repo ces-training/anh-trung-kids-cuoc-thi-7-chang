@@ -82,6 +82,8 @@ Ba mẹ vào `lop-zoom/dang-ky.html`, chọn đối tượng, chọn 1 trong 3 l
 
 **Màn cô: lịch đã đăng ký, danh sách bé, điểm danh**
 - `lop-zoom/co.html` có thẻ **Lịch đã đăng ký**: cô nhập **Mã cô** một lần trên mỗi máy, chọn đúng khung giờ rồi bấm *Mở lớp*. Phòng mở bằng đúng mã phòng của khung đó, các bé đã đăng ký có sẵn chỗ ngồi theo tên (bé vào bằng mã phòng sẽ nhận đúng tên).
+- **Bé chọn tên mình (05/12/2026):** op `ds` trả thêm `nho` (ảnh nhỏ 160px lấy từ tab *Ảnh nhỏ*) cho bé có cột *Đồng ý chia sẻ hình ảnh* = Có; op `dd` không kèm ảnh. Màn cô đưa ảnh vào chỗ ngồi `players/dk_<mã đăng ký>/photo` của phòng; màn bé (`index.html`) sau khi nhập mã phòng hiện lưới ảnh + tên các bé trong phòng, con bấm tên mình để vào, hoặc "Con chưa có tên trong danh sách" để tạo mới. Ảnh chỉ nằm trong phòng đang mở; số Zalo, tên ba mẹ không đưa vào phòng.
+- **Link cô mở sẵn danh sách:** `co.html?mo=<mã phòng>&mac=<Mã cô>` lưu Mã cô vào máy rồi bỏ nó khỏi thanh địa chỉ, mở đúng phòng và tự tải danh sách bé. Link này chỉ gửi cô, không gửi ba mẹ.
 - **Mã cô** do máy chủ tự tạo lần đầu, nằm ở tab *Cài đặt quản trị*, dòng *Mã cô lớp Zoom* (sửa ô bên cạnh để đổi). Nhập sai 8 lần thì khoá 15 phút. Không gửi mã cho ba mẹ.
 - Tab **Điểm danh** trong phòng: Có mặt / Vắng cho từng bé, thêm bạn chưa đăng ký, bấm **Lưu điểm danh về Sheet** (ghi cột *Điểm danh*; bạn cô thêm thành dòng mới, Trạng thái *Bổ sung tại lớp*). Bấm *Gửi về Sheet & cộng sao* ở thẻ Kết quả cũng tự lưu điểm danh.
 - Màn cô chỉ nhận tên bé, tuổi, trình độ, tên ba mẹ, trạng thái xác nhận. Không có số Zalo, không có ảnh.

@@ -110,8 +110,30 @@ function codeScreen(msg) {
     if (lop === 'chung-ket') { location.replace('../chung-ket/?phong=' + code); return; }   // phòng Chung kết Rung chuông vàng
     if (lop && LZ_LOPS[lop] && lop !== LZ_LOP) { location.replace(lopUrl(lop, { phong: code, tiep: 1 })); return; }
     CODE = code;
+    /* cô đã đưa danh sách bé đăng ký vào phòng (chỗ ngồi dk_… kèm ảnh): con chọn đúng tên mình; chưa có tên thì thêm mới */
+    let ps = []; try { ps = pickSeats(await DB.get(roomPath(code) + '/players')); } catch (er) { }
+    if (ME && ME.kid && ps.some(s => normName(s.kid) === normName(ME.kid))) return confirmScreen();   // máy đã đặt đúng tên con có trong danh sách
+    if (ps.length) return pickScreen(ps);
     if (ME && ME.kid) confirmScreen(); else profileForm('Thông tin của con', 'Vào lớp', () => join());
   };
+}
+/* Chỗ ngồi cô đã tạo sẵn (bé đăng ký dk_…, bạn cô thêm t_…), xếp theo tên */
+function pickSeats(P) {
+  return buildSeats(P || {}).filter(s => s.ok && /^(dk_|t_)/.test(s.id)).sort((a, b) => a.kid.localeCompare(b.kid, 'vi'));
+}
+function pickScreen(ps) {
+  app.innerHTML = `<div class="wrap"><div class="card" style="text-align:center">
+    <h2>Con là bạn nào?</h2><p class="vn small" style="margin-top:-6px">Ba mẹ bấm vào ảnh và tên của con nhé</p>
+    <div class="pick-grid">${ps.map((s, i) => `<button type="button" data-i="${i}"${s.on ? ' class="on"' : ''}><img src="${esc(faceOf(s))}" alt=""><span>${esc(s.kid)}</span>${s.on ? '<small>đã vào lớp</small>' : ''}</button>`).join('')}</div>
+    <button class="btn ghost" id="pkNew" style="font-size:16px">Con chưa có tên trong danh sách</button></div></div>`;
+  $$('.pick-grid button').forEach(b => b.onclick = () => {
+    SND.unlock(); SND.beep('pop');
+    const s = ps[+b.dataset.i], same = ME && normName(ME.kid) === normName(s.kid);
+    ME = { kid: s.kid, parent: same ? (ME.parent || '') : '', ava: s.ava || 'bong', photo: s.photo || '', ok: !!s.photo, web: same ? (ME.web || '') : '', t: Date.now() };
+    lsSet('lz-me', ME); lsSet('lz-seat-' + CODE, s.id);
+    join();
+  });
+  $('#pkNew').onclick = () => profileForm('Thông tin của con', 'Vào lớp', () => join());
 }
 function confirmScreen() {
   app.innerHTML = `<div class="wrap"><div class="card" style="text-align:center">

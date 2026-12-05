@@ -462,3 +462,12 @@ body.boss-play .stage{padding:6px}
 /* slide giới thiệu Máy bay thanh điệu */
 .tone-gt .path{text-align:center}.gt-mk{display:block;font-size:22px;color:var(--red)}.chieu .gt-mk{font-size:34px}
 @media (max-width:640px){.chieu .tone-gt,.tone-gt{grid-template-columns:repeat(2,1fr)}}
+/* chọn tên con trong danh sách cô đã đưa vào phòng */
+.pick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 16px}
+@media(min-width:560px){.pick-grid{grid-template-columns:repeat(3,1fr)}}
+.pick-grid button{border:3px solid var(--line);background:#fff;border-radius:20px;padding:12px 6px 8px;font:inherit;font-weight:800;font-size:18px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:150px}
+.pick-grid button img{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--yellow-soft);display:block}
+.pick-grid button span{word-break:break-word;line-height:1.2}
+.pick-grid button:active{border-color:var(--green);background:var(--green-soft)}
+.pick-grid button.on{background:#f4f4f4}
+.pick-grid button small{color:var(--green);font-size:13px;font-weight:700}

@@ -357,14 +357,34 @@ function zdkMaCo_() {
   } finally { lock.releaseLock(); }
 }
 /* Danh sách bé của một lịch (bỏ dòng Huỷ và dòng Không tham gia). Không trả số Zalo, ảnh. */
-function zdkDanhSach_(k, D) {
+/* Ảnh nhỏ (tab "Ảnh nhỏ", dòng theo Mã đăng ký) của các mã cần: {mã: 'data:image/jpeg;base64,…'}. Chỉ lấy ảnh có đuôi hợp lệ và không quá lớn. */
+function zdkAnhNho_(ids) {
+  const want = {}; (ids || []).forEach(i => { if (i) want[i] = 1; });
+  const out = {}; if (!Object.keys(want).length) return out;
+  const nt = zdkTab_('Ảnh nhỏ', ['Mã đăng ký', 'Ảnh nhỏ (web dùng)']), cm = nt.col['Mã đăng ký'], ca = nt.col['Ảnh nhỏ (web dùng)'];
+  const cuoi = zdkCuoi_(nt.sh, [cm, ca]); if (cuoi < 2) return out;
+  nt.sh.getRange(2, 1, cuoi - 1, Math.max(cm, ca)).getValues().forEach(r => {
+    const id = zdkTxt_(r[cm - 1]); if (!want[id]) return;
+    const v = String(r[ca - 1] || '').trim();
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(v) && v.length < 45000) out[id] = v;
+  });
+  return out;
+}
+/* kemAnh = true (chỉ op "ds" của màn cô): thêm trường nho (ảnh nhỏ) cho bé ba mẹ đã đồng ý chia sẻ hình ảnh, để cô đưa vào chỗ ngồi cho bé chọn tên */
+function zdkDanhSach_(k, D, kemAnh) {
   const c = D.t.col, out = [];
   D.rows.forEach((r, i) => {
     if (zdkTxt_(r[c['Mã lịch'] - 1]) !== k.ma || zdkHuy_(r, c)) return;
-    const g = h => zdkTxt_(r[c[h] - 1]);
+    const g = h => (c[h] ? zdkTxt_(r[c[h] - 1]) : '');
     out.push({ id: g('Mã đăng ký'), ten: g('Tên bé'), tuoi: g('Tuổi'), ph: g('Tên phụ huynh'), ls: g('Trình độ tiếng Anh'), zh: g('Trình độ tiếng Trung'),
-      hoc: g('Đã học ở đâu'), muon: g('Mong muốn học tiếp'), dt: g('Đối tượng'), dd: g('Điểm danh'), xn: g('Xác nhận tham gia'), bs: g('Trạng thái') === ZDK_BO_SUNG, dong: i + 2 });
+      hoc: g('Đã học ở đâu'), muon: g('Mong muốn học tiếp'), dt: g('Đối tượng'), dd: g('Điểm danh'), xn: g('Xác nhận tham gia'), bs: g('Trạng thái') === ZDK_BO_SUNG, dong: i + 2,
+      dy: g('Đồng ý chia sẻ hình ảnh') === 'Có' });
   });
+  if (kemAnh) {
+    let nho = {}; try { nho = zdkAnhNho_(out.filter(x => x.dy && !x.bs).map(x => x.id)); } catch (e) { nho = {}; }   // lỗi đọc ảnh thì danh sách vẫn trả, chỉ thiếu ảnh
+    out.forEach(x => { if (x.dy && nho[x.id]) x.nho = nho[x.id]; });
+  }
+  out.forEach(x => { delete x.dy; });
   return out;
 }
 /* POST {action:'zoomco', op:'lich'|'ds'|'dd', mac:<mã cô>, ...} */
@@ -381,7 +401,7 @@ function zoomCo_(d) {
   if (op === 'ds') {
     const K = zdkKhung_(false), D = zdkDem_(), k = K.list.filter(x => x.phong && x.phong === String(d.phong || '').trim())[0];
     if (!k) return { ok: false, err: 'phong' };
-    return { ok: true, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt, phong: k.phong, gv: k.gv }, ds: zdkDanhSach_(k, D) };
+    return { ok: true, lich: { ma: k.ma, ngay: k.ngay, bd: k.bd, kt: k.kt, phong: k.phong, gv: k.gv }, ds: zdkDanhSach_(k, D, true) };
   }
   if (op === 'dd') return zdkDiemDanh_(d);
   return { ok: false, err: 'op' };
