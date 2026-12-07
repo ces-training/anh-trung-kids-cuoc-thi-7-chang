@@ -101,7 +101,7 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
 </div></header>
 
 <nav class="toc"><div class="in">
-  <a href="#link">Chuẩn bị</a><a href="#lich-dk">Lịch đăng ký</a><a href="#noi-dung">Nội dung</a><a href="#mach">Mạch 40 phút</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#sau">Sau buổi</a><a href="#su-co">Sự cố</a>
+  <a href="#link">Chuẩn bị</a><a href="#lich-dk">Lịch đăng ký</a><a href="#noi-dung">Nội dung buổi 1</a><a href="#noi-dung-c2">Nội dung chặng 2</a><a href="#mach">Mạch 40 phút</a><a href="#nguyen-tac">Nguyên tắc</a><a href="#sau">Sau buổi</a><a href="#su-co">Sự cố</a>
 </div></nav>
 
 <main>
@@ -114,7 +114,7 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
     <a class="btn" href="dang-ky.html">📅 ③ Đăng ký lịch (gửi ba mẹ)<small>Ba mẹ chọn lịch và nhận mã phòng</small></a>
     <div class="btn">📲 ④ Màn chiếu cho máy share Zoom<small>Trên màn cô bấm nút vàng <b>📲 Màn chiếu máy khác</b> → sao chép link / gửi qua Zalo / quét QR → mở trên máy kia, bấm Bắt đầu chiếu, share lên Zoom (tích Share sound). Link có dạng <b>index.html?chieu=MÃ</b>.</small></div>
   </div>
-  <p class="tip">Cô muốn tập trước: mở <b>co.html?mock=1</b> ở một tab, mở thêm 2–3 tab <b>index.html?mock=1</b> làm bé (thêm <b>&amp;lop=sd-c1t1</b> để tập bản Seedling). Chế độ này chạy trên một máy, không cần mạng Firebase, không ghi dữ liệu thật.</p>
+  <p class="tip">Cô muốn tập trước: mở <b>co.html?mock=1</b> ở một tab, mở thêm 2–3 tab <b>index.html?mock=1</b> làm bé (thêm <b>&amp;lop=sd-c1t1</b> để tập bản Seedling; buổi Chặng 2: <b>&amp;lop=ls-c2t1</b> hoặc <b>&amp;lop=sd-c2t1</b>). Chế độ này chạy trên một máy, không cần mạng Firebase, không ghi dữ liệu thật.</p>
 </section>
 
 <section id="lich-dk">
@@ -211,6 +211,8 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
 </section>
 {{NOI_DUNG}}
 
+{{NOI_DUNG_C2}}
+
 {{MACH}}
 
 <section id="nguyen-tac">
@@ -267,7 +269,7 @@ footer{max-width:1080px;margin:0 auto;padding:10px 16px 40px;color:var(--muted);
     try { localStorage.setItem('lz-hd-lv', lv); } catch (e) { }
   }
   btns.forEach(b => b.onclick = () => set(b.dataset.lv));
-  let lv = new URLSearchParams(location.search).get('lop') === 'sd-c1t1' ? 'canopy' : null;
+  let lv = (new URLSearchParams(location.search).get('lop') || '').indexOf('sd-') === 0 ? 'canopy' : null;
   if (!lv) { try { lv = localStorage.getItem('lz-hd-lv'); } catch (e) { } }
   set(lv === 'canopy' ? 'canopy' : 'seed');
   // lời cô nói: chọn nói tiếng Anh, tiếng Trung hay hiện cả hai (nhớ lựa chọn, dùng chung với màn cô)

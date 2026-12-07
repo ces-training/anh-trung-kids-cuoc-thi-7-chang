@@ -2,12 +2,24 @@
    Nguồn nội dung: dữ liệu bài học của web cuộc thi (cuoc-thi-mua-3/bai-ls/little-seed-data.js, bai-sd/seedling-data.js).
    Chỉ dùng câu, tranh, giọng ĐÃ CÓ trong bài (không tạo thêm bằng Gemini, không chữ Trung mới).
    Mọi đường dẫn ghi ra tính từ thư mục lop-zoom/ (nơi đặt index.html). */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ZOOM = path.join(__dirname, '..'), REPO = path.join(ZOOM, '..');
 
 function loadSD(file) { global.window = {}; new Function('window', fs.readFileSync(file, 'utf8'))(global.window); return global.window.SD; }
 
-function bank(dataFile, ngayToiDa) {
+/* Tranh nhân vật cắt rời (dáng đứng cao, hoặc ảnh cả nhà dáng ngang) bị thẻ vuông cắt mất đầu: đặt vào khung vuông trong suốt (tranh_vuong.py),
+   lưu ở lop-zoom/tranh/. Chỉ đổi khung, không vẽ lại. Tranh đã gần vuông thì giữ nguyên. imRel tính từ lop-zoom/. */
+function vuong(imRel) {
+  const dstRel = 'tranh/' + imRel.split('/').slice(-2).join('_').replace(/\.\w+$/, '') + '.webp';
+  fs.mkdirSync(path.join(ZOOM, 'tranh'), { recursive: true });
+  const kq = cp.execFileSync('python3', [path.join(__dirname, 'tranh_vuong.py'), path.join(ZOOM, imRel), path.join(ZOOM, dstRel)]).toString().trim();
+  return kq === 'vuong' ? dstRel : imRel;
+}
+
+/* ngayToiDa: ngày cuối của buổi Zoom; ngayTu: ngày đầu (mặc định 1) – thẻ học chỉ lấy trong khoảng ngayTu…ngayToiDa;
+   opt.vuong: đặt tranh thẻ nhân vật vào khung vuông (xem vuong) */
+function bank(dataFile, ngayToiDa, ngayTu, opt) {
+  const BOPT = opt || {};
   const SD = loadSD(dataFile), dir = path.dirname(dataFile), AM = SD.aumap || {}, miss = [];
   const ex = p => !!p && fs.existsSync(path.join(ZOOM, p));
   const rel = p => p ? path.relative(ZOOM, path.resolve(dir, p)).split(path.sep).join('/') : '';
@@ -21,11 +33,11 @@ function bank(dataFile, ngayToiDa) {
     if (!o.zh) miss.push('thiếu chữ Trung: ' + tag);
     return { en: o.en, zh: o.zh, py: o.py || '', im, v: v ? 1 : 0, ea, za };
   }
-  /* thẻ học (các ngày 1…ngayToiDa), tìm theo cặp en + zh */
+  /* thẻ học (các ngày ngayTu…ngayToiDa), tìm theo cặp en + zh */
   function card(en, zh, opt) {
     opt = opt || {};
     const found = [];
-    for (let d = 1; d <= ngayToiDa; d++) (SD.days[d].steps || []).forEach(s => (s.cards || []).forEach(c => { if (c && c.en === en && c.zh === zh) found.push(c); }));
+    for (let d = ngayTu || 1; d <= ngayToiDa; d++) (SD.days[d].steps || []).forEach(s => (s.cards || []).forEach(c => { if (c && c.en === en && c.zh === zh) found.push(c); }));
     if (!found.length) { miss.push('không có thẻ: ' + en + ' | ' + zh); return { en, zh, py: '', im: '', v: 0, ea: '', za: '' }; }
     /* chỉ lấy thẻ của chương trình: bỏ thẻ mở rộng (plus) và thẻ chỉ dành cho lớp PreB (nen:'PreB') */
     const core = found.filter(x => !x.plus && x.nen !== 'PreB');
@@ -34,6 +46,7 @@ function bank(dataFile, ngayToiDa) {
     const r = mk(c, en + '|' + zh, opt.v);
     /* opt.s: chọn một kiểu vẽ cố định (_l1/_l2/_l3) cho từ có 3 kiểu, để tranh các từ khác nhau không giống nhau */
     if (opt.s && !opt.v) { const p = r.im.replace(/_l1\.webp$/, '_l' + opt.s + '.webp'); need('tranh ' + en + ' kiểu ' + opt.s, p); r.im = p; }
+    if (BOPT.vuong && !opt.v && r.im) r.im = vuong(r.im);
     return r;
   }
   /* câu trong truyện: ngày d, thứ tự idx (đếm qua mọi bước "truyen" của ngày đó theo thứ tự xuất hiện) */
@@ -96,11 +109,13 @@ function build(cfg) {
   const SOUT = cfg.STORY.map(s => ({ img: s.im, en: s.en, zh: s.zh, ea: s.ea, za: s.za }));
   const CNOUT = cfg.CN.map(c => ({ img: c.im, lines: c.lines.map(line) }));
   const I = cfg.INTRO, ia = o => ({ t: o.t, a: o.a });
-  const INTROOUT = { chao: true, vai: I.vai, lb: I.lb, ve: I.ve, ask: { en: ia(I.ask.en), zh: ia(I.ask.zh) }, model: { en: ia(I.model.en), zh: ia(I.model.zh) },
-    dad: { chao: true, vai: I.vai, ask: { en: ia(I.dad.ask.en), zh: ia(I.dad.ask.zh) }, model: { en: ia(I.dad.model.en), zh: ia(I.dad.model.zh) } }, tip: I.tip };
+  /* chao: true (mặc định) = cả lớp NÓI câu chào cùng bạn; chao: false = cả lớp HỎI bạn (hỏi tên, hỏi tuổi…) */
+  const CHAO = I.chao !== false;
+  const INTROOUT = { chao: CHAO, vai: I.vai, lb: I.lb, ve: I.ve, ask: { en: ia(I.ask.en), zh: ia(I.ask.zh) }, model: { en: ia(I.model.en), zh: ia(I.model.zh) },
+    dad: { chao: CHAO, vai: I.vai, ask: { en: ia(I.dad.ask.en), zh: ia(I.dad.ask.zh) }, model: { en: ia(I.dad.model.en), zh: ia(I.dad.model.zh) } }, tip: I.tip };
   const out = `/* Lớp Zoom – ${cfg.tieuDe}.
    TỆP SINH TỰ ĐỘNG từ tao-tai-nguyen/${cfg.generator} – sửa nội dung ở tệp đó rồi chạy lại, đừng sửa tay.
-   Chỉ dùng câu, tranh, giọng đã có trong bài học (ngày 1–6 của chặng 1): không tạo thêm bằng AI, không có chữ Trung mới
+   Chỉ dùng câu, tranh, giọng đã có trong bài học (${cfg.phamVi || 'ngày 1–6 của chặng 1'}): không tạo thêm bằng AI, không có chữ Trung mới
    (chỉ mã thanh điệu suy từ pinyin của bài, đã kiểm bằng từ điển CC-CEDICT).
    Chỉ chạy khi trang mở với ?lop=${cfg.id}: gán lại các biến nội dung của lz-core.js. Mạch buổi 40 phút giữ y như lớp Zoom cùng cô trước đây. */
 if (LZ_LOP === '${cfg.id}') (function () {

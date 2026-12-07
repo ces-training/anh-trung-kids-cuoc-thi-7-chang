@@ -178,7 +178,7 @@ try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) { }  
 let khenOpen = true;
 try { if (localStorage.getItem('lz-khen-open') === '0') khenOpen = false; } catch (e) { }
 function loiDraw(ph) {
-  const D = typeof LOI_CO !== 'undefined' ? LOI_CO[LZ_LOP.slice(0, 2)] : null, items = D && D[ph];
+  const D = typeof LOI_CO !== 'undefined' ? (LOI_CO[LZ_LOP] || LOI_CO[LZ_LOP.slice(0, 2)]) : null, items = D && D[ph];
   if (!items || !items.length) return;
   const spk = [];   // các câu có nút 🔊 trong hai khung này: {t, lang}
   const sb = (t, lang) => { spk.push({ t, lang }); return `<button class="spk" data-spk="${spk.length - 1}" title="Nghe giọng mẫu" aria-label="Nghe giọng mẫu">🔊</button>`; };
