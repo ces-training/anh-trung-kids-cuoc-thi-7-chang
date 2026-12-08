@@ -1,6 +1,8 @@
-/* Đăng ký lịch buổi Zoom (Chặng 1 · Zoom 1) – trang cho ba mẹ.
-   Luồng: ① chọn nhóm → ② chọn 1 trong 3 lịch còn chỗ → ③ thông tin + khảo sát + ảnh bé → ④ nhận mã phòng.
-   Máy chủ (apps-script/LopZoomDangKy.gs) quyết định lịch nào hiện, mỗi lịch tối đa 8 bé; trang chỉ hiển thị. */
+/* Đăng ký lịch buổi Zoom (Chặng 1 · Zoom 2, kết thúc chặng 1: 12–13/12/2026) – trang cho ba mẹ.
+   Luồng: ① chọn 1 trong 2 khung giờ đang mở (không chia theo nhóm) → ② thông tin + chọn nhóm của con (để thống kê) + khảo sát + ảnh bé
+   → ③ nhận mã phòng, xem video hướng dẫn thao tác trên Thiết bị 2.
+   Máy chủ (apps-script/LopZoomDangKy.gs) quyết định khung giờ nào còn chỗ, mỗi khung tối đa 8 bé; trang chỉ hiển thị 2 khung đầu tiên còn chỗ:
+   một khung đủ 8 bé thì khung kế tiếp tự hiện ra. */
 const DK_API = "https://script.google.com/macros/s/AKfycbxAB02PlRrsWfpiDUFgQMEkIuc3jzepoKraCitsBVRl4nLA9josgvnRiCYIMWUGSY1u/exec";   // cùng máy chủ với lz-core.js (LZ_API)
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -18,7 +20,16 @@ const NHOM = [
 const MUC_EN = ['Chưa biết gì', 'Biết vài từ, vài câu', 'Nói được câu ngắn', 'Nói khá tự tin'];
 const MUC_ZH = ['Chưa biết gì', 'Biết vài từ, vài câu', 'Nói được câu ngắn', 'Nói khá tự tin'];
 const MUON = ['Con học vui, thích học', 'Con nói tự tin hơn', 'Cân bằng cả Anh và Trung', 'Có lộ trình rõ ràng, giáo viên theo sát', 'Học online linh hoạt tại nhà', 'Chuẩn bị vào lớp 1 / chuyển cấp'];
-const BUOC = ['Nhóm', 'Lịch', 'Thông tin', 'Mã phòng'];
+const BUOC = ['Chọn lịch', 'Thông tin', 'Mã phòng'];
+const SO_HIEN = 2;                       // chỉ hiện 2 khung giờ một lúc; một khung đủ chỗ thì khung kế tiếp mới hiện
+const KHOA_LUU = 'lz-dk2';               // đăng ký của buổi Zoom này (khoá 'lz-dk' là của buổi Zoom 1, không lẫn)
+const VIDEO = { src: 'video/huong-dan-thiet-bi-2.mp4', poster: 'video/huong-dan-thiet-bi-2.jpg', gio: 'chưa đầy 2 phút' };
+const DOI_TUONG = { mua3: 'Đang tham gia mùa 3', mua2: 'Đã tham gia mùa 2', cd: 'Thành viên cộng đồng' };
+/* Máy chủ chia lịch theo nhóm "mùa 3 + mùa 2" / "cộng đồng"; các khung giờ lần này thuộc nhóm mùa 3 + mùa 2 nhưng mở cho mọi ba mẹ.
+   Nên trang luôn lấy lịch bằng dt=mua3, còn nhóm thật của con gửi kèm ở dtthat (máy chủ v23 ghi cột Đối tượng đúng) và ở Ghi chú (máy chủ cũ). Nhóm cộng đồng
+   gửi dt=mua2 để máy chủ cũ vẫn nhận (Học trên web = Không đúng với nhóm này). */
+const dtLay = () => 'mua3';
+const dtGui = () => S.dt === 'cd' ? 'mua2' : S.dt;
 /* 34 tỉnh, thành phố hiện hành (từ 01/07/2025): 6 thành phố trực thuộc trung ương trước, 28 tỉnh theo vần, rồi "Ở nước ngoài". Máy chủ giữ cùng danh sách (ZDK_TINH). */
 const TINH = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Huế', 'Cần Thơ',
   'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh', 'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng',
@@ -88,45 +99,33 @@ async function copyText(t) {
   try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
 }
 
-/* ---------- ① chọn nhóm ---------- */
-function stepNhom() {
-  const saved = lsGet('lz-dk', []);
-  app.innerHTML = `<div class="wrap dk">${head(1)}
-    ${saved.length ? `<div class="dk-saved"><b>Ba mẹ đã đăng ký</b>${saved.map((x, i) => `<div class="it"><span>${esc(x.kid)} · ${esc(x.lichTxt)}<br><span class="mini">Mã phòng ${esc(x.phong)}</span></span><button class="btn ghost" data-v="${i}">Xem thẻ</button></div>`).join('')}</div>` : ''}
-    <div class="card"><h2>Đăng ký buổi Zoom đầu tiên cùng cô</h2>
-      <p class="lead">Mỗi buổi chỉ nhận tối đa <b>8 bạn</b> để cô chú ý được từng bé. Ba mẹ chọn nhóm của con, hệ thống sẽ hiện đúng các lịch còn chỗ.</p>
-      ${NHOM.map(n => `<button class="opt" data-n="${n.id}"><span class="ic">${n.ic}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span></button>`).join('')}
-    </div></div>`;
-  $$('.opt').forEach(b => b.onclick = () => { S.dt = b.dataset.n; S.lichMa = ''; stepLich(); });
-  $$('[data-v]').forEach(b => b.onclick = () => stepXong(saved[+b.dataset.v], false));
-}
-
-/* ---------- ② chọn lịch ---------- */
+/* ---------- ① chọn lịch (2 khung giờ đang mở) ---------- */
 async function stepLich(msg) {
-  wait('Đang tìm lịch còn chỗ…');
+  wait('Đang tìm khung giờ còn chỗ…');
   let r;
-  try { r = await layGet('action=zoomlich&dt=' + encodeURIComponent(S.dt)); clearTimeout(waitTimer); }
-  catch (e) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Chưa tải được lịch (mạng hoặc máy chủ đang chậm). Ba mẹ bấm Thử lại nhé.</p><button class="btn wide" id="again">Thử lại</button><p><button class="dk-back" id="bk">← Chọn nhóm khác</button></p></div></div>`; $('#again').onclick = () => stepLich(); $('#bk').onclick = stepNhom; return; }
-  if (!r || !r.ok) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card"><p class="msg err">Máy chủ chưa sẵn sàng. Ba mẹ thử lại sau ít phút nhé.</p><button class="btn wide" id="again">Thử lại</button></div></div>`; $('#again').onclick = () => stepLich(); return; }
-  S.lich = r.lich || []; S.het = !S.lich.length;
+  try { r = await layGet('action=zoomlich&dt=' + dtLay()); clearTimeout(waitTimer); }
+  catch (e) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(1)}<div class="card"><p class="msg err">Chưa tải được lịch (mạng hoặc máy chủ đang chậm). Ba mẹ bấm Thử lại nhé.</p><button class="btn wide" id="again">Thử lại</button></div></div>`; $('#again').onclick = () => stepLich(); return; }
+  if (!r || !r.ok) { clearTimeout(waitTimer); app.innerHTML = `<div class="wrap dk">${head(1)}<div class="card"><p class="msg err">Máy chủ chưa sẵn sàng. Ba mẹ thử lại sau ít phút nhé.</p><button class="btn wide" id="again">Thử lại</button></div></div>`; $('#again').onclick = () => stepLich(); return; }
+  S.lich = (r.lich || []).slice(0, SO_HIEN); S.het = !S.lich.length;
   if (S.lichMa && !S.lich.some(l => l.ma === S.lichMa)) S.lichMa = '';
   drawLich(msg);
 }
 function drawLich(msg) {
-  const nhom = NHOM.find(n => n.id === S.dt);
-  app.innerHTML = `<div class="wrap dk">${head(2)}<div class="card">
-    <button class="dk-back" id="bk">← Chọn nhóm khác</button>
-    <h2>${nhom.ic} ${esc(nhom.t)}</h2>
+  const saved = lsGet(KHOA_LUU, []);
+  app.innerHTML = `<div class="wrap dk">${head(1)}
+    ${saved.length ? `<div class="dk-saved"><b>Ba mẹ đã đăng ký</b>${saved.map((x, i) => `<div class="it"><span>${esc(x.kid)} · ${esc(x.lichTxt)}<br><span class="mini">Mã phòng ${esc(x.phong)}</span></span><button class="btn ghost" data-v="${i}">Xem thẻ</button></div>`).join('')}</div>` : ''}
+    <div class="card">
+    <h2>Đăng ký buổi Zoom cùng cô · kết thúc Chặng 1</h2>
+    <p class="lead">Mỗi buổi chỉ nhận tối đa <b>8 bạn</b> để cô chú ý được từng bé. Ba mẹ chọn 1 khung giờ (giờ Việt Nam), điền thông tin của con rồi nhận mã phòng và video hướng dẫn tham gia.</p>
     ${msg ? `<p class="msg err">${esc(msg)}</p>` : ''}
-    ${S.het ? `<p class="msg">Các lịch dành cho nhóm này hiện đã đủ bé. Đội sẽ báo ba mẹ khi có lịch mới nhé.</p>` : `
-    <p class="lead" style="margin-bottom:8px">Ba mẹ chọn 1 lịch (giờ Việt Nam):</p>
+    ${S.het ? `<p class="msg">Các khung giờ của buổi Zoom này hiện đã đủ bé. Đội sẽ báo ba mẹ khi có khung giờ mới nhé.</p>` : `
     <div class="slots">${S.lich.map(l => `<button class="slot ${l.ma === S.lichMa ? 'on' : ''}" data-m="${esc(l.ma)}"><span class="rd"></span><span><span class="d">${esc(ngayTxt(l.ngay))}</span><br><span class="t">${esc(buoi(l.bd))} · ${esc(l.bd)}–${esc(l.kt)}</span></span><span class="left ${l.con <= 2 ? 'few' : ''}">${l.con <= 2 ? 'Sắp đầy · ' : ''}còn ${l.con} chỗ</span></button>`).join('')}</div>
-    <p class="dk-note">Khi một lịch đủ 8 bé, lịch tiếp theo sẽ tự hiện ra.</p>
+    <p class="dk-note">Khi một khung giờ đủ 8 bé, khung giờ tiếp theo sẽ tự hiện ra.</p>
     <button class="btn wide red sub-btn" id="nx" ${S.lichMa ? '' : 'disabled'}>Tiếp tục</button>`}
   </div></div>`;
-  $('#bk').onclick = stepNhom;
   $$('.slot').forEach(b => b.onclick = () => { S.lichMa = b.dataset.m; $$('.slot').forEach(x => x.classList.toggle('on', x === b)); $('#nx').disabled = false; });
   if ($('#nx')) $('#nx').onclick = () => { if (S.lichMa) stepForm(); };
+  $$('[data-v]').forEach(b => b.onclick = () => stepXong(saved[+b.dataset.v], false));
 }
 
 /* ---------- ③ thông tin + khảo sát + ảnh ---------- */
@@ -137,9 +136,12 @@ function stepForm(msg, bad) {
   bad = bad || {};
   const l = S.lich.find(x => x.ma === S.lichMa) || { ngay: '', bd: '', kt: '' };
   app.innerHTML = `<div class="wrap dk">${head(3)}<form class="card" id="fm" novalidate>
-    <button class="dk-back" id="bk" type="button">← Đổi lịch</button>
+    <button class="dk-back" id="bk" type="button">← Đổi khung giờ</button>
     <div class="dk-sched"><b>${esc(ngayTxt(l.ngay))}</b>${esc(buoi(l.bd))} · ${esc(l.bd)} – ${esc(l.kt)} (giờ Việt Nam)</div>
-    <h2 style="margin-top:14px">Thông tin của con</h2>
+    <h2 style="margin-top:14px">Con thuộc nhóm nào?</h2>
+    <fieldset class="dk-dt ${bad.dt ? 'bad' : ''}"><legend>Ba mẹ chọn 1 nhóm (để đội thống kê, không ảnh hưởng đến khung giờ)</legend>
+      <div class="dtopts" id="dtopts">${NHOM.map(n => `<button type="button" class="opt ${S.dt === n.id ? 'on' : ''}" data-n="${n.id}"><span class="ic">${n.ic}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span></button>`).join('')}</div></fieldset>
+    <h2>Thông tin của con</h2>
     <div class="two">
       <label class="field ${bad.kid ? 'bad' : ''}"><span>Tên của con</span><input id="kid" autocomplete="off" value="${esc(S.kid)}" placeholder="Ví dụ: Bông"></label>
       <label class="field ${bad.tuoi ? 'bad' : ''}"><span>Tuổi</span><select id="tuoi"><option value="">Chọn tuổi</option>${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(a => `<option value="${a}" ${String(S.tuoi) === String(a) ? 'selected' : ''}>${a} tuổi</option>`).join('')}</select></label>
@@ -176,6 +178,7 @@ function stepForm(msg, bad) {
   $('#fm').addEventListener('input', e => { const f = e.target.closest('.field,.chk'); if (f) f.classList.remove('bad'); });
   $('#fm').addEventListener('click', e => { const g = e.target.closest('fieldset'); if (g && e.target.closest('button')) g.classList.remove('bad'); });
   $('#bk').onclick = () => { keep(); drawLich(); };
+  $$('#dtopts .opt').forEach(b => b.onclick = () => { S.dt = b.dataset.n; $$('#dtopts .opt').forEach(x => x.classList.toggle('on', x === b)); b.closest('fieldset').classList.remove('bad'); });
   $$('#ls button, #zh button').forEach(b => b.onclick = () => { const g = b.parentNode.id; S[g] = b.dataset.v; $$('button', b.parentNode).forEach(x => x.classList.toggle('on', x === b)); });
   $$('#muon button').forEach(b => b.onclick = () => { const v = b.dataset.v, i = S.muon.indexOf(v); if (i >= 0) S.muon.splice(i, 1); else S.muon.push(v); b.classList.toggle('on'); });
   $('#ph').onchange = async e => {
@@ -190,6 +193,7 @@ function stepForm(msg, bad) {
 }
 function kiemForm() {
   const bad = {};
+  if (!DOI_TUONG[S.dt]) bad.dt = 1;
   if (!S.kid) bad.kid = 1;
   if (!S.tuoi) bad.tuoi = 1;
   if (!S.parent) bad.parent = 1;
@@ -202,7 +206,7 @@ function kiemForm() {
   if (!S.ok) bad.ok = 1;
   return bad;
 }
-const LOI = { kid: 'Tên của con', tuoi: 'Tuổi', parent: 'Tên ba hoặc mẹ', sdt: 'Số Zalo / điện thoại (ví dụ 0912 345 678)', tinh: 'Tỉnh / thành phố', ls: 'Trình độ tiếng Anh', zh: 'Trình độ tiếng Trung', muon: 'Mong muốn tìm chương trình học', anh: 'Ảnh của con', ok: 'Ô đồng ý' };
+const LOI = { dt: 'Nhóm của con', kid: 'Tên của con', tuoi: 'Tuổi', parent: 'Tên ba hoặc mẹ', sdt: 'Số Zalo / điện thoại (ví dụ 0912 345 678)', tinh: 'Tỉnh / thành phố', ls: 'Trình độ tiếng Anh', zh: 'Trình độ tiếng Trung', muon: 'Mong muốn tìm chương trình học', anh: 'Ảnh của con', ok: 'Ô đồng ý' };
 async function guiDangKy() {
   const bad = kiemForm(), ks = Object.keys(bad);
   if (ks.length) {
@@ -213,9 +217,9 @@ async function guiDangKy() {
   wait('Đang giữ chỗ và lưu ảnh của con… (khoảng vài giây, ba mẹ đừng đóng trang nhé)');
   let r;
   try {
-    // ghi: cầu nối để máy chủ cũ (trước v22) vẫn lưu tỉnh/thành vào cột Ghi chú; từ v22 máy chủ lưu cột riêng "Tỉnh/thành" và bỏ câu này khỏi Ghi chú
+    // ghi: cầu nối cho máy chủ cũ: "Tỉnh/thành: …" (từ v22 máy chủ lưu cột riêng và bỏ câu này) + "Đối tượng thật: …" (máy chủ cũ chỉ biết dt=mua3/mua2; từ v23 đọc dtthat)
     r = await layPost({
-      action: 'zoomdk', dt: S.dt, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), tinh: S.tinh, ghi: 'Tỉnh/thành: ' + S.tinh, ls: S.ls, zh: S.zh, hoc: S.hoc,
+      action: 'zoomdk', dt: dtGui(), dtthat: S.dt, lich: S.lichMa, kid: S.kid, tuoi: +S.tuoi, parent: S.parent, sdt: phone(S.sdt), tinh: S.tinh, ghi: 'Tỉnh/thành: ' + S.tinh + '; Đối tượng thật: ' + DOI_TUONG[S.dt], ls: S.ls, zh: S.zh, hoc: S.hoc,
       muon: S.muon.concat(S.muonKhac ? ['Khác: ' + S.muonKhac] : []).join('; '), ok: true, anh: S.anh, nho: S.nho
     });
   } catch (e) {
@@ -224,7 +228,7 @@ async function guiDangKy() {
   if (r && r.ok) {
     const l = S.lich.find(x => x.ma === r.lich.ma) || r.lich;
     const rec = { ma: r.ma, phong: r.phong, zoom: r.zoom || '', kid: S.kid, lichTxt: lichTxt(r.lich), ngay: r.lich.ngay, bd: r.lich.bd, kt: r.lich.kt, nho: S.nho, dup: !!r.dup, han: r.han || 0 };
-    const saved = lsGet('lz-dk', []).filter(x => x.ma !== rec.ma); saved.push(rec); lsSet('lz-dk', saved);
+    const saved = lsGet(KHOA_LUU, []).filter(x => x.ma !== rec.ma); saved.push(rec); lsSet(KHOA_LUU, saved);
     lsSet('lz-dk-me', { parent: S.parent, sdt: S.sdt, tinh: S.tinh });
     if (!lsGet('lz-me', null)) lsSet('lz-me', { kid: S.kid, parent: S.parent, ava: 'bong', photo: S.nho, ok: true, web: '', t: Date.now() });   // máy này vào lớp là có sẵn tên con
     return stepXong(rec, !!r.dup);
@@ -232,17 +236,18 @@ async function guiDangKy() {
   const er = (r && r.err) || '';
   if (er === 'day') {
     S.lich = r.lich || []; S.het = !S.lich.length; S.lichMa = '';
-    return drawLich(S.het ? '' : 'Lịch ba mẹ chọn vừa đủ chỗ. Mời ba mẹ chọn một lịch khác nhé, thông tin đã điền vẫn được giữ.');
+    S.lich = S.lich.slice(0, SO_HIEN);
+    return drawLich(S.het ? '' : 'Khung giờ ba mẹ chọn vừa đủ chỗ. Mời ba mẹ chọn một khung giờ khác nhé, thông tin đã điền vẫn được giữ.');
   }
-  const m = { sdt: 'Số Zalo / điện thoại chưa đúng.', tuoi: 'Tuổi của con chưa hợp lệ.', thieu: 'Ba mẹ điền đủ các ô bắt buộc nhé.', anh: 'Ba mẹ tải ảnh của con lên trước nhé.', anh_lon: 'Ảnh hơi lớn, ba mẹ chọn ảnh khác nhé.', dongy: 'Ba mẹ tích đồng ý để tiếp tục nhé.', ban: 'Hệ thống đang nhiều ba mẹ đăng ký cùng lúc. Ba mẹ đợi vài giây rồi bấm lại nhé.', lich: 'Lịch này không còn nữa, ba mẹ chọn lại nhé.', doituong: 'Ba mẹ chọn lại nhóm nhé.' }[er] || 'Chưa đăng ký được. Ba mẹ thử lại sau ít phút nhé.';
-  if (er === 'lich' || er === 'doituong') return stepLich(m);
+  const m = { sdt: 'Số Zalo / điện thoại chưa đúng.', tuoi: 'Tuổi của con chưa hợp lệ.', thieu: 'Ba mẹ điền đủ các ô bắt buộc nhé.', anh: 'Ba mẹ tải ảnh của con lên trước nhé.', anh_lon: 'Ảnh hơi lớn, ba mẹ chọn ảnh khác nhé.', dongy: 'Ba mẹ tích đồng ý để tiếp tục nhé.', ban: 'Hệ thống đang nhiều ba mẹ đăng ký cùng lúc. Ba mẹ đợi vài giây rồi bấm lại nhé.', lich: 'Khung giờ này không còn nữa, ba mẹ chọn lại nhé.', doituong: 'Ba mẹ chọn lại nhóm của con nhé.' }[er] || 'Chưa đăng ký được. Ba mẹ thử lại sau ít phút nhé.';
+  if (er === 'lich') return stepLich(m);
   stepForm(m);
 }
 
 /* ---------- ④ mã phòng ---------- */
 function stepXong(rec, dup) {
   const zl = rec.zoom || '';
-  app.innerHTML = `<div class="wrap dk">${head(5)}
+  app.innerHTML = `<div class="wrap dk">${head(4)}
     <div class="card ok-top"><div class="big">🎉</div><h2 style="margin:4px 0">${dup ? 'Con đã có chỗ rồi' : 'Đăng ký thành công!'}</h2>
       <p class="lead" style="margin-bottom:8px">${esc(rec.kid)} sẽ học cùng cô vào:</p>
       <div class="dk-sched"><b>${esc(ngayTxt(rec.ngay))}</b>${esc(buoi(rec.bd))} · ${esc(rec.bd)} – ${esc(rec.kt)} (giờ Việt Nam)</div>
@@ -255,6 +260,11 @@ function stepXong(rec, dup) {
       </div>
       <div id="act"></div>
       <p class="mini" style="margin-top:10px">Ba mẹ lưu mã này lại (chụp màn hình hoặc tải thẻ). Đến giờ học, mã dùng để con vào lớp.</p>
+    </div>
+    <div class="card dk-video"><h2>🎬 Xem video hướng dẫn thao tác</h2>
+      <p class="lead" style="margin-bottom:10px">Ba mẹ xem trước video ${esc(VIDEO.gio)} này để biết cách bấm trên <b>Thiết bị 2</b> (màn tương tác của con): vào lớp bằng mã phòng, chọn tên con, bấm đáp án, đập chuột, và cách xử lý khi màn hình không phản hồi.</p>
+      <video id="vd" controls playsinline preload="metadata" poster="${esc(VIDEO.poster)}" src="${esc(VIDEO.src)}"></video>
+      <p class="mini" style="margin:8px 0 0">Video không chạy được? Ba mẹ <a href="${esc(VIDEO.src)}" target="_blank" rel="noopener">mở video ở cửa sổ mới</a> nhé.</p>
     </div>
     <div class="card"><h2>Chuẩn bị 2 thiết bị</h2>
       <div class="dev"><span class="ic">📺</span><div><b class="dt">Thiết bị 1: xem và nói chuyện với cô</b>Máy tính, laptop hoặc iPad (màn càng to càng tốt). Cài sẵn Zoom, bật camera và micro.
@@ -277,7 +287,7 @@ function stepXong(rec, dup) {
   scrollTo(0, 0);
   $('#cp').onclick = async () => { const ok = await copyText(rec.phong); $('#act').innerHTML = `<p class="msg">${ok ? '✅ Đã sao chép mã phòng ' + esc(rec.phong) : 'Chưa sao chép được, ba mẹ chụp màn hình giúp cô nhé.'}</p>`; };
   $('#dl').onclick = async () => { $('#dl').disabled = true; try { await taiThe(rec); $('#act').innerHTML = '<p class="msg">✅ Đã tạo thẻ. Nếu máy không tự lưu, ba mẹ nhấn giữ vào ảnh rồi chọn Lưu ảnh nhé.</p>'; } catch (e) { $('#act').innerHTML = '<p class="msg err">Chưa tạo được thẻ, ba mẹ chụp màn hình giúp cô nhé.</p>'; } $('#dl').disabled = false; };
-  $('#more').onclick = () => { S.kid = ''; S.tuoi = ''; S.ls = ''; S.zh = ''; S.hoc = ''; S.muon = []; S.muonKhac = ''; S.ghi = ''; S.ok = false; S.anh = ''; S.nho = ''; S.lichMa = ''; stepNhom(); };
+  $('#more').onclick = () => { S.kid = ''; S.tuoi = ''; S.ls = ''; S.zh = ''; S.hoc = ''; S.muon = []; S.muonKhac = ''; S.ghi = ''; S.ok = false; S.anh = ''; S.nho = ''; S.lichMa = ''; stepLich(); };
 }
 
 /* Thẻ tham gia: ảnh PNG để ba mẹ lưu về máy */
@@ -316,4 +326,4 @@ async function taiThe(rec) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-stepNhom();
+stepLich();

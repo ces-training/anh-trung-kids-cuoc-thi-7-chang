@@ -73,3 +73,11 @@
 .dk a.btn{color:var(--ink)}
 .dk-hold{background:#FFF6CC;border:2px solid #F2D45C;border-radius:14px;padding:10px 14px;margin:12px 0;font-size:15px;line-height:1.45;text-align:left;color:#5b4a00}
 .dk-hold b{display:block;font-size:16px;margin-bottom:2px;color:#4a3b00}
+
+/* chọn nhóm của con (để thống kê) + video hướng dẫn */
+.dk .dtopts .opt{margin:0 0 10px;padding:10px 14px}
+.dk .dtopts .opt .ic{font-size:28px}
+.dk .dtopts .opt b{font-size:17px}
+.dk .opt.on{border-color:var(--green);background:var(--green-soft)}
+.dk fieldset.bad .dtopts{outline:3px solid #ff9b9b;border-radius:18px;outline-offset:3px}
+.dk-video video{display:block;width:100%;max-height:72vh;border-radius:16px;background:#1b1b1b;object-fit:contain}
