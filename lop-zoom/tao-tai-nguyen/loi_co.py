@@ -28,6 +28,8 @@ BI = {
     'p3a_ls_c2': ('[name], your turn!', '[name]，轮到你了！', '[name], lúndào nǐ le!'),
     'p3a_sd_c2': ('Now [name] is Xiaomei!', '现在[name]来当Xiaomei！', 'Xiànzài [name] lái dāng Xiaomei!'),
     'p11c_c2': ('Let\'s learn Day 21 on the website!', '我们在网站上学习第二十一天的内容吧！', 'Wǒmen zài wǎngzhàn shang xuéxí dì èrshíyī tiān de nèiróng ba!'),
+    # ---- Buổi Chặng 1 · Zoom 2 (12–13/12/2026): ngày kế tiếp là Ngày 13 (ghép từ số đã duyệt: 第二十一天 → 第十三天)
+    'p11c_13': ('Let\'s learn Day 13 on the website!', '我们在网站上学习第十三天的内容吧！', 'Wǒmen zài wǎngzhàn shang xuéxí dì shísān tiān de nèiróng ba!'),
     'p3b': ('Everyone, say hello!', '大家一起打招呼！', 'Dàjiā yìqǐ dǎ zhāohu!'),
     'p3c': ('Listen, then say it to everyone.', '听一听，再跟大家说。', 'Tīng yi tīng, zài gēn dàjiā shuō.'),
     'p3d': ('Now let\'s say goodbye.', '现在我们说再见。', 'Xiànzài wǒmen shuō zàijiàn.'),
@@ -106,6 +108,8 @@ PY_CHAO = {
     # Chặng 2 · Zoom 1: câu hỏi của cả lớp, lấy từ bài ngày 15–20
     '你叫什么名字？': 'Nǐ jiào shénme míngzi?', 'Bông，你几岁？': 'Bông, nǐ jǐ suì?',
     '你好，Xiaomei！你几岁？': 'Nǐ hǎo, Xiaomei! Nǐ jǐ suì?', '她是谁？': 'Tā shì shéi?',
+    # Chặng 1 · Zoom 2: lấy từ bài ngày 10 và 12 (Little Seed)
+    '你好！你叫什么名字？': 'Nǐ hǎo! Nǐ jiào shénme míngzi?', '我们数一数！一、二、三！': 'Wǒmen shǔ yi shǔ! Yī, èr, sān!',
 }
 
 
@@ -114,16 +118,17 @@ def say(i):
     return {'en': en, 'zh': zh, 'py': py}
 
 
-def build(key, D, c2=False):
+def build(key, D, c2=False, p11c=None):
     """Trả {mã phần: [mục]}; mục = {lb, nt, say:[{en,zh,py}], vi}. 'chung' là các câu dùng suốt buổi; 'khen' là bộ lời khen.
-    c2=True: buổi Chặng 2 · Zoom 1 (ngày 15–20); phần Chào bạn mới là hỏi – đáp (INTRO.chao = False) thay vì chào – chào lại."""
+    c2=True: buổi có phần Chào bạn mới là hỏi – đáp (INTRO.chao = False) thay vì chào – chào lại (Chặng 2 · Zoom 1, Chặng 1 · Zoom 2).
+    p11c: mã lời kết buổi (mặc định p11c_c2 khi c2, ngược lại p11c = Ngày 7)."""
     I = D['INTRO']
     hoi = c2 and I.get('chao') is False
 
     def chao(ask):
         zh = ask['zh']['t']
         assert zh in PY_CHAO, 'thiếu pinyin cho câu chào: ' + zh
-        if hoi:
+        if hoi and ask['en']['t'].rstrip().endswith('?'):
             return {'en': 'Everyone, ask: ' + ask['en']['t'], 'zh': '大家一起问：' + zh, 'py': 'Dàjiā yìqǐ wèn: ' + PY_CHAO[zh]}
         return {'en': 'Everyone, say: ' + ask['en']['t'], 'zh': '大家一起说：' + zh, 'py': 'Dàjiā yìqǐ shuō: ' + PY_CHAO[zh]}
 
@@ -145,12 +150,12 @@ def build(key, D, c2=False):
     add('hat', 'Sau bài', ['p2b'], extra={'en': 'Hello!', 'zh': '你好！', 'py': 'Nǐ hǎo!'})
     add('intro', 'Mở vòng quay', ['p3a_' + key + ('_c2' if c2 else '')], nt='(đến lượt bạn được chọn)')
     if hoi:
-        add('intro', 'Cả lớp hỏi · ' + I['lb'][0], [], extra=chao(I['ask']))
+        add('intro', 'Cả lớp · ' + I['lb'][0], [], extra=chao(I['ask']))
     else:
         add('intro', 'Cả lớp chào', ['p3b'], extra=chao(I['ask']))
     add('intro', 'Với bạn được chọn', ['p3c'], nt='(bạn nghe mẫu trên máy mình)')
     if hoi:
-        add('intro', 'Lượt hỏi thứ hai · ' + I['lb'][1], [], extra=chao(I['dad']['ask']))
+        add('intro', 'Lượt thứ hai · ' + I['lb'][1], [], extra=chao(I['dad']['ask']))
     else:
         add('intro', 'Lượt tạm biệt', ['p3d'], extra=chao(I['dad']['ask']))
     add('intro', 'Bạn chưa nhớ', ['p3e'])
@@ -194,7 +199,7 @@ def build(key, D, c2=False):
     add('cn', 'Xong lượt', ['p3f'])
     add('badge', '', ['p11a'])
     add('badge', '', ['p11b'])
-    add('badge', 'Chào tạm biệt', ['p11c_c2' if c2 else 'p11c', 'p11d'])
+    add('badge', 'Chào tạm biệt', [p11c or ('p11c_c2' if c2 else 'p11c'), 'p11d'])
     add('chung', 'Mời nghe', ['g1', 'g12'])
     add('chung', 'Mời nói', ['g2', 'g3'])
     add('chung', 'Cần nghe lại', ['g6'])

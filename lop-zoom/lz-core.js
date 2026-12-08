@@ -21,13 +21,15 @@ const LZ_MOCK = QS.has('mock');
 
 /* ======================= Khoá của buổi Zoom =======================
    Mỗi phòng ghi khoá ở state.lop. Trang tải nội dung theo ?lop= (mặc định khoá đầu tiên).
-   Mỗi khoá có một tệp nội dung do tao-tai-nguyen/*.js sinh ra (lz-ls-c1t1.js, lz-sd-c1t1.js, lz-ls-c2t1.js, lz-sd-c2t1.js): tệp đó gán lại các biến nội dung bên dưới.
+   Mỗi khoá có một tệp nội dung do tao-tai-nguyen/*.js sinh ra (lz-ls-c1t1.js, lz-sd-c1t1.js, lz-ls-c1t2.js, lz-sd-c1t2.js, lz-ls-c2t1.js, lz-sd-c2t1.js): tệp đó gán lại các biến nội dung bên dưới.
    khoa: 'seed' = Little Seed, 'canopy' = bài Seedling (tên nội bộ giữ 'canopy' để máy chủ ghép đúng khoá).
    nhan: nhãn hiện trên huy hiệu; huy: tên huy hiệu cuối buổi (chưa có giọng riêng nên máy dùng lời "Giỏi quá!").
    Thêm buổi Zoom mới: thêm một dòng ở đây, thêm tệp nội dung, thêm <script> vào index.html và co.html. */
 const LZ_LOPS = {
   'ls-c1t1': { ten: 'Little Seed · Chặng 1', chude: 'Chào hỏi – Một ngày của Bông', khoa: 'seed', vong: 1, nhan: 'Chặng 1 · Zoom 1', huy: 'Khởi hành' },
   'sd-c1t1': { ten: 'Seedling · Chặng 1', chude: 'Chào hỏi và cơ thể – Cô Lan, ông và Bông', khoa: 'canopy', vong: 1, nhan: 'Chặng 1 · Zoom 1', huy: 'Khởi hành' },
+  'ls-c1t2': { ten: 'Little Seed · Chặng 1 · Zoom 2', chude: 'Sinh nhật của Bông – Tên và số đếm', khoa: 'seed', vong: 1, nhan: 'Chặng 1 · Zoom 2', huy: 'Về đích' },
+  'sd-c1t2': { ten: 'Seedling · Chặng 1 · Zoom 2', chude: 'Sinh nhật của Vũ – Tên, tuổi và The Body Show', khoa: 'canopy', vong: 1, nhan: 'Chặng 1 · Zoom 2', huy: 'Về đích' },
   'ls-c2t1': { ten: 'Little Seed · Chặng 2', chude: 'Sinh nhật của Bông – Ai đây?', khoa: 'seed', vong: 2, nhan: 'Chặng 2 · Zoom 1', huy: 'Cả nhà vui' },
   'sd-c2t1': { ten: 'Seedling · Chặng 2', chude: 'Sinh nhật của Vũ và ảnh gia đình', khoa: 'canopy', vong: 2, nhan: 'Chặng 2 · Zoom 1', huy: 'Gia đình nhỏ' },
 };

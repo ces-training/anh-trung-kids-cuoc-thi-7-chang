@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Sinh lop-zoom/huong-dan.html từ huong-dan.mau.html + ls-c1t1.json + sd-c1t1.json (buổi chặng 1) + ls-c2t1.json + sd-c2t1.json (buổi chặng 2),
-và lop-zoom/lz-loi-co.js (lời cô nói cho màn cô; khoá 'ls', 'sd' cho chặng 1, khoá 'ls-c2t1', 'sd-c2t1' cho chặng 2).
++ ls-c1t2.json + sd-c1t2.json (buổi Chặng 1 · Zoom 2),
+và lop-zoom/lz-loi-co.js (lời cô nói cho màn cô; khoá 'ls', 'sd' cho chặng 1 · Zoom 1, 'ls-c1t2', 'sd-c1t2' cho chặng 1 · Zoom 2, 'ls-c2t1', 'sd-c2t1' cho chặng 2).
 
 Chạy:  node lop-zoom/tao-tai-nguyen/tao_ls_c1t1.js && node lop-zoom/tao-tai-nguyen/tao_sd_c1t1.js
+       node lop-zoom/tao-tai-nguyen/tao_ls_c1t2.js && node lop-zoom/tao-tai-nguyen/tao_sd_c1t2.js
        node lop-zoom/tao-tai-nguyen/tao_ls_c2t1.js && node lop-zoom/tao-tai-nguyen/tao_sd_c2t1.js
        python3 lop-zoom/tao-tai-nguyen/tao_huong_dan.py
 Không sửa tay huong-dan.html: sửa mẫu hoặc tệp này rồi sinh lại.
@@ -77,6 +79,11 @@ BUOI1 = {'ten': 'Buổi 1', 'pham_vi': 'ngày 1–6', 'ls': 'Chào hỏi và gia
 BUOI2 = {'ten': 'Buổi Chặng 2 · Zoom 1', 'pham_vi': 'ngày 15–20', 'ls': 'Sinh nhật của Bông (đếm số, hỏi tên, hỏi tuổi) và Ai đây? (ông, bà, anh, chị, em)',
          'sd': 'Sinh nhật của Vũ (số 1–10, lớn hơn – nhỏ hơn) và ảnh gia đình (ông, bà, mẹ, anh, chị, em)',
          'vai': {'ls': 'bạn nhỏ trong truyện', 'sd': 'Xiaomei'}, 'lb2': 'Lượt hỏi thứ hai', 'cu': 'Cả lớp hỏi'}
+
+
+BUOI3 = {'ten': 'Buổi Chặng 1 · Zoom 2', 'pham_vi': 'ngày 7–12', 'ls': 'Sinh nhật của Bông (bánh, đếm một, hai, ba, hỏi tên) và ôn lời chào của Bông (Leo, Anna, Xiaomei, Vũ)',
+         'sd': 'Sinh nhật của Vũ (hỏi tên, hỏi tuổi, "Wow! Really?") và The Body Show phần 4 (vỗ tay, giậm chân, xin lỗi ông)',
+         'vai': {'ls': 'bạn nhỏ trong truyện', 'sd': 'Xiaomei'}, 'lb2': 'Lượt thứ hai', 'cu': 'Cả lớp'}
 
 
 def noi_dung(key, D, B=BUOI1):
@@ -268,6 +275,7 @@ def mach(L, S):
 def main():
     L, S = doc('ls-c1t1.json'), doc('sd-c1t1.json')
     L2, S2 = doc('ls-c2t1.json'), doc('sd-c2t1.json')
+    L3, S3 = doc('ls-c1t2.json'), doc('sd-c1t2.json')
     tpl = open(os.path.join(AQUI, 'huong-dan.mau.html'), encoding='utf8').read()
     nd = '''<section id="noi-dung">
   <h2>📚 Nội dung buổi 1</h2>
@@ -286,7 +294,17 @@ def main():
   <div class="only-seed"><p class="small">Lưu ý Little Seed: 他 và 她 đọc giống nhau (tā) nên chỉ phân biệt khi con nghe tiếng Anh (he – she); hai chiếc bánh một nến và hai nến chỉ khác số nến nên không đặt cạnh nhau; Máy bay thanh điệu dùng năm chữ một tiếng (các từ hai chữ như 爷爷, 哥哥 đều có thanh nhẹ).</p></div>
   <div class="only-canopy"><p class="small">Lưu ý Seedling: các tranh anh, chị, em là ảnh trong album nên mỗi câu hỏi chỉ có một tranh album cạnh các tranh nhân vật đứng; Máy bay thanh điệu có 5 chữ một tiếng và 3 từ hai chữ (bỏ 照片 vì nguồn ghi zhàopiàn, zhàopiān khác nhau).</p></div>
 </section>''' % (noi_dung('ls', L2, BUOI2), noi_dung('sd', S2, BUOI2))
-    out = tpl.replace('{{NOI_DUNG}}', nd).replace('{{NOI_DUNG_C2}}', nd2).replace('{{MACH}}', mach(L, S))
+    # buổi Chặng 1 · Zoom 2 (ngày 7–12, kết chặng 1): cùng mạch 11 phần; Chào bạn mới là hỏi – đáp; có đăng ký lịch và video hướng dẫn
+    nd3 = '''<section id="noi-dung-c1t2">
+  <h2>📚 Nội dung buổi Chặng 1 · Zoom 2 (ngày 7–12, kết thúc chặng 1)</h2>
+  <p>Cùng mạch 40 phút, 11 phần như buổi 1 (xem mục "Mạch 40 phút"). Khác buổi 1: nội dung là bài <b>ngày 7–12</b> (ngày 7–9 ôn lại truyện, ngày 10–12 là phần sinh nhật), phần <b>Chào bạn mới</b> là hỏi – đáp, và trò chơi cả lớp là <b>Đập chuột</b>. Mở bằng link có <b>lop=ls-c1t2</b> (Little Seed) hoặc <b>lop=sd-c1t2</b> (Seedling). Lớp không giới hạn số bé; bé vào sau chưa có trong danh sách vẫn vào lớp và cô thêm tên được.</p>
+  <div class="lv-switch" role="tablist" aria-label="Chọn khoá"><button data-lv="seed" class="on">🌱 Little Seed</button><button data-lv="canopy">🌳 Seedling</button></div>
+  %s
+  %s
+  <div class="only-seed"><p class="small">Lưu ý Little Seed: ba chiếc bánh một, hai, ba nến chỉ khác số nến nên không bao giờ nằm chung một câu hỏi; Máy bay thanh điệu dùng năm chữ một tiếng (一 二 三 你 见); chữ Trung đều lấy từ bài, không có chữ mới.</p></div>
+  <div class="only-canopy"><p class="small">Lưu ý Seedling: các chiếc bánh (hai, năm, sáu nến và bánh sinh nhật) và khuôn mặt cận cảnh (mắt, miệng, vui, ồ) mỗi cái nằm ở một nhóm riêng; Máy bay thanh điệu có 6 chữ một tiếng và 2 từ hai chữ (好玩, 生日); chữ Trung đều lấy từ bài, không có chữ mới.</p></div>
+</section>''' % (noi_dung('ls', L3, BUOI3), noi_dung('sd', S3, BUOI3))
+    out = tpl.replace('{{NOI_DUNG}}', nd).replace('{{NOI_DUNG_C2}}', nd2).replace('{{NOI_DUNG_C1T2}}', nd3).replace('{{MACH}}', mach(L, S))
     assert '{{' not in out
     # nút chuyển khoá: một nút dùng chung cho mọi thanh .lv-switch (script ở cuối mẫu bắt theo class)
     dest = os.path.join(LOP, 'huong-dan.html')
@@ -295,6 +313,7 @@ def main():
     # dữ liệu lời cô nói cho màn cô (co.html)
     dj = os.path.join(LOP, 'lz-loi-co.js')
     data = {'ls': loi_co.build('ls', L), 'sd': loi_co.build('sd', S),
+            'ls-c1t2': loi_co.build('ls', L3, c2=True, p11c='p11c_13'), 'sd-c1t2': loi_co.build('sd', S3, c2=True, p11c='p11c_13'),
             'ls-c2t1': loi_co.build('ls', L2, c2=True), 'sd-c2t1': loi_co.build('sd', S2, c2=True)}
     with open(dj, 'w', encoding='utf8') as fh:
         fh.write('/* SINH TỰ ĐỘNG bởi tao-tai-nguyen/tao_huong_dan.py từ loi_co.py, đừng sửa tay. Lời cô nói với bé (Anh, Trung, pinyin). */\n')

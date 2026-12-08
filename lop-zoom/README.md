@@ -6,28 +6,30 @@ Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt 
 ## Link (https://ces-training.github.io/anh-trung-kids-cuoc-thi-7-chang/lop-zoom/)
 | Việc | Link |
 |---|---|
-| Màn cô | `co.html` (Seedling: thêm `?lop=sd-c1t1`; chặng 2: `?lop=ls-c2t1` / `?lop=sd-c2t1`) |
+| Màn cô | `co.html` (Seedling: thêm `?lop=sd-c1t1`; chặng 1 · Zoom 2: `?lop=ls-c1t2` / `?lop=sd-c1t2`; chặng 2: `?lop=ls-c2t1` / `?lop=sd-c2t1`) |
 | Bé vào lớp | `./` (nhập mã phòng) |
 | Đăng ký lịch (gửi ba mẹ) | `dang-ky.html` |
 | Cô mở phòng đúng mã đã cấp | `co.html?mo=MÃ` (Seedling: thêm `&lop=sd-c1t1`; chặng 2: `&lop=ls-c2t1` / `&lop=sd-c2t1`) |
-| Chuẩn bị vào lớp | `./?chuan-bi&lop=ls-c1t1` · `./?chuan-bi&lop=sd-c1t1` · `./?chuan-bi&lop=ls-c2t1` · `./?chuan-bi&lop=sd-c2t1` |
+| Chuẩn bị vào lớp | `./?chuan-bi&lop=ls-c1t1` · `./?chuan-bi&lop=sd-c1t1` · `./?chuan-bi&lop=ls-c1t2` · `./?chuan-bi&lop=sd-c1t2` · `./?chuan-bi&lop=ls-c2t1` · `./?chuan-bi&lop=sd-c2t1` |
 | Tập thử một máy | `co.html?mock=1` + vài tab `index.html?mock=1` (không cần mạng, không ghi dữ liệu thật) |
 | Hướng dẫn giáo viên | `huong-dan.html` |
 
-Mã khoá (`?lop=`): `ls-c1t1` = Little Seed · Chặng 1 · Zoom 1 (bài ngày 1–6), `sd-c1t1` = Seedling · Chặng 1 · Zoom 1, `ls-c2t1` = Little Seed · Chặng 2 · Zoom 1 (bài ngày 15–20), `sd-c2t1` = Seedling · Chặng 2 · Zoom 1. Khai báo ở `LZ_LOPS` trong `lz-core.js`. Phòng nhớ khoá đã chọn (`state/lop`); mở bằng `co.html?mo=MÃ` mà không có `&lop=` thì vào khoá mặc định `ls-c1t1`, nên link của chặng 2 luôn thêm `&lop=`.
+Mã khoá (`?lop=`): `ls-c1t1` = Little Seed · Chặng 1 · Zoom 1 (bài ngày 1–6), `sd-c1t1` = Seedling · Chặng 1 · Zoom 1, `ls-c1t2` = Little Seed · Chặng 1 · Zoom 2 (bài ngày 7–12, buổi kết chặng 1), `sd-c1t2` = Seedling · Chặng 1 · Zoom 2, `ls-c2t1` = Little Seed · Chặng 2 · Zoom 1 (bài ngày 15–20), `sd-c2t1` = Seedling · Chặng 2 · Zoom 1. Khai báo ở `LZ_LOPS` trong `lz-core.js`. Phòng nhớ khoá đã chọn (`state/lop`); mở bằng `co.html?mo=MÃ` mà không có `&lop=` thì vào khoá mặc định `ls-c1t1`, nên link của chặng 1 · Zoom 2 và chặng 2 luôn thêm `&lop=`.
 
 ## Tệp
 - `lz-core.js` (khung dùng chung, mạch 40 phút), `lz-con.js` (màn bé và màn chiếu), `lz-co.js` (màn cô, báo cáo, gửi sao), `lz-head.js`, `lz-tay.js`, `lz-boss.js`, `lz.css`, `co.css`: bộ máy chép từ lớp Zoom của web lớp offline, đã đổi sang web cuộc thi (máy chủ Apps Script, khoá nhớ tên bé `lle3-kid`, nhãn, huy hiệu).
-- `lz-ls-c1t1.js`, `lz-sd-c1t1.js`, `lz-ls-c2t1.js`, `lz-sd-c2t1.js`: nội dung từng khoá. **Sinh tự động, đừng sửa tay.**
+- `lz-ls-c1t1.js`, `lz-sd-c1t1.js`, `lz-ls-c1t2.js`, `lz-sd-c1t2.js`, `lz-ls-c2t1.js`, `lz-sd-c2t1.js`: nội dung từng khoá. **Sinh tự động, đừng sửa tay.**
 - `tranh/`: tranh vuông dựng lại từ tranh nhân vật cao của bài (chặng 2), do `tao-tai-nguyen/tranh_vuong.py` sinh; thẻ vuông không còn cắt mất đầu nhân vật. Không có tranh AI mới, không có giọng mới.
 - `tao-tai-nguyen/`: bộ sinh nội dung và trang hướng dẫn.
 - `vendor/`: thư viện Firebase (do `cuoc-thi-mua-3/cong-cu/lay_bai_tu_web_offline.py` đồng bộ; công cụ này không đụng các tệp khác của `lop-zoom/`).
 
 ## Sinh lại nội dung buổi Zoom
-Nội dung chỉ dùng câu, từ, tranh, giọng của bài đã học: chặng 1 là ngày 1–6, chặng 2 là ngày 15–20 (đọc từ `cuoc-thi-mua-3/bai-ls/little-seed-data.js` và `bai-sd/seedling-data.js`), không thêm chữ Trung mới. Mã thanh điệu được kiểm bằng pinyin trong lúc sinh.
+Nội dung chỉ dùng câu, từ, tranh, giọng của bài đã học: chặng 1 · Zoom 1 là ngày 1–6, chặng 1 · Zoom 2 là ngày 7–12, chặng 2 là ngày 15–20 (đọc từ `cuoc-thi-mua-3/bai-ls/little-seed-data.js` và `bai-sd/seedling-data.js`), không thêm chữ Trung mới. Mã thanh điệu được kiểm bằng pinyin trong lúc sinh.
 ```
 node lop-zoom/tao-tai-nguyen/tao_ls_c1t1.js     # → lz-ls-c1t1.js + ls-c1t1.json
 node lop-zoom/tao-tai-nguyen/tao_sd_c1t1.js     # → lz-sd-c1t1.js + sd-c1t1.json
+node lop-zoom/tao-tai-nguyen/tao_ls_c1t2.js     # → lz-ls-c1t2.js + ls-c1t2.json (cần python3 + Pillow cho tranh vuông)
+node lop-zoom/tao-tai-nguyen/tao_sd_c1t2.js     # → lz-sd-c1t2.js + sd-c1t2.json
 node lop-zoom/tao-tai-nguyen/tao_ls_c2t1.js     # → lz-ls-c2t1.js + ls-c2t1.json (cần python3 + Pillow cho tranh vuông)
 node lop-zoom/tao-tai-nguyen/tao_sd_c2t1.js     # → lz-sd-c2t1.js + sd-c2t1.json
 python3 lop-zoom/tao-tai-nguyen/tao_huong_dan.py # → huong-dan.html (từ huong-dan.mau.html) và lz-loi-co.js (lời cô nói Anh/Trung/pinyin cho màn cô; nguồn: tao-tai-nguyen/loi_co.py)
