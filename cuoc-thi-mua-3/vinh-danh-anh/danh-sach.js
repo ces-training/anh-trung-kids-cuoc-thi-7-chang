@@ -1,2 +1,2 @@
 /* Tự sinh bởi .github/workflows/vinh-danh-anh-bia.yml, không sửa tay. Mã video Drive -> phiên bản ảnh bìa. */
-window.VD3_ANH={};
+window.VD3_ANH={"10VbJvjzDftOBKR43gtIQe-03m-ZElPqi":"91a31e44","13JeZxg7CZR21P2Qmxo3tny06i3E8KQ5e":"ddc5a2c2","1A0yBvj2VdOX1-7_vf302-nHvD020ybwo":"44bc1cef","1CIGIn0HncOTBNVFlNU-U8mstwtjzn2g-":"e1908efb","1MR3IsQE9ItNQBCwZ0-oRm0378UNkzHRb":"4b2ca814","1ZWHctRW2jm0wX_4mCSieCC3yOz20yr72":"d2f3833e","1faFQRjcEsoKtVqQDJnSByeawOVbQiZgG":"03bfb386","1gEbW_8uuauCwtn69qb1ydoK80-Yt_0Tj":"ac853d9e",};
