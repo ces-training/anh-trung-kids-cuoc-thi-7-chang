@@ -88,15 +88,15 @@ function build(cfg) {
     if (W[x.k] && !W[x.k].za) miss.push('thanh điệu ' + x.c + ': thiếu giọng');
   });
   cfg.NOI.forEach(x => has(x.k));
-  /* Rồng Lửa */
+  /* Đập chuột */
   const B = cfg.BOSS, items = [];
   Object.entries(B.cats).forEach(([cn, ks]) => {
     ks.forEach(has);
-    const ims = ks.filter(k => W[k]).map(k => picOf(k)); if (new Set(ims).size < ims.length) miss.push('Rồng Lửa nhóm ' + cn + ': trùng tranh');
+    const ims = ks.filter(k => W[k]).map(k => picOf(k)); if (new Set(ims).size < ims.length) miss.push('Đập chuột nhóm ' + cn + ': trùng tranh');
   });
   B.ask.forEach(([cn, ks]) => ks.forEach(k => ['en', 'zh'].forEach(l => items.push({ k, l, cat: B.cats[cn] }))));
   (B.doc || []).forEach(([k, cn]) => { has(k); items.push({ k, l: 'doc', chu: W[k] ? W[k].zh : '', nghe: true, cat: B.cats[cn] }); });
-  items.forEach(it => { if (it.cat.indexOf(it.k) < 0) miss.push('Rồng Lửa: ' + it.k + ' không nằm trong nhóm của nó'); });
+  items.forEach(it => { if (it.cat.indexOf(it.k) < 0) miss.push('Đập chuột: ' + it.k + ' không nằm trong nhóm của nó'); });
   /* dải truyện */
   cfg.STORY.forEach((s, i) => { if (!s.im || !s.ea || !s.za) miss.push('truyện cảnh ' + (i + 1) + ' thiếu tranh/giọng'); });
   if (new Set(cfg.STORY.map(s => s.im)).size < cfg.STORY.length) miss.push('truyện: hai cảnh dùng cùng một tranh');
@@ -165,7 +165,7 @@ if (LZ_LOP === '${cfg.id}') (function () {
 })();
 `;
   fs.writeFileSync(path.join(ZOOM, cfg.file), out);
-  console.log('Đã ghi ' + cfg.file + ': ' + Object.keys(WOUT).length + ' từ/câu, ' + cfg.QUIZ.length + ' câu ôn, ' + cfg.TONES.length + ' thanh điệu, ' + cfg.DTC.length + ' lượt Đọc theo cô, ' + cfg.NOI.length + ' mục Nói theo cô, ' + cfg.STORY.length + ' cảnh truyện, ' + items.length + ' câu Rồng Lửa, ' + cfg.CN.length + ' tranh Cô nói – con nói.');
+  console.log('Đã ghi ' + cfg.file + ': ' + Object.keys(WOUT).length + ' từ/câu, ' + cfg.QUIZ.length + ' câu ôn, ' + cfg.TONES.length + ' thanh điệu, ' + cfg.DTC.length + ' lượt Đọc theo cô, ' + cfg.NOI.length + ' mục Nói theo cô, ' + cfg.STORY.length + ' cảnh truyện, ' + items.length + ' câu đập chuột, ' + cfg.CN.length + ' tranh Cô nói – con nói.');
   /* tóm tắt cho trang hướng dẫn giáo viên */
   const tomtat = { id: cfg.id, W: WOUT, QUIZ: cfg.QUIZ, TONES: cfg.TONES, DTC: cfg.DTC, NOI: cfg.NOI, STORY: SOUT, STORY_TITLE: cfg.STORY_TITLE, XEP: cfg.XEP, CN: CNOUT, INTRO: INTROOUT, BOSS: { story: B.story, soCau: items.length } };
   fs.writeFileSync(path.join(__dirname, cfg.id + '.json'), J(tomtat, null, 1) + '\n');

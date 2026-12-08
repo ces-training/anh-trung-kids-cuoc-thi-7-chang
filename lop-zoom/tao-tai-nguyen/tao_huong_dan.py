@@ -110,7 +110,7 @@ def noi_dung(key, D, B=BUOI1):
       <div class="card"><h3>Cô nói, con nói tiếng kia · %d lượt mẫu</h3>%s
         <p class="small">Mỗi bạn một tranh; bạn thứ n lấy tranh thứ n (vòng lại khi lớp đông hơn số tranh).</p></div>
     </div>
-    <p class="small">Ôn nhanh: %d câu (nghe tiếng Anh, nghe tiếng Trung, nghe và nhìn chữ). Đọc theo cô: %d lượt. Rồng Lửa: %d câu ngẫu nhiên.</p>
+    <p class="small">Ôn nhanh: %d câu (nghe tiếng Anh, nghe tiếng Trung, nghe và nhìn chữ). Đọc theo cô: %d lượt. Đập chuột: %d câu ngẫu nhiên.</p>
   </div>''' % (
         cls, B['ten'], ten, chude, B['pham_vi'],
         len(noi), nt, danh_sach(W, noi, 'tu'), nc, danh_sach(W, noi, 'cum'), nca, danh_sach(W, noi, 'cau'),
@@ -224,12 +224,12 @@ def mach(L, S):
         ('Mỗi lượt', '① Cô Hươu đọc tiếng Anh rồi tiếng Trung, cả lớp nói theo. ② Bấm <span class="pill">👉 Cho các con chọn tranh</span>: cô Hươu đọc lại bằng một tiếng (xen kẽ Anh / Trung), các con chạm 1 trong 3 tranh → <span class="pill">👁 Hiện đáp án</span> → <span class="pill">Lượt tiếp ▶</span>.'),
         ('Cô chấm', 'Tự động; bé nói tốt ở bước ① cô bấm 🎤.')])
 
-    phase('🐉', 'Cả lớp đấu Rồng Lửa', '28–31', [
+    phase('🔨', 'Cả lớp đập chuột', '28–31', [
         ('Mục tiêu', 'Vận động mạnh, ngắn; cả lớp cùng thắng, không xếp hạng ai.'),
-        ('Nội dung', hai('Rồng Lửa làm lẫn lộn lời chào của Bông: %d câu ngẫu nhiên, nghe tiếng Anh hoặc tiếng Trung, từ các từ (mẹ, ba, mèo con, chó con, cô giáo, xin chào, tạm biệt, bạn), các cụm (good morning, good night, Let&#39;s go!) và 8 câu chào của ngày 1–5, thêm 4 câu vừa nghe vừa nhìn chữ <b class="zh">爸爸 妈妈 老师 小猫</b>.' % L['BOSS']['soCau'],
-                         'Rồng Lửa làm rối lời chào ở trường và các bộ phận cơ thể: %d câu ngẫu nhiên, nghe tiếng Anh hoặc tiếng Trung, từ các bộ phận cơ thể (đầu, mắt, mũi, miệng, tai, tóc, ngón tay, vai, đầu gối, bàn chân, chân tay, ngón chân), lời chào (Hello, kids! · sorry · good morning), thêm 4 câu vừa nghe vừa nhìn chữ <b class="zh">头 耳朵 腿 脚</b>.' % S['BOSS']['soCau'])),
-        ('Cô bấm', 'Chọn thời gian (mặc định 2 phút) → bấm <b>Tắt tiếng tất cả</b> trên Zoom → <span class="pill">⚔️ Bắt đầu trận đấu</span>. Các con tự trả lời câu ngẫu nhiên trên máy mình, mỗi câu đúng +1 ⚡. Giữa trận rồng nổi giận, các con tiếp sức kéo lại; hết giờ cả lớp thắng.'),
-        ('Bé 1 máy', 'Con trả lời trên Zoom, cô bấm <span class="pill">⚡ +1</span> cạnh tên con.')])
+        ('Nội dung', hai('Chuột nghịch ngợm chui ra phá lời chào của Bông: %d câu ngẫu nhiên, nghe tiếng Anh hoặc tiếng Trung, từ các từ (mẹ, ba, mèo con, chó con, cô giáo, xin chào, tạm biệt, bạn), các cụm (good morning, good night, Let&#39;s go!) và 8 câu chào của ngày 1–5, thêm 4 câu vừa nghe vừa nhìn chữ <b class="zh">爸爸 妈妈 老师 小猫</b>.' % L['BOSS']['soCau'],
+                         'Chuột nghịch ngợm chui ra phá lời chào ở trường và các bộ phận cơ thể: %d câu ngẫu nhiên, nghe tiếng Anh hoặc tiếng Trung, từ các bộ phận cơ thể (đầu, mắt, mũi, miệng, tai, tóc, ngón tay, vai, đầu gối, bàn chân, chân tay, ngón chân), lời chào (Hello, kids! · sorry · good morning), thêm 4 câu vừa nghe vừa nhìn chữ <b class="zh">头 耳朵 腿 脚</b>.' % S['BOSS']['soCau'])),
+        ('Cô bấm', 'Chọn thời gian (mặc định 2 phút) → bấm <b>Tắt tiếng tất cả</b> trên Zoom → <span class="pill">🔨 Bắt đầu trận đập chuột</span>. Mỗi câu hiện 3 chú chuột, mỗi chú cầm một bức tranh: các con nghe rồi đập đúng chú chuột cầm tranh trả lời, mỗi câu đúng +1 🔨 cho cả lớp. Trên màn chiếu, chú chuột cầm mặt bạn nào đập trúng sẽ chui lên và bị đập BỐP!; thanh sao đầy dần. Giữa trận có “giờ cao điểm” chuột ùa ra, nhạc nhanh hơn; hết giờ cả lớp thắng.'),
+        ('Bé 1 máy', 'Con trả lời trên Zoom, cô bấm <span class="pill">🔨 +1</span> cạnh tên con.')])
 
     phase('🧩', 'Nghe truyện, xếp tranh', '31–35', [
         ('Nội dung', hai('Truyện <b>%s</b> chia đôi. Lượt 1: nghe tiếng Anh, xếp tranh có lời tiếng Trung (cảnh 1–4). Lượt 2: nghe tiếng Trung, xếp tranh có lời tiếng Anh (cảnh 5–8).' % e(L['STORY_TITLE']),

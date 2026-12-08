@@ -267,7 +267,7 @@ function stepXong(rec, dup) {
       <ol class="how">
         <li>Ba mẹ vào Zoom và mở trang lớp học <b>trước giờ 5–10 phút</b>, thử tiếng và hình.</li>
         <li>Cô chào cả nhóm (tối đa 8 bạn), cùng hát chào và nói theo cô bằng tiếng Anh và tiếng Trung.</li>
-        <li>Con chơi các trò trả lời trên thiết bị 2: chọn tranh, nghe và chọn, Rồng Lửa… Cô nhìn thấy kết quả và khen ngay.</li>
+        <li>Con chơi các trò trả lời trên thiết bị 2: chọn tranh, nghe và chọn, đập chuột… Cô nhìn thấy kết quả và khen ngay.</li>
         <li>Cuối buổi con nhận huy hiệu và sao. Buổi học khoảng 40 phút trong khung giờ 1 tiếng.</li>
       </ol>
       <p class="mini">Ba mẹ ngồi cạnh con, giúp con bấm màn hình, và để con tự trả lời nhé.</p>

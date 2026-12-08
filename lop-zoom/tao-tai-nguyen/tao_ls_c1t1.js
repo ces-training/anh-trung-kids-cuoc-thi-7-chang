@@ -112,11 +112,11 @@ const INTRO = {
   tip: 'Mỗi lượt cô quay chọn một bạn. Bạn được chọn <b>đóng vai cô giáo</b> đứng trước lớp: cả lớp chào "<b>Hello, teacher!</b>" (hoặc tạm biệt "Goodbye, teacher!"), bạn nói lại như cô trong bài: <b>Hello, everyone!</b> / <b class="zh">大家好！</b> (hoặc <b>Goodbye, all! See you tomorrow!</b> / <b class="zh">大家再见！明天见！</b>). Nên xen kẽ hai nút. Con nói tiếng nào cũng khen; con nói được thì cô mời nói thêm tiếng kia, hoặc cô nói cùng con. Không sửa lỗi riêng, chưa nói được thì cả lớp nói cùng bạn.'
 };
 
-/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
+/* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
    cum: good morning, good night, Let's go! hỏi trong nhóm riêng (không có daddy, vì tranh Let's go! có ba của Bông).
    sents2: chỉ để hỏi "Goodbye, all!" (tranh cô hươu), không có tranh "Hello, teacher!" (cũng có cô hươu) để con khỏi lẫn. ---------- */
 const BOSS = {
-  story: '⚔️ Rồng Lửa nghịch ngợm muốn làm lẫn lộn lời chào của Bông! Cả lớp tiếp sức cho anh hùng Bông nhé!',
+  story: '🔨 Chuột nghịch ngợm chui ra làm lẫn lộn lời chào của Bông! Cả lớp cùng đập chuột nào!',
   cats: {
     words: ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello', 'friend'],
     cum: ['gm', 'gn', 'lg', 'hello', 'goodbye'],

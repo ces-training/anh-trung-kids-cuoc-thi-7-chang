@@ -213,7 +213,7 @@ function closeShare() { sharing = false; $('#share').classList.add('hide'); draw
 const BAR = [
   ['#go', '▶ Bắt đầu', 'red'], ['#sg', '▶ Phát bài hát', 'y'], ['#sgst', '⏹ Dừng video', 'ghost'], ['[data-spin="en"]', '🎡 Quay · EN', ''], ['[data-spin="zh"]', '🎡 Quay · 中文', 'red'], ['[data-spin="en|dad"]', '🎡 Ba · EN', ''], ['[data-spin="zh|dad"]', '🎡 Ba · 中文', 'red'],
   ['#pv', '◀', 'ghost'], ['#rp', '🔁 Phát lại', 'ghost'], ['#rv', '👁 Hiện đáp án', 'y'], ['#au', '⏯ Tự chạy', 'y'], ['#ag', '↺ Hỏi lại', 'ghost'],
-  ['#bst', '⚔️ Bắt đầu trận đấu', 'red'], ['#ben', '🏁 Kết thúc ngay', 'ghost'], ['#bre', '↺ Đấu lại', 'ghost'],
+  ['#bst', '🔨 Bắt đầu trận đập chuột', 'red'], ['#ben', '🏁 Kết thúc ngay', 'ghost'], ['#bre', '↺ Chơi lại', 'ghost'],
   ['#cna', '👂 Hiện câu tiếng kia', 'y'], ['#cnn', 'Tiếp ▶', ''], ['#cnd', '⇄ Đổi chiều', 'ghost'], ['#dgo', '👉 Cho các con chọn tranh', 'y'], ['#dsay', '◀ Đọc theo lại', 'ghost'], ['#xgo', '🧩 Cho các con xếp tranh', 'y'], ['#xback', '◀ Nghe lại truyện', 'ghost'],
   ['#pbf', '⚡ Chữ tiếp', 'y'], ['#pbv1', 'Câu tiếp ▶', ''], ['#pbi1', 'Bài tiếp ▶', ''],
   ['#vdn', '🏆 Vinh danh ▶', 'y'], ['#vdp', '◀ Bạn trước', 'ghost'], ['#op', '🎁 Mở hộp quà', 'y'], ['#an', '👂 Nghe đáp án', 'y'], ['#nx', 'Tiếp ▶', ''], ['#kq', 'Xem kết quả', 'red']];
@@ -505,7 +505,7 @@ const CTL = {
           <div class="prev">${it.o.map((k, c) => pv(pic(k, 3), k === it.k)).join('')}</div>
           <div class="ctl"><button class="btn ghost" id="dsay">◀ Đọc theo lại</button><button class="btn ghost" id="rp">🔁 Phát lại (màn chiếu)</button><button class="btn ghost" id="dlp">🔊 Nghe trên máy cô</button>
             ${rvBtns(rv, '↺ Hỏi lại')}
-            <button class="btn" id="nx">${i + 1 < DTC_N ? 'Lượt tiếp ▶' : 'Tiếp: Đấu Rồng Lửa ▶'}</button></div>`}
+            <button class="btn" id="nx">${i + 1 < DTC_N ? 'Lượt tiếp ▶' : 'Tiếp: Đập chuột ▶'}</button></div>`}
         <p class="tip">Mỗi lượt: đọc theo trước, rồi chọn tranh để kiểm tra con nghe hiểu. Câu chọn tranh luân phiên tiếng Anh / tiếng Trung.<br>Giọng cô Hươu tự phát trên <b>màn chiếu</b> (máy chia sẻ Zoom, đã bấm "Bắt đầu chiếu", không tắt tiếng). Nút <b>🔊 Nghe trên máy cô</b> để cô nghe ngay trên máy này.</p>`;
     },
     bind(st) {
@@ -561,7 +561,7 @@ const CTL = {
         <div class="prev">${it.o.map((k, c) => pv(pic(k, 3), k === it.k)).join('')}</div>
         <div class="ctl"><button class="btn ghost" id="pv">◀ Lượt trước</button><button class="btn ghost" id="rp">🔁 Phát lại</button>
           ${rv ? '' : '<button class="btn y" id="rv">👁 Hiện đáp án</button>'}
-          <button class="btn" id="nx">${(p.n || 0) + 1 < turns.length ? 'Lượt tiếp ▶' : 'Tiếp: Đấu Rồng Lửa ▶'}</button>
+          <button class="btn" id="nx">${(p.n || 0) + 1 < turns.length ? 'Lượt tiếp ▶' : 'Tiếp: Đập chuột ▶'}</button>
           <button class="btn ghost" id="lg">Đổi sang ${l === 'zh' ? 'tiếng Anh' : 'tiếng Trung'}</button>
           <button class="btn ghost" id="re">🔀 Xếp lượt lại</button></div>
         <p class="small">Thứ tự: ${turns.map((t, j) => `<span style="${j === p.n ? 'font-weight:800;color:var(--red)' : ''}">${esc(nm(t.a))}</span>`).join(' · ')}</p>
@@ -585,15 +585,15 @@ const CTL = {
     html: st => {
       const b = st.boss || {}, info = bossInfo(room), dur = (b.dur || 120000) / 1000;
       const state = info.pre ? 'pre' : info.done ? 'done' : 'run';
-      return `<h2>🐉 Cả lớp đấu Rồng Lửa (tự chơi)</h2>
-        <p>Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình, câu nọ nối câu kia. Mỗi câu đúng +1 ⚡ cho anh hùng Bông. Giữa trận Rồng Lửa nổi giận kéo thanh về phía rồng, các bạn tiếp sức kéo lại; hết giờ cả lớp thắng.</p>
-        <p class="tip">Trước khi bắt đầu: bấm <b>Tắt tiếng tất cả</b> trên Zoom/Meet. Trong trận các con nghe câu hỏi trên máy mình, cô không cần nói.</p>
+      return `<h2>🔨 Cả lớp đập chuột (tự chơi)</h2>
+        <p>Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình, câu nọ nối câu kia: ba chú chuột cầm ba tranh, con nghe rồi đập đúng chú chuột cầm đúng tranh. Mỗi câu đúng +1 🔨 cho cả lớp, màn chiếu hiện chuột cầm mặt bé vừa đập trúng. Giữa trận có "giờ cao điểm" chuột ùa ra, nhạc nhanh hơn; hết giờ cả lớp thắng. Câu hỏi, sao thưởng và báo cáo kết quả vẫn tính như các buổi trước.</p>
+        <p class="tip">Trước khi bắt đầu: bấm <b>Tắt tiếng tất cả</b> trên Zoom/Meet. Trong trận các con nghe câu hỏi trên máy mình, cô không cần nói. Máy bé chỉ có tiếng "bốp" rất ngắn; nhạc và tiếng chuột chỉ ở màn chiếu.</p>
         ${state === 'pre' ? `<p>Thời gian: ${[90, 120, 150, 180].map(x => `<button class="btn ${x === dur ? 'y' : 'ghost'} sm" data-dur="${x}">${x < 120 ? x + ' giây' : (x / 60) + ' phút'}</button>`).join(' ')}</p>
-          <div class="ctl"><button class="btn red" id="bst">⚔️ Bắt đầu trận đấu</button></div>`
-        : state === 'run' ? `<p class="bigtxt">⚡ ${info.H} · còn ${Math.ceil(info.left / 1000)} giây${info.surge ? ' · ⚠️ rồng nổi giận' : ''}</p>
+          <div class="ctl"><button class="btn red" id="bst">🔨 Bắt đầu trận đập chuột</button></div>`
+        : state === 'run' ? `<p class="bigtxt">🔨 ${info.H} · còn ${Math.ceil(info.left / 1000)} giây${info.surge ? ' · ⚠️ giờ cao điểm' : ''}</p>
           <div class="ctl"><button class="btn ghost" id="ben">🏁 Kết thúc ngay (cả lớp thắng)</button></div>`
-        : `<p class="bigtxt">🎉 Cả lớp thắng với ⚡ ${info.H}</p>`}
-        <div class="ctl">${state !== 'pre' ? '<button class="btn ghost" id="bre">↺ Đấu lại</button>' : ''}<button class="btn" id="nx">Tiếp: Nghe truyện, xếp tranh ▶</button></div>`;
+        : `<p class="bigtxt">🎉 Cả lớp thắng với 🔨 ${info.H}</p>`}
+        <div class="ctl">${state !== 'pre' ? '<button class="btn ghost" id="bre">↺ Chơi lại</button>' : ''}<button class="btn" id="nx">Tiếp: Nghe truyện, xếp tranh ▶</button></div>`;
     },
     bind(st) {
       const b = st.boss || {};
@@ -608,7 +608,7 @@ const CTL = {
       const b = st.boss || {}, pre = 'boss_' + (b.run || 0) + '_'; let a = 0, ok = 0;
       Object.entries(room.answers || {}).forEach(([q, o]) => { if (q.indexOf(pre) !== 0) return; s.ids.forEach(id => { if (o && o[id]) { a++; if (o[id].ok) ok++; } }); });
       const bx = Object.keys(((room.marks || {})[s.id] || {}).bx || {}).filter(k => k.indexOf((b.run || 0) + '_') === 0).length;
-      return b.t0 ? `<span class="st ${a || bx ? 'ok' : 'none'}">⚡ ${ok} đúng / ${a} câu${bx ? ` · cô +${bx}` : ''}</span> <button class="mk" data-bx="${s.id}" title="Bé chỉ có 1 máy: con trả lời đúng trên Zoom thì cô bấm">⚡ +1</button>` : '';
+      return b.t0 ? `<span class="st ${a || bx ? 'ok' : 'none'}">🔨 ${ok} đúng / ${a} câu${bx ? ` · cô +${bx}` : ''}</span> <button class="mk" data-bx="${s.id}" title="Bé chỉ có 1 máy: con trả lời đúng trên Zoom thì cô bấm">🔨 +1</button>` : '';
     },
     kbind(st) {
       const b = st.boss || {};
@@ -968,7 +968,7 @@ function results() {
   });
 }
 const COLS = [['kid', 'Tên con'], ['parent', 'Ba/mẹ'], ['src', 'Vào lớp'], ['onEN', 'Ôn nhanh EN'], ['onZH', 'Ôn nhanh ZH'], ['doc', 'Nghe và nhìn chữ'], ['tg', 'TB phản hồi (giây)'],
-  ['toneChon', 'Thanh điệu chọn đúng'], ['toneCham', 'Cô chấm thanh điệu'], ['doiNoi', 'Đôi bạn: bạn hiểu con nói'], ['doiNghe', 'Đôi bạn: con nghe đúng'], ['lopNoi', 'Cô giáo nhỏ: cả lớp hiểu con nói'], ['lopNghe', 'Cô giáo nhỏ: con nghe bạn đúng'], ['boss', 'Đấu Rồng Lửa: đúng/câu'], ['xep0', 'Xếp tranh (nghe EN, xếp ZH)'], ['xep1', 'Xếp tranh (nghe ZH, xếp EN)'],
+  ['toneChon', 'Thanh điệu chọn đúng'], ['toneCham', 'Cô chấm thanh điệu'], ['doiNoi', 'Đôi bạn: bạn hiểu con nói'], ['doiNghe', 'Đôi bạn: con nghe đúng'], ['lopNoi', 'Cô giáo nhỏ: cả lớp hiểu con nói'], ['lopNghe', 'Cô giáo nhỏ: con nghe bạn đúng'], ['boss', 'Đập chuột: đúng/câu'], ['xep0', 'Xếp tranh (nghe EN, xếp ZH)'], ['xep1', 'Xếp tranh (nghe ZH, xếp EN)'],
   ['chaoEN', 'Chào bạn EN'], ['chaoZH', 'Chào bạn ZH'], ['dtc', 'Đọc theo cô: chọn tranh đúng'], ['cn', 'Cô nói, con nói tiếng kia']].concat(PB ? [['pb', PB.ten + ': chọn chữ đúng']] : []);
 function drawResults() {
   const rows = results();

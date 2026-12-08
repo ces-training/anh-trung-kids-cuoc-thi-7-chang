@@ -105,9 +105,9 @@ const INTRO = {
   tip: 'Mỗi lượt cô quay chọn một bạn. Bạn được chọn <b>đóng vai cô Lan</b> đứng trước lớp: cả lớp chào "<b>Good morning, Mrs Lan!</b>" (hoặc tạm biệt "Goodbye, Mrs Lan!"), bạn nói lại như cô Lan trong bài: <b>Good morning, class!</b> / <b class="zh">小朋友们，早上好！</b> (hoặc <b>Goodbye, class! See you tomorrow!</b> / <b class="zh">小朋友们，再见！明天见！</b>). Nên xen kẽ hai nút. Con nói tiếng nào cũng khen; con nói được thì cô mời nói thêm tiếng kia, hoặc cô nói cùng con. Không sửa lỗi riêng, chưa nói được thì cả lớp nói cùng bạn.'
 };
 
-/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm) ---------- */
+/* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm) ---------- */
 const BOSS = {
-  story: '⚔️ Rồng Lửa nghịch ngợm làm rối tung lời chào ở trường và các bộ phận cơ thể! Cả lớp tiếp sức cho anh hùng Bông nhé!',
+  story: '🔨 Chuột nghịch ngợm chui ra làm rối tung lời chào ở trường và các bộ phận cơ thể! Cả lớp cùng đập chuột nào!',
   cats: {
     faces: ['head', 'eyes', 'nose', 'mouth', 'ears', 'hair', 'finger', 'shoulder'],
     legs: ['knee', 'feet', 'arm', 'head', 'nose', 'ears'],

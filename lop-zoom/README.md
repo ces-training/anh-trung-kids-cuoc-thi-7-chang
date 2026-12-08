@@ -1,6 +1,6 @@
 # Lớp Zoom cùng cô · Cuộc thi Anh – Trung – Kids mùa 3
 
-Buổi Zoom 40 phút, nhóm tối đa 8 bé, 11 phần: Chờ vào lớp · Hát chào · Chào bạn mới (bạn đóng vai cô giáo) · Nói theo cô · Ôn nhanh · Máy bay thanh điệu · Đọc theo cô · Rồng Lửa · Nghe truyện xếp tranh · Cô nói con nói tiếng kia · Huy hiệu.
+Buổi Zoom 40 phút, nhóm tối đa 8 bé, 11 phần: Chờ vào lớp · Hát chào · Chào bạn mới (bạn đóng vai cô giáo) · Nói theo cô · Ôn nhanh · Máy bay thanh điệu · Đọc theo cô · Đập chuột · Nghe truyện xếp tranh · Cô nói con nói tiếng kia · Huy hiệu.
 Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt đầu chiếu") lên Zoom; các con vào `index.html` bằng mã phòng 4 số trên máy thứ hai.
 
 ## Link (https://ces-training.github.io/anh-trung-kids-cuoc-thi-7-chang/lop-zoom/)

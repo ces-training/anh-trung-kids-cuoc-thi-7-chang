@@ -245,7 +245,7 @@ let XEP = [
 function xepAud(sc, l) { return l === 'zh' ? sc.za : sc.ea; }
 
 /* Hình thức chọn đáp án theo từng phần, để buổi học có lúc tĩnh, lúc vận động:
-   Ôn nhanh, Đôi bạn: chạm (tĩnh, tập trung nghe) · Cô giáo nhỏ: quay đầu (vận động nhẹ) · Đấu Rồng Lửa: quay đầu (vận động mạnh, ngắn)
+   Ôn nhanh, Đôi bạn: chạm (tĩnh, tập trung nghe) · Cô giáo nhỏ: quay đầu (vận động nhẹ) · Đập chuột: quay đầu (vận động mạnh, ngắn)
    · Xếp tranh: chạm (lắng lại trước khi kết thúc). Cô bật/tắt từng phần trên màn cô (state.headIn). */
 const HEAD_DEFAULT = { on: false, pair: false, lop: true, boss: true };
 const HEAD_PHASES = Object.keys(HEAD_DEFAULT);
@@ -344,7 +344,7 @@ const PHASES = [
   { id: 'on',    n: 'Ôn nhanh',              m: '9–14',  ic: '⚡' },
   { id: 'tone',  n: 'Máy bay thanh điệu',    m: '14–19', ic: '✈️' },
   { id: 'dtc',   n: 'Đọc theo cô',           m: '19–28', ic: '📖' },   // thay Trò chơi đôi bạn + Cô giáo nhỏ (08/11/2026)
-  { id: 'boss',  n: 'Cả lớp đấu Rồng Lửa',   m: '28–31', ic: '🐉' },
+  { id: 'boss',  n: 'Cả lớp đập chuột',      m: '28–31', ic: '🔨' },
   { id: 'xep',   n: 'Nghe truyện, xếp tranh', m: '31–35', ic: '🧩' },
   { id: 'cn',    n: 'Cô nói, con nói tiếng kia', m: '35–38', ic: '🔁' },
   { id: 'badge', n: 'Huy hiệu ' + (LZ_CFG.huy || 'Bứt phá'), m: '38–40', ic: '🏅' },
@@ -375,9 +375,6 @@ const HD = {
   'Hai bạn ăn ý quá!': AU + 'ls_co_huou_vi_zoom_08.mp3',
   'Cả nhóm giỏi quá! Cả nhóm được huy hiệu Bứt phá!': AU + 'ls_co_huou_vi_zoom_11.mp3',
   'Con chạm lần lượt các tranh theo thứ tự truyện nhé!': AU + 'ls_co_huou_vi_zoom_12.mp3',
-  'Cả lớp cùng tiếp sức cho anh hùng Bông nhé!': AU + 'ls_co_huou_vi_zoom_13.mp3',
-  'Rồng Lửa nổi giận rồi! Cả lớp trả lời nhanh nào!': AU + 'ls_co_huou_vi_zoom_14.mp3',
-  'Cả lớp thắng rồi! Rồng Lửa biến lại thành quả trứng!': AU + 'ls_co_huou_vi_zoom_15.mp3',
   'Con là cô giáo nhỏ! Con nói cho cả lớp nghe nhé!': AU + 'ls_co_huou_vi_zoom_16.mp3',
   'Con nghe tiếng Anh tinh ghê!': AU + 'ls_co_huou_vi_khen_01.mp3',
   'Tai con bắt được từ tiếng Anh rồi!': AU + 'ls_co_huou_vi_khen_02.mp3',
@@ -396,7 +393,6 @@ const HD = {
   'Con nói rõ, cả lớp hiểu con rồi!': AU + 'ls_co_huou_vi_khen_15.mp3',
   'Con hiểu cô giáo nhỏ rồi đó!': AU + 'ls_co_huou_vi_khen_16.mp3',
   'Con lắng nghe bạn rất chăm!': AU + 'ls_co_huou_vi_khen_17.mp3',
-  'Cả lớp cùng nhau thắng Rồng Lửa rồi!': AU + 'ls_co_huou_vi_khen_18.mp3',
   'Con nhớ truyện giỏi ghê!': AU + 'ls_co_huou_vi_khen_19.mp3',
   'Con xếp tranh đúng hết rồi!': AU + 'ls_co_huou_vi_khen_20.mp3',
 };
@@ -547,7 +543,7 @@ function energy(room) {
   const pxs = [];
   Object.values(room.marks || {}).forEach(m => Object.keys((m && m.px) || {}).forEach(q => pxs.push(q)));
   const all = new Set(qids.concat(pxs));
-  all.forEach(q => { if (!/^(on|tone|pair|lop|xep)_/.test(q)) return; /* trận Rồng Lửa có thanh sức mạnh riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
+  all.forEach(q => { if (!/^(on|tone|pair|lop|xep)_/.test(q)) return; /* trận Đập chuột có thanh sao riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
   const goal = n * 16;
   const st = room.state || {};
   const pct = st.ph === 'badge' ? 100 : Math.min(100, Math.round(good / goal * 100));
@@ -572,12 +568,11 @@ function lopTurns(seats) {
   return seats.map((s, j) => ({ a: s.id, k: (6 + j * 5) % PAIR_POOL.length, l: j % 2 ? 'zh' : 'en' }));
 }
 
-/* ======================= Cả lớp đấu Rồng Lửa =======================
-   Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình (không chờ cô, không chờ bạn). Mỗi câu đúng = +1 ⚡ cho anh hùng Bông.
-   Thanh giằng co giữa anh hùng và rồng: giữa trận rồng "nổi giận" kéo thanh về phía rồng (nguy cơ thua),
-   các bạn tiếp sức kéo lại, hết giờ thì anh hùng tung đòn cuối và cả lớp thắng. Không bảng xếp hạng: chỉ có sức mạnh chung. */
-let BOSS = { hero: TN + 'qua/ava_bong_sieu_nhan.webp', mon: TN + 'qua/mon_lua_3.webp', stages: [0, 1, 2, 3].map(i => TN + 'qua/mon_lua_' + i + '.webp'), bg: TN + 'qua/bg_quai.webp', name: 'Rồng Lửa nghịch ngợm',
-  story: '⚔️ Rồng Lửa nghịch ngợm muốn thổi tắt nến sinh nhật của Bông! Cả lớp tiếp sức cho anh hùng nhé!' };
+/* ======================= Cả lớp đập chuột =======================
+   Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình (không chờ cô, không chờ bạn): chạm đúng chú chuột cầm đúng tranh = +1 cho cả lớp.
+   Thanh sao (prog) đầy dần theo sức cả lớp; giữa trận có "giờ cao điểm" (surge) chuột ùa ra. Hết giờ cả lớp thắng.
+   Không bảng xếp hạng: chỉ có sức mạnh chung. Hình và âm thanh ở lz-boss.js. */
+let BOSS = { name: 'Đập chuột', story: '🔨 Chuột nghịch ngợm chui ra phá bữa tiệc sinh nhật! Cả lớp cùng đập chuột nào!' };
 let BOSS_WORDS = ['name', 'you', 'one', 'two', 'three', 'four', 'five', 'six'];
 let BOSS_PHRASES = ['wyn', 'mna', 'hoy', 'i5', 'i6', 'n123', 'ntm'];
 let BOSS_ITEMS = (() => {
@@ -605,14 +600,14 @@ function bossInfo(room) {
   /* bé chỉ có 1 máy: con trả lời trên Zoom, cô bấm "⚡ +1" (marks/<chỗ>/bx/<lượt>_<n> = thời điểm) */
   Object.entries(room.marks || {}).forEach(([seat, m]) => Object.entries((m && m.bx) || {}).forEach(([k, at]) => { if (k.indexOf((b.run || 0) + '_') === 0 && at) { H++; hits.push([at, seat]); } }));
   const n = Math.max(1, players.size, buildSeats(room.players).filter(s => s.ok && s.on).length);
-  /* Thanh giằng co: kịch bản trận (rồng nổi giận quanh 62% thời gian, cuối trận anh hùng áp đảo)
-     cộng với nhịp tiếp sức của cả lớp trong 6 giây gần nhất (trả lời đúng càng dồn dập, thanh càng về phía anh hùng). */
+  /* pos/surge: kịch bản trận ("giờ cao điểm" quanh 62% thời gian) cộng nhịp trả lời của cả lớp trong 6 giây gần nhất.
+     Đập chuột chỉ dùng surge (giờ cao điểm) và prog (thanh sao); pos giữ lại cho tương thích. */
   const now = DB.now(), win = Math.max(2000, Math.min(6000, el));
   const recent = hits.filter(h => h[0] > now - win).length / n / (win / 1000);   // câu đúng mỗi giây của mỗi bạn
   const push = 22 * (Math.tanh(recent * 7) - 0.5);                               // nhịp chuẩn: 1 câu đúng / 7 giây / bạn
   const bump = Math.exp(-Math.pow((t - 0.62) / 0.11, 2));
   let pos = 50 + 10 * t - 35 * bump + (t > 0.85 ? (t - 0.85) / 0.15 * 30 : 0) + push;
-  const prog = H / Math.max(8, n * (T / 1000) / 7 * 0.7);   // sức mạnh cả lớp so với mức dự kiến khi hết giờ (rồng nhỏ dần theo số này)
+  const prog = H / Math.max(8, n * (T / 1000) / 7 * 0.7);   // sức mạnh cả lớp so với mức dự kiến khi hết giờ (thanh sao đầy theo số này)
   const done = !!b.end || t >= 1;
   pos = done ? 100 : Math.max(8, Math.min(92, pos));
   return { pre: false, run: b.run || 0, t, H, prog, pos, surge: !done && bump > 0.35, done, left: Math.max(0, T - el), hits: hits.sort((x, y) => x[0] - y[0]) };
@@ -632,7 +627,7 @@ function energyHTML(e) {
 
 /* ======================= Sao thành tích (cộng vào ví sao web học để đổi quà) =======================
    ✋ giơ tay, 🎤 phát biểu: cô bấm ở cột Các bé (marks/<chỗ>/sc). ✅ trả lời đúng: tự đếm mọi câu con chọn đúng
-   (máy con chọn hoặc cô bấm hộ, kể cả trận Rồng; câu "đoán cho vui" khi không đến lượt thì không tính).
+   (máy con chọn hoặc cô bấm hộ, kể cả trận Đập chuột; câu "đoán cho vui" khi không đến lượt thì không tính).
    Phát biểu còn tự cộng khi cô chấm Chào bạn mới (EN/ZH) và Phiên dịch nhí (được / cùng cô). ± sao: cô chỉnh ở thẻ Kết quả. */
 function seatStars(room, seat) {
   const m = ((room.marks || {})[seat.id]) || {}, sc = m.sc || {};

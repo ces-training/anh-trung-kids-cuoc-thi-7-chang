@@ -684,7 +684,7 @@ function vGift(st, seats) {
   };
 }
 
-/* --- Cả lớp đấu Rồng Lửa: xem lz-boss.js --- */
+/* --- Cả lớp đập chuột: xem lz-boss.js --- */
 
 /* --- Huy hiệu Bứt phá cả nhóm --- */
 /* --- Hát chào mở đầu: màn chiếu phát video YouTube khi cô bấm Phát; máy các con hiện lời để hát và làm động tác theo --- */
@@ -746,7 +746,7 @@ const PRAISE = {
   pairSee: ['Con đoán đúng cùng các bạn rồi!'],
   lopSay: ['Cô giáo nhỏ nói hay ghê, các bạn hiểu rồi!', 'Con nói rõ, cả lớp hiểu con rồi!'],
   lopHear: ['Con hiểu cô giáo nhỏ rồi đó!', 'Con lắng nghe bạn rất chăm!'],
-  boss: ['Cả lớp cùng nhau thắng Rồng Lửa rồi!'],
+  boss: ['Giỏi quá!'],
   xep: ['Con nhớ truyện giỏi ghê!', 'Con xếp tranh đúng hết rồi!']
 };
 let lastPraise = '';

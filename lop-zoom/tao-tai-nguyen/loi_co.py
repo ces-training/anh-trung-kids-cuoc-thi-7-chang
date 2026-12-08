@@ -53,9 +53,9 @@ BI = {
     'p7b': ('Listen again, then tap the right picture.', '再听一遍，然后点一下对的图片。', 'Zài tīng yí biàn, ránhòu diǎn yíxià duì de túpiàn.'),
     'p7c': ('Yes! Let\'s say it together.', '对啦！我们一起说。', 'Duì la! Wǒmen yìqǐ shuō.'),
     'p7d': ('Who wants to read to the class?', '谁想读给大家听？', 'Shéi xiǎng dú gěi dàjiā tīng?'),
-    'p8a': ('The Fire Dragon is here! Let\'s beat it together!', '火龙来啦！我们一起打败它！', 'Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!'),
+    'p8a': ('The moles are popping up! Let\'s whack them together!', '地鼠冒出来啦！我们一起打地鼠！', 'Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!'),
     'p8b': ('Listen carefully and choose fast!', '仔细听，快点选！', 'Zǐxì tīng, kuàidiǎn xuǎn!'),
-    'p8c': ('The dragon is angry! Pull it back together!', '火龙生气啦！我们一起拉住它！', 'Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!'),
+    'p8c': ('The moles are coming out faster! Keep going!', '地鼠冒出来得更快啦！加油！', 'Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!'),
     'p8d': ('Time\'s up! We won! Clap your hands!', '时间到了！我们赢啦！拍拍手！', 'Shíjiān dào le! Wǒmen yíng la! Pāipai shǒu!'),
     'p9a': ('Sit nicely. Let\'s listen to a story.', '坐好。我们来听故事。', 'Zuò hǎo. Wǒmen lái tīng gùshi.'),
     'p9b': ('Put the pictures in order.', '把图片按顺序排好。', 'Bǎ túpiàn àn shùnxù pái hǎo.'),
@@ -96,7 +96,7 @@ BI = {
     'k_n2': ('[name], you did it!', '[name]，你做到了！', '[name], nǐ zuòdào le!'),
 }
 
-PHASE_ID = {'🚪': 'cho', '🎵': 'hat', '🎡': 'intro', '🗣️': 'noi', '⚡': 'on', '✈️': 'tone', '📖': 'dtc', '🐉': 'boss', '🧩': 'xep', '🔁': 'cn', '🏅': 'badge'}
+PHASE_ID = {'🚪': 'cho', '🎵': 'hat', '🎡': 'intro', '🗣️': 'noi', '⚡': 'on', '✈️': 'tone', '📖': 'dtc', '🔨': 'boss', '🧩': 'xep', '🔁': 'cn', '🏅': 'badge'}
 
 BA_ME_CHO = 'Ba mẹ giúp con bật loa nhé. Máy thứ hai mở trang lớp, con gõ tên con vào. Khi cô nói thì con tắt mic nhé, đến lượt con nói cô sẽ mời.'
 BA_ME_BOSS = 'Ba mẹ tắt tiếng Zoom của con giúp cô nhé.'

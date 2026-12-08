@@ -398,9 +398,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -426,9 +426,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },
@@ -1242,9 +1242,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -1270,9 +1270,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },
@@ -2076,9 +2076,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -2104,9 +2104,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },
@@ -2910,9 +2910,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -2938,9 +2938,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },
@@ -3744,9 +3744,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -3772,9 +3772,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },
@@ -4578,9 +4578,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The Fire Dragon is here! Let's beat it together!",
-      "zh": "火龙来啦！我们一起打败它！",
-      "py": "Huǒlóng lái la! Wǒmen yìqǐ dǎbài tā!"
+      "en": "The moles are popping up! Let's whack them together!",
+      "zh": "地鼠冒出来啦！我们一起打地鼠！",
+      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
      }
     ]
    },
@@ -4606,9 +4606,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The dragon is angry! Pull it back together!",
-      "zh": "火龙生气啦！我们一起拉住它！",
-      "py": "Huǒlóng shēngqì la! Wǒmen yìqǐ lāzhù tā!"
+      "en": "The moles are coming out faster! Keep going!",
+      "zh": "地鼠冒出来得更快啦！加油！",
+      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
      }
     ]
    },

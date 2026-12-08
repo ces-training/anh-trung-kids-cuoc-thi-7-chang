@@ -1,7 +1,7 @@
 /* Lớp Zoom – "Chơi bằng đầu": con quay đầu sang trái / phải hoặc ngửa đầu lên để chọn 1 trong 3 tranh.
    Dùng camera trước của máy web và MediaPipe Face Landmarker (Apache-2.0, để sẵn trong vendor/mediapipe).
    Hình ảnh camera chỉ xử lý ngay trên máy, không ghi lại, không gửi đi đâu.
-   Áp dụng cho mọi câu chọn 1 trong 3 tranh: Ôn nhanh, Đôi bạn, Cô giáo nhỏ, Đấu Rồng Lửa. Chạm tranh vẫn dùng được như cũ.
+   Áp dụng cho mọi câu chọn 1 trong 3 tranh: Ôn nhanh, Đôi bạn, Cô giáo nhỏ, Đập chuột. Chạm tranh vẫn dùng được như cũ.
    Thử không cần camera: thêm ?headsim=1 (phím ← → ↑ thay cho quay đầu). */
 
 const HEAD_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';

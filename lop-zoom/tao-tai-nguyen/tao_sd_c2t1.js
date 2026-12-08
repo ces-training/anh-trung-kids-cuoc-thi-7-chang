@@ -112,10 +112,10 @@ const INTRO = {
   tip: 'Mỗi lượt cô quay chọn một bạn. Bạn được chọn <b>đóng vai Xiaomei</b>: cả lớp hỏi "<b>' + I1[0].en + '</b>" / <b class="zh">' + I1[0].zh + '</b> (hoặc hỏi về người trong ảnh "<b>' + I2[0].en + '</b>" / <b class="zh">' + I2[0].zh + '</b>), bạn trả lời như Xiaomei: <b>' + I1[1].en + '</b> / <b class="zh">' + I1[1].zh + '</b> (hoặc <b>' + I2[1].en + '</b> / <b class="zh">' + I2[1].zh + '</b>). Bạn nói được thì cô mời nói thêm tuổi thật của mình, nói tiếng nào cũng khen. Nên xen kẽ hai nút. Không sửa lỗi riêng, chưa nói được thì cả lớp nói cùng bạn.'
 };
 
-/* ---------- Rồng Lửa: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
+/* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
    Anh, chị, em gái, em trai là tranh ảnh trong album nên mỗi người được hỏi trong một nhóm riêng, chung với các tranh nhân vật đứng, không đặt hai tranh album chung một câu. ---------- */
 const BOSS = {
-  story: '⚔️ Rồng Lửa nghịch ngợm làm rối tung bữa tiệc sinh nhật và tấm ảnh gia đình! Cả lớp tiếp sức cho anh hùng Bông nhé!',
+  story: '🔨 Chuột nghịch ngợm chui ra làm rối tung bữa tiệc sinh nhật và tấm ảnh gia đình! Cả lớp cùng đập chuột nào!',
   cats: {
     people: ['grandpa', 'grandma', 'mother', 'girl', 'baby'],
     things: ['ten', 'eight', 'number', 'photo', 'family'],
