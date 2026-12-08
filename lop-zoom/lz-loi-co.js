@@ -398,9 +398,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -422,13 +422,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },
@@ -1242,9 +1253,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -1266,13 +1277,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },
@@ -2076,9 +2098,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -2100,13 +2122,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },
@@ -2910,9 +2943,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -2934,13 +2967,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },
@@ -3744,9 +3788,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -3768,13 +3812,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },
@@ -4578,9 +4633,9 @@ const LOI_CO = {
     "nt": "",
     "say": [
      {
-      "en": "The moles are popping up! Let's whack them together!",
-      "zh": "地鼠冒出来啦！我们一起打地鼠！",
-      "py": "Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!"
+      "en": "Look! A giant mole! Let's beat it together!",
+      "zh": "看！好大的地鼠！我们一起打它！",
+      "py": "Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!"
      }
     ]
    },
@@ -4602,13 +4657,24 @@ const LOI_CO = {
     ]
    },
    {
-    "lb": "Giữa trận",
+    "lb": "Chuột nổi giận (sắp thua)",
     "nt": "",
     "say": [
      {
-      "en": "The moles are coming out faster! Keep going!",
-      "zh": "地鼠冒出来得更快啦！加油！",
-      "py": "Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!"
+      "en": "Oh no! The mole is angry! Keep going!",
+      "zh": "糟糕！地鼠生气了！加油！",
+      "py": "Zāogāo! Dìshǔ shēngqì le! Jiāyóu!"
+     }
+    ]
+   },
+   {
+    "lb": "Búa Vàng (cả lớp bứt phá)",
+    "nt": "",
+    "say": [
+     {
+      "en": "Golden hammer! We can win!",
+      "zh": "金锤子来啦！我们能赢！",
+      "py": "Jīn chuízi lái la! Wǒmen néng yíng!"
      }
     ]
    },

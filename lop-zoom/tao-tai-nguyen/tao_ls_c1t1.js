@@ -116,7 +116,7 @@ const INTRO = {
    cum: good morning, good night, Let's go! hỏi trong nhóm riêng (không có daddy, vì tranh Let's go! có ba của Bông).
    sents2: chỉ để hỏi "Goodbye, all!" (tranh cô hươu), không có tranh "Hello, teacher!" (cũng có cô hươu) để con khỏi lẫn. ---------- */
 const BOSS = {
-  story: '🔨 Chuột nghịch ngợm chui ra làm lẫn lộn lời chào của Bông! Cả lớp cùng đập chuột nào!',
+  story: '🐭 Chuột khổng lồ chui lên làm lẫn lộn lời chào của Bông! Cả lớp cùng đập để biến chuột thành quả trứng nhé!',
   cats: {
     words: ['mommy', 'daddy', 'kitten', 'puppy', 'teacher', 'goodbye', 'hello', 'friend'],
     cum: ['gm', 'gn', 'lg', 'hello', 'goodbye'],

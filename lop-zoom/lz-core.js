@@ -543,7 +543,7 @@ function energy(room) {
   const pxs = [];
   Object.values(room.marks || {}).forEach(m => Object.keys((m && m.px) || {}).forEach(q => pxs.push(q)));
   const all = new Set(qids.concat(pxs));
-  all.forEach(q => { if (!/^(on|tone|pair|lop|xep)_/.test(q)) return; /* trận Đập chuột có thanh sao riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
+  all.forEach(q => { if (!/^(on|tone|pair|lop|xep)_/.test(q)) return; /* trận Đập chuột khổng lồ có thanh kéo co riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
   const goal = n * 16;
   const st = room.state || {};
   const pct = st.ph === 'badge' ? 100 : Math.min(100, Math.round(good / goal * 100));
@@ -568,11 +568,12 @@ function lopTurns(seats) {
   return seats.map((s, j) => ({ a: s.id, k: (6 + j * 5) % PAIR_POOL.length, l: j % 2 ? 'zh' : 'en' }));
 }
 
-/* ======================= Cả lớp đập chuột =======================
+/* ======================= Cả lớp đập chuột khổng lồ =======================
    Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình (không chờ cô, không chờ bạn): chạm đúng chú chuột cầm đúng tranh = +1 cho cả lớp.
-   Thanh sao (prog) đầy dần theo sức cả lớp; giữa trận có "giờ cao điểm" (surge) chuột ùa ra. Hết giờ cả lớp thắng.
+   Cả lớp cùng đánh MỘT chú chuột khổng lồ: thanh kéo co (pos) giữa "Cả lớp" và "Chuột khổng lồ"; giữa trận chuột nổi giận (surge),
+   cả lớp sắp thua, rồi Búa Vàng giúp cả lớp bứt phá; hết giờ cả lớp thắng và chuột khổng lồ biến thành quả trứng (giống Đấu Rồng cũ).
    Không bảng xếp hạng: chỉ có sức mạnh chung. Hình và âm thanh ở lz-boss.js. */
-let BOSS = { name: 'Đập chuột', story: '🔨 Chuột nghịch ngợm chui ra phá bữa tiệc sinh nhật! Cả lớp cùng đập chuột nào!' };
+let BOSS = { name: 'Đập chuột', story: '🐭 Chuột khổng lồ chui lên phá bữa tiệc sinh nhật! Cả lớp cùng đập để biến chuột thành quả trứng nhé!' };
 let BOSS_WORDS = ['name', 'you', 'one', 'two', 'three', 'four', 'five', 'six'];
 let BOSS_PHRASES = ['wyn', 'mna', 'hoy', 'i5', 'i6', 'n123', 'ntm'];
 let BOSS_ITEMS = (() => {
@@ -600,14 +601,14 @@ function bossInfo(room) {
   /* bé chỉ có 1 máy: con trả lời trên Zoom, cô bấm "⚡ +1" (marks/<chỗ>/bx/<lượt>_<n> = thời điểm) */
   Object.entries(room.marks || {}).forEach(([seat, m]) => Object.entries((m && m.bx) || {}).forEach(([k, at]) => { if (k.indexOf((b.run || 0) + '_') === 0 && at) { H++; hits.push([at, seat]); } }));
   const n = Math.max(1, players.size, buildSeats(room.players).filter(s => s.ok && s.on).length);
-  /* pos/surge: kịch bản trận ("giờ cao điểm" quanh 62% thời gian) cộng nhịp trả lời của cả lớp trong 6 giây gần nhất.
-     Đập chuột chỉ dùng surge (giờ cao điểm) và prog (thanh sao); pos giữ lại cho tương thích. */
+  /* pos/surge: kịch bản trận (chuột nổi giận, cả lớp sắp thua quanh 62% thời gian, rồi bứt phá) cộng nhịp trả lời của cả lớp trong 6 giây gần nhất.
+     Chuột khổng lồ dùng pos (thanh kéo co, cỡ chuột), surge (nổi giận) và t (Búa Vàng, thắng); prog giữ lại cho báo cáo/tương thích. */
   const now = DB.now(), win = Math.max(2000, Math.min(6000, el));
   const recent = hits.filter(h => h[0] > now - win).length / n / (win / 1000);   // câu đúng mỗi giây của mỗi bạn
   const push = 22 * (Math.tanh(recent * 7) - 0.5);                               // nhịp chuẩn: 1 câu đúng / 7 giây / bạn
   const bump = Math.exp(-Math.pow((t - 0.62) / 0.11, 2));
   let pos = 50 + 10 * t - 35 * bump + (t > 0.85 ? (t - 0.85) / 0.15 * 30 : 0) + push;
-  const prog = H / Math.max(8, n * (T / 1000) / 7 * 0.7);   // sức mạnh cả lớp so với mức dự kiến khi hết giờ (thanh sao đầy theo số này)
+  const prog = H / Math.max(8, n * (T / 1000) / 7 * 0.7);   // sức mạnh cả lớp so với mức dự kiến khi hết giờ (giữ lại cho báo cáo)
   const done = !!b.end || t >= 1;
   pos = done ? 100 : Math.max(8, Math.min(92, pos));
   return { pre: false, run: b.run || 0, t, H, prog, pos, surge: !done && bump > 0.35, done, left: Math.max(0, T - el), hits: hits.sort((x, y) => x[0] - y[0]) };

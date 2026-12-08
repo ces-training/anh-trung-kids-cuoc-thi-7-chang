@@ -115,7 +115,7 @@ const INTRO = {
 /* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
    Anh, chị, em gái, em trai là tranh ảnh trong album nên mỗi người được hỏi trong một nhóm riêng, chung với các tranh nhân vật đứng, không đặt hai tranh album chung một câu. ---------- */
 const BOSS = {
-  story: '🔨 Chuột nghịch ngợm chui ra làm rối tung bữa tiệc sinh nhật và tấm ảnh gia đình! Cả lớp cùng đập chuột nào!',
+  story: '🐭 Chuột khổng lồ chui lên làm rối tung bữa tiệc sinh nhật và tấm ảnh gia đình! Cả lớp cùng đập để biến chuột thành quả trứng nhé!',
   cats: {
     people: ['grandpa', 'grandma', 'mother', 'girl', 'baby'],
     things: ['ten', 'eight', 'number', 'photo', 'family'],

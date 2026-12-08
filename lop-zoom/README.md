@@ -1,6 +1,8 @@
 # Lớp Zoom cùng cô · Cuộc thi Anh – Trung – Kids mùa 3
 
 Buổi Zoom 40 phút, nhóm tối đa 8 bé, 11 phần: Chờ vào lớp · Hát chào · Chào bạn mới (bạn đóng vai cô giáo) · Nói theo cô · Ôn nhanh · Máy bay thanh điệu · Đọc theo cô · Đập chuột · Nghe truyện xếp tranh · Cô nói con nói tiếng kia · Huy hiệu.
+**Đập chuột** = cả lớp cùng đánh một chú **chuột khổng lồ** (thanh kéo co, chuột nổi giận, cả lớp sắp thua, Búa Vàng bứt phá, thắng thì chuột biến thành quả trứng). Nhạc nền tự tạo bằng Web Audio, phát ở màn chiếu của cô (máy bé chỉ có tiếng "bốp" ngắn); hình vẽ SVG/CSS ở `lz-boss.js` + `lz.css`.
+
 Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt đầu chiếu") lên Zoom; các con vào `index.html` bằng mã phòng 4 số trên máy thứ hai.
 
 ## Link (https://ces-training.github.io/anh-trung-kids-cuoc-thi-7-chang/lop-zoom/)

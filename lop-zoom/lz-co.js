@@ -585,14 +585,14 @@ const CTL = {
     html: st => {
       const b = st.boss || {}, info = bossInfo(room), dur = (b.dur || 120000) / 1000;
       const state = info.pre ? 'pre' : info.done ? 'done' : 'run';
-      return `<h2>🔨 Cả lớp đập chuột (tự chơi)</h2>
-        <p>Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình, câu nọ nối câu kia: ba chú chuột cầm ba tranh, con nghe rồi đập đúng chú chuột cầm đúng tranh. Mỗi câu đúng +1 🔨 cho cả lớp, màn chiếu hiện chuột cầm mặt bé vừa đập trúng. Giữa trận có "giờ cao điểm" chuột ùa ra, nhạc nhanh hơn; hết giờ cả lớp thắng. Câu hỏi, sao thưởng và báo cáo kết quả vẫn tính như các buổi trước.</p>
-        <p class="tip">Trước khi bắt đầu: bấm <b>Tắt tiếng tất cả</b> trên Zoom/Meet. Trong trận các con nghe câu hỏi trên máy mình, cô không cần nói. Máy bé chỉ có tiếng "bốp" rất ngắn; nhạc và tiếng chuột chỉ ở màn chiếu.</p>
+      return `<h2>🔨 Cả lớp đập chuột khổng lồ (tự chơi)</h2>
+        <p>Mỗi bạn tự trả lời câu hỏi ngẫu nhiên trên máy mình, câu nọ nối câu kia: ba chú chuột cầm ba tranh, con nghe rồi đập đúng chú chuột cầm đúng tranh. Mỗi câu đúng là một búa +1 🔨 của cả lớp đánh <b>chuột khổng lồ</b>: màn chiếu hiện búa mang mặt bé vừa đập trúng. Giữa trận chuột nổi giận, cả lớp <b>sắp thua</b> (nhạc dồn dập, màn đỏ), rồi <b>Búa Vàng</b> xuất hiện giúp cả lớp bứt phá; hết giờ cả lớp thắng và chuột khổng lồ <b>biến thành quả trứng</b>. Câu hỏi, sao thưởng và báo cáo kết quả vẫn tính như các buổi trước.</p>
+        <p class="tip">Trước khi bắt đầu: bấm <b>Tắt tiếng tất cả</b> trên Zoom/Meet. Trong trận các con nghe câu hỏi trên máy mình, cô không cần nói. Nhạc nền và tiếng đập chạy ở <b>màn chiếu</b> (chia sẻ kèm âm thanh; nếu thấy nút vàng "🔊 Bấm để bật nhạc" thì bấm một lần). Máy bé chỉ có tiếng "bốp" rất ngắn; muốn máy bé cũng có nhạc thì bỏ chọn "Tiếng chỉ phát ở máy cô" ở thẻ Chờ vào lớp.</p>
         ${state === 'pre' ? `<p>Thời gian: ${[90, 120, 150, 180].map(x => `<button class="btn ${x === dur ? 'y' : 'ghost'} sm" data-dur="${x}">${x < 120 ? x + ' giây' : (x / 60) + ' phút'}</button>`).join(' ')}</p>
           <div class="ctl"><button class="btn red" id="bst">🔨 Bắt đầu trận đập chuột</button></div>`
-        : state === 'run' ? `<p class="bigtxt">🔨 ${info.H} · còn ${Math.ceil(info.left / 1000)} giây${info.surge ? ' · ⚠️ giờ cao điểm' : ''}</p>
+        : state === 'run' ? `<p class="bigtxt">🔨 ${info.H} · còn ${Math.ceil(info.left / 1000)} giây${info.surge ? (info.t >= 0.55 ? ' · 😱 cả lớp sắp thua' : ' · ⚠️ chuột nổi giận') : info.t > 0.733 && info.t < 0.85 ? ' · ✨ Búa Vàng' : ''}</p>
           <div class="ctl"><button class="btn ghost" id="ben">🏁 Kết thúc ngay (cả lớp thắng)</button></div>`
-        : `<p class="bigtxt">🎉 Cả lớp thắng với 🔨 ${info.H}</p>`}
+        : `<p class="bigtxt">🎉 Cả lớp thắng với 🔨 ${info.H}, chuột khổng lồ biến thành quả trứng</p>`}
         <div class="ctl">${state !== 'pre' ? '<button class="btn ghost" id="bre">↺ Chơi lại</button>' : ''}<button class="btn" id="nx">Tiếp: Nghe truyện, xếp tranh ▶</button></div>`;
     },
     bind(st) {

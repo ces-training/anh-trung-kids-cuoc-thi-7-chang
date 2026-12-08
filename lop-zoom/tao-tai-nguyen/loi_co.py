@@ -53,9 +53,10 @@ BI = {
     'p7b': ('Listen again, then tap the right picture.', '再听一遍，然后点一下对的图片。', 'Zài tīng yí biàn, ránhòu diǎn yíxià duì de túpiàn.'),
     'p7c': ('Yes! Let\'s say it together.', '对啦！我们一起说。', 'Duì la! Wǒmen yìqǐ shuō.'),
     'p7d': ('Who wants to read to the class?', '谁想读给大家听？', 'Shéi xiǎng dú gěi dàjiā tīng?'),
-    'p8a': ('The moles are popping up! Let\'s whack them together!', '地鼠冒出来啦！我们一起打地鼠！', 'Dìshǔ mào chūlai la! Wǒmen yìqǐ dǎ dìshǔ!'),
+    'p8a': ('Look! A giant mole! Let\'s beat it together!', '看！好大的地鼠！我们一起打它！', 'Kàn! Hǎo dà de dìshǔ! Wǒmen yìqǐ dǎ tā!'),
     'p8b': ('Listen carefully and choose fast!', '仔细听，快点选！', 'Zǐxì tīng, kuàidiǎn xuǎn!'),
-    'p8c': ('The moles are coming out faster! Keep going!', '地鼠冒出来得更快啦！加油！', 'Dìshǔ mào chūlai de gèng kuài la! Jiāyóu!'),
+    'p8c': ('Oh no! The mole is angry! Keep going!', '糟糕！地鼠生气了！加油！', 'Zāogāo! Dìshǔ shēngqì le! Jiāyóu!'),
+    'p8e': ('Golden hammer! We can win!', '金锤子来啦！我们能赢！', 'Jīn chuízi lái la! Wǒmen néng yíng!'),
     'p8d': ('Time\'s up! We won! Clap your hands!', '时间到了！我们赢啦！拍拍手！', 'Shíjiān dào le! Wǒmen yíng la! Pāipai shǒu!'),
     'p9a': ('Sit nicely. Let\'s listen to a story.', '坐好。我们来听故事。', 'Zuò hǎo. Wǒmen lái tīng gùshi.'),
     'p9b': ('Put the pictures in order.', '把图片按顺序排好。', 'Bǎ túpiàn àn shùnxù pái hǎo.'),
@@ -184,7 +185,8 @@ def build(key, D, c2=False, p11c=None):
     add('boss', 'Bắt đầu', ['p8a'])
     add('boss', 'Với ba mẹ (tiếng Việt)', vi=BA_ME_BOSS)
     add('boss', 'Với các con', ['p8b'])
-    add('boss', 'Giữa trận', ['p8c'])
+    add('boss', 'Chuột nổi giận (sắp thua)', ['p8c'])
+    add('boss', 'Búa Vàng (cả lớp bứt phá)', ['p8e'])
     add('boss', 'Hết giờ', ['p8d'])
     add('xep', 'Nghe truyện', ['p9a'])
     add('xep', 'Xếp tranh', ['p9b'])

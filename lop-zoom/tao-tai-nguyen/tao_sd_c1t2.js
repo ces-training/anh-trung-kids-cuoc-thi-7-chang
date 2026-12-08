@@ -115,7 +115,7 @@ const INTRO = {
 /* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm).
    Bốn chiếc bánh (two, five, six, birthday) và các khuôn mặt cận cảnh (eye, mouth, happy, wow) mỗi cái nằm ở một nhóm riêng. ---------- */
 const BOSS = {
-  story: '🔨 Chuột nghịch ngợm chui ra phá bữa tiệc sinh nhật của Vũ! Cả lớp cùng đập chuột nào!',
+  story: '🐭 Chuột khổng lồ chui lên phá bữa tiệc sinh nhật của Vũ! Cả lớp cùng đập để biến chuột thành quả trứng nhé!',
   cats: {
     a: ['foot', 'ear', 'puppy', 'friend', 'stamp', 'clap'],
     b: ['small', 'eye', 'sorry', 'name', 'nine'],

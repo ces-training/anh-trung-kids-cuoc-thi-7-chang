@@ -107,7 +107,7 @@ const INTRO = {
 
 /* ---------- Đập chuột: các nhóm chỉ gồm tranh khác hẳn nhau (3 đáp án rút ngẫu nhiên trong nhóm) ---------- */
 const BOSS = {
-  story: '🔨 Chuột nghịch ngợm chui ra làm rối tung lời chào ở trường và các bộ phận cơ thể! Cả lớp cùng đập chuột nào!',
+  story: '🐭 Chuột khổng lồ chui lên làm rối tung lời chào ở trường và các bộ phận cơ thể! Cả lớp cùng đập để biến chuột thành quả trứng nhé!',
   cats: {
     faces: ['head', 'eyes', 'nose', 'mouth', 'ears', 'hair', 'finger', 'shoulder'],
     legs: ['knee', 'feet', 'arm', 'head', 'nose', 'ears'],

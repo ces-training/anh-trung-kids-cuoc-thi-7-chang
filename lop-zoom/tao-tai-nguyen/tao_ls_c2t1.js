@@ -110,7 +110,7 @@ const INTRO = {
    Hai thẻ chữ he và she nằm ở hai nhóm khác nhau để khi con nghe tiếng Trung (cùng đọc tā) không có câu nào chứa cả hai.
    Hai chiếc bánh: one ở nhóm words, two ở nhóm nums, không bao giờ chung một câu hỏi. ---------- */
 const BOSS = {
-  story: '🔨 Chuột nghịch ngợm chui ra làm lẫn lộn tên và người thân trong nhà Bông! Cả lớp cùng đập chuột nào!',
+  story: '🐭 Chuột khổng lồ chui lên làm lẫn lộn tên và người thân trong nhà Bông! Cả lớp cùng đập để biến chuột thành quả trứng nhé!',
   cats: {
     words: ['grandpa', 'grandma', 'bbro', 'bsis', 'lsis', 'one'],
     nums: ['two', 'grandpa', 'bbro', 'lsis', 'grandma'],
