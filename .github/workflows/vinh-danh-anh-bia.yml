@@ -1,0 +1,63 @@
+# Ảnh bìa cho video Góc vinh danh (mùa 3)
+# Drive tự lấy khung hình đầu tiên làm ảnh bìa; video có đoạn mở đầu hiện dần thì ảnh bìa bị đỏ mờ.
+# Cách dùng: thêm một dòng "<mã tệp Drive> [giây]" vào cuoc-thi-mua-3/vinh-danh-anh/can-tao.txt rồi đẩy lên main.
+# Máy GitHub tải video (tệp phải để "bất kỳ ai có link"), cắt khung hình ở giây đó (mặc định 2.5),
+# làm ảnh 16:9 (ảnh dọc đặt giữa, hai bên là nền mờ của chính ảnh), lưu <mã>.webp và cập nhật danh-sach.js.
+name: Ảnh bìa video vinh danh
+
+on:
+  push:
+    branches: [main]
+    paths: ['cuoc-thi-mua-3/vinh-danh-anh/can-tao.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: vinh-danh-anh-bia
+
+jobs:
+  tao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Cắt ảnh bìa
+        run: |
+          set -u
+          D=cuoc-thi-mua-3/vinh-danh-anh
+          mkdir -p /tmp/v
+          while read -r id t _; do
+            id=$(printf '%s' "$id" | tr -d '\r')
+            [[ -z "$id" || "$id" == \#* ]] && continue
+            [[ "$id" =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "::warning::Bỏ qua dòng lạ: $id"; continue; }
+            t=$(printf '%s' "${t:-2.5}" | tr -d '\r')
+            if ! curl -sSL --fail --max-time 300 -o "/tmp/v/$id.mp4" \
+                 "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"; then
+              echo "::warning::Không tải được video $id"; continue
+            fi
+            if ! ffmpeg -v error -y -ss "$t" -i "/tmp/v/$id.mp4" -frames:v 1 -filter_complex \
+                 "[0:v]split[a][b];[a]scale=640:360:force_original_aspect_ratio=increase,crop=640:360,boxblur=20:2,eq=brightness=-0.08[bg];[b]scale=-2:360[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2" \
+                 -c:v libwebp -quality 82 "$D/$id.webp"; then
+              echo "::warning::Không cắt được ảnh $id"; continue
+            fi
+            echo "Đã tạo $id.webp (giây $t)"
+          done < "$D/can-tao.txt"
+          {
+            echo '/* Tự sinh bởi .github/workflows/vinh-danh-anh-bia.yml, không sửa tay. Mã video Drive -> phiên bản ảnh bìa. */'
+            printf 'window.VD3_ANH={'
+            for f in "$D"/*.webp; do
+              [ -e "$f" ] || continue
+              printf '"%s":"%s",' "$(basename "$f" .webp)" "$(sha1sum "$f" | cut -c1-8)"
+            done
+            echo '};'
+          } > "$D/danh-sach.js"
+      - name: Lưu vào kho
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add cuoc-thi-mua-3/vinh-danh-anh
+          if git diff --cached --quiet; then echo "Không có ảnh mới"; exit 0; fi
+          git commit -m "Góc vinh danh: ảnh bìa video (tự sinh từ can-tao.txt)"
+          git pull --rebase -q origin main && git push origin HEAD:main

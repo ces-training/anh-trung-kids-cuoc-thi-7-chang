@@ -12,6 +12,11 @@ function vd3Seen(){ try{ return JSON.parse(localStorage.getItem(VD3_KEY)||'[]');
 function vd3MarkSeen(id){ try{ const s=vd3Seen(); if(!s.includes(id)){ s.push(id); localStorage.setItem(VD3_KEY, JSON.stringify(s.slice(-400))); } }catch(e){} }
 function vd3IsNew(x){ return Date.now()-x.t < 7*864e5 && !vd3Seen().includes(x.id); }
 function vd3ChangNow(){ let k=1; for(let i=1;i<=CHANG_SO;i++) if(changDaMo(i)) k=i; return k; }
+/* ảnh bìa: ưu tiên ảnh cắt sẵn trong vinh-danh-anh/ (danh-sach.js), không có thì dùng ảnh bìa của Drive */
+function vd3Anh(id, w){
+  const m=(typeof window.VD3_ANH==='object' && window.VD3_ANH) || {};
+  return m[id] ? `vinh-danh-anh/${encodeURIComponent(id)}.webp?v=${m[id]}` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+}
 function vd3Date(t){ const d=new Date(t); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2); }
 
 async function vd3Load(force){
@@ -63,7 +68,7 @@ function vd3SideFill(){
   const list=all.slice(0,6);
   if(!list.length){ box.innerHTML=`<p class="vd3-sm">Cô sẽ đăng video các bạn làm bài tốt ở đây mỗi chặng. Con chăm làm bài để được lên Góc vinh danh nhé!</p>`; return; }
   box.innerHTML=list.map((x,i)=>`<button class="vd3-si${x.con?' me':''}" type="button" data-i="${i}">
-      <span class="vd3-sth" style="background-image:url('https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w400')"><i>▶</i>
+      <span class="vd3-sth" style="background-image:url('${vd3Anh(x.id,400)}')"><i>▶</i>
         ${x.con?'<em class="vd3-tag me">⭐ Của con</em>':vd3IsNew(x)?'<em class="vd3-tag">Mới</em>':''}</span>
       <b>${esc(x.ten)}</b><small>${esc(x.viec||'Bài làm thật giỏi')} · Chặng ${x.k} · ${vd3Date(x.t)}</small></button>`).join('')
     +(all.length>list.length?`<a class="vd3-more" href="#/vinh-danh">Xem tất cả ${all.length} video →</a>`:`<a class="vd3-more" href="#/vinh-danh">Mở Góc vinh danh →</a>`);
@@ -118,7 +123,7 @@ async function vd3Fill(r){
   const mine=list.filter(x=>x.con).length;
   card().innerHTML=`${mine?`<div class="xh-msg">🎉 Con có <b>${mine}</b> video được vinh danh ở chặng này!</div>`:''}
     <div class="vd3-grid">${list.map((x,i)=>`<button class="vd3-it${i===0?' big':''}${x.con?' me':''}" type="button" data-i="${i}" style="--d:${Math.min(i,12)*.05}s">
-      <span class="vd3-th" style="background-image:url('https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w480')"><i>▶</i>
+      <span class="vd3-th" style="background-image:url('${vd3Anh(x.id,480)}')"><i>▶</i>
         ${x.con?'<em class="vd3-tag me">⭐ Video của con</em>':vd3IsNew(x)?'<em class="vd3-tag">Mới</em>':''}</span>
       <span class="vd3-lb">${i===0?'<small>🌟 Video mới nhất</small>':''}<b>${esc(x.ten)}</b><small>${esc(x.viec||'Bài làm thật giỏi')} · ${vd3Date(x.t)}</small>${i===0?'<span class="vd3-go">▶ Xem video</span>':''}</span></button>`).join('')}</div>
     <div class="xh-meta">${list.length} video · <button class="xh-re" type="button" onclick="route()">↻ Tải lại</button></div>`;

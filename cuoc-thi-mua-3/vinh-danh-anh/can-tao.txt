@@ -1,0 +1,11 @@
+# Ảnh bìa video Góc vinh danh. Mỗi dòng: <mã tệp Drive> [giây lấy khung hình, mặc định 2.5]  # ghi chú
+# Đẩy tệp này lên main thì máy GitHub tự cắt ảnh (.github/workflows/vinh-danh-anh-bia.yml).
+# Chặng 1 · Recap chặng 1 (08/12/2026)
+1A0yBvj2VdOX1-7_vf302-nHvD020ybwo 2.5   # Tâm Di
+1CIGIn0HncOTBNVFlNU-U8mstwtjzn2g- 2.5   # Khôi Nguyên
+1faFQRjcEsoKtVqQDJnSByeawOVbQiZgG 2.5   # Minh Quân
+13JeZxg7CZR21P2Qmxo3tny06i3E8KQ5e 2.5   # Thảo Hân
+1gEbW_8uuauCwtn69qb1ydoK80-Yt_0Tj 2.5   # Bảo Hân
+1ZWHctRW2jm0wX_4mCSieCC3yOz20yr72 2.5   # Tuệ An
+10VbJvjzDftOBKR43gtIQe-03m-ZElPqi 2.5   # Bảo Uyên
+1MR3IsQE9ItNQBCwZ0-oRm0378UNkzHRb 2.5   # Trường Giang
