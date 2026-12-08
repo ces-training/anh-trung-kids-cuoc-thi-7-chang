@@ -14,7 +14,7 @@ const kidLink = () => location.href.replace(/co\.html.*$/, '');
 function homeScreen(msg) {
   const old = (lsGet('lz-co-rooms', []) || []).slice(0, 4);
   app.innerHTML = `<div class="wrap"><div class="card"><h2>Mở lớp Zoom</h2>
-    <p>Nhóm tối đa 8 bé, 40 phút. Cô chọn khoá của buổi học: <a href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener">📖 Hướng dẫn giáo viên</a></p>
+    <p>Buổi 40 phút, không giới hạn số bé trong phòng. Cô chọn khoá của buổi học: <a href="huong-dan.html?lop=${LZ_LOP}" target="_blank" rel="noopener">📖 Hướng dẫn giáo viên</a></p>
     ${msg ? `<p class="msg err">${esc(msg)}</p>` : ''}
     <h3 style="margin-top:14px">📅 Lịch đã đăng ký · cô chọn đúng khung giờ</h3>
     <div id="lichBox"><p class="small">Đang tải…</p></div>
