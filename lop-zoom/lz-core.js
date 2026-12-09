@@ -32,7 +32,14 @@ const LZ_LOPS = {
   'sd-c1t2': { ten: 'Seedling · Chặng 1 · Zoom 2', chude: 'Sinh nhật của Vũ – Tên, tuổi và The Body Show', khoa: 'canopy', vong: 1, nhan: 'Chặng 1 · Zoom 2', huy: 'Về đích' },
   'ls-c2t1': { ten: 'Little Seed · Chặng 2', chude: 'Sinh nhật của Bông – Ai đây?', khoa: 'seed', vong: 2, nhan: 'Chặng 2 · Zoom 1', huy: 'Cả nhà vui' },
   'sd-c2t1': { ten: 'Seedling · Chặng 2', chude: 'Sinh nhật của Vũ và ảnh gia đình', khoa: 'canopy', vong: 2, nhan: 'Chặng 2 · Zoom 1', huy: 'Gia đình nhỏ' },
+  /* BẢN RIÊNG khung mới (10/12/2026) của Chặng 1 · Zoom 2: cùng bài ngày 7–12, khung buổi theo hai skill Little Seed / Canopy
+     (Thẻ từ, Ghép thẻ cả lớp, Câu cá cả lớp, Gameshow MC Leo, Hộp quà bí mật, Show and Tell). Bản đã chốt ls-c1t2 / sd-c1t2 giữ nguyên.
+     phases: danh sách phần và phút của riêng bản này; tro: 'ca' = trận cả lớp là Câu cá (lz-ca.js) thay cho Đập chuột. */
+  'ls-c1t2b': { ten: 'Little Seed · Chặng 1 · Zoom 2 (bản mới)', chude: 'Sinh nhật của Bông – Câu cá, gameshow, Show and Tell', khoa: 'seed', vong: 1, nhan: 'Chặng 1 · Zoom 2', huy: 'Về đích', tro: 'ca', ban: 'b' },
+  'sd-c1t2b': { ten: 'Seedling · Chặng 1 · Zoom 2 (bản mới)', chude: 'Sinh nhật của Vũ – Câu cá, gameshow, The Body Show', khoa: 'canopy', vong: 1, nhan: 'Chặng 1 · Zoom 2', huy: 'Về đích', tro: 'ca', ban: 'b' },
 };
+/* mạch buổi của bản khung mới (ban: 'b'): [mã phần, phút] */
+const LZ_PH_B = [['cho', ''], ['hat', '0–2'], ['noi', '2–6'], ['ghep', '6–10'], ['boss', '10–13'], ['tone', '13–17'], ['xep', '17–21'], ['gs', '21–27'], ['hop', '27–31'], ['show', '31–38'], ['badge', '38–40']];
 const LZ_DEFAULT = 'ls-c1t1';
 const LZ_LOP = LZ_LOPS[QS.get('lop')] ? QS.get('lop') : LZ_DEFAULT;
 const LZ_CFG = LZ_LOPS[LZ_LOP];
@@ -349,6 +356,14 @@ const PHASES = [
   { id: 'cn',    n: 'Cô nói, con nói tiếng kia', m: '35–38', ic: '🔁' },
   { id: 'badge', n: 'Huy hiệu ' + (LZ_CFG.huy || 'Bứt phá'), m: '38–40', ic: '🏅' },
 ];
+/* Bản khung mới: thay danh sách phần (các khoá khác giữ nguyên PHASES ở trên) */
+if (LZ_CFG.ban === 'b') {
+  const old = PHASES.slice(), NEW = {
+    noi: { n: 'Thẻ từ: nói theo', ic: '🃏' }, ghep: { n: 'Ghép thẻ cả lớp', ic: '🔗' }, boss: { n: 'Câu cá cả lớp', ic: '🎣' },
+    xep: { n: 'Nghe truyện, xếp tranh', ic: '📖' }, gs: { n: 'Gameshow MC Leo', ic: '🎤' }, hop: { n: 'Hộp quà bí mật', ic: '🎁' }, show: { n: 'Show and Tell', ic: '🌟' } };
+  PHASES.length = 0;
+  LZ_PH_B.forEach(([id, m]) => PHASES.push(Object.assign({}, old.find(p => p.id === id) || { id }, NEW[id] || {}, { m })));
+}
 
 /* Giọng cô Hươu (Gemini TTS, giọng Sulafat) đã có sẵn ở web học. Câu chưa có file thì chỉ hiện chữ – cô nói trên Zoom.
    Danh sách câu cần thu thêm: lop-zoom/GIONG-CAN-THU.md. Thu xong thì thêm vào đây: "câu": "đường dẫn". */
@@ -543,7 +558,7 @@ function energy(room) {
   const pxs = [];
   Object.values(room.marks || {}).forEach(m => Object.keys((m && m.px) || {}).forEach(q => pxs.push(q)));
   const all = new Set(qids.concat(pxs));
-  all.forEach(q => { if (!/^(on|tone|pair|lop|xep)_/.test(q)) return; /* trận Đập chuột khổng lồ có thanh kéo co riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
+  all.forEach(q => { if (!/^(on|tone|pair|lop|xep|ghep|gs|hop)_/.test(q)) return; /* trận Đập chuột khổng lồ có thanh kéo co riêng */ seats.forEach(s => { const a = answerOf(room, s, q); if (a && a.ok) good++; }); });
   const goal = n * 16;
   const st = room.state || {};
   const pct = st.ph === 'badge' ? 100 : Math.min(100, Math.round(good / goal * 100));
@@ -573,6 +588,8 @@ function lopTurns(seats) {
    Cả lớp cùng đánh MỘT chú chuột khổng lồ: thanh kéo co (pos) giữa "Cả lớp" và "Chuột khổng lồ"; giữa trận chuột nổi giận (surge),
    cả lớp sắp thua, rồi Búa Vàng giúp cả lớp bứt phá; hết giờ cả lớp thắng và chuột khổng lồ biến thành quả trứng (giống Đấu Rồng cũ).
    Không bảng xếp hạng: chỉ có sức mạnh chung. Hình và âm thanh ở lz-boss.js. */
+/* phần riêng của bản khung mới (nạp ở lz-ls-c1t2b.js / lz-sd-c1t2b.js): ghép thẻ, gameshow, hộp quà bí mật, Show and Tell */
+let MATCH = [], GS = [], HOP = [], SHOW = null;
 let BOSS = { name: 'Đập chuột', story: '🐭 Chuột khổng lồ chui lên phá bữa tiệc sinh nhật! Cả lớp cùng đập để biến chuột thành quả trứng nhé!' };
 let BOSS_WORDS = ['name', 'you', 'one', 'two', 'three', 'four', 'five', 'six'];
 let BOSS_PHRASES = ['wyn', 'mna', 'hoy', 'i5', 'i6', 'n123', 'ntm'];
@@ -635,7 +652,8 @@ function seatStars(room, seat) {
   const qs = new Set(Object.keys(room.answers || {}));
   Object.values(room.marks || {}).forEach(x => Object.keys((x && x.px) || {}).forEach(q => qs.add(q)));
   let dung = 0; qs.forEach(q => { const a = answerOf(room, seat, q); if (a && a.ok && !a.xem) dung++; });
-  const intro = m.intro || {}, autoNoi = ['en', 'zh'].filter(l => intro[l]).length + Object.values(m.pd || {}).filter(v => v >= 1).length + Object.values(m.cn || {}).filter(v => v >= 1).length;
+  const intro = m.intro || {}, autoNoi = ['en', 'zh'].filter(l => intro[l]).length + Object.values(m.pd || {}).filter(v => v >= 1).length + Object.values(m.cn || {}).filter(v => v >= 1).length
+    + Object.values(m.show || {}).filter(v => v >= 1).length;   // Show and Tell (bản khung mới): mỗi tiếng con nói được +1
   const tay = +sc.tay || 0, noi = (+sc.noi || 0) + autoNoi, adj = +m.adj || 0;
   return { tay, dung, noi, adj, sao: Math.max(0, tay + dung + noi + adj) };
 }

@@ -161,7 +161,9 @@ if (LZ_LOP === '${cfg.id}') (function () {
   INTRO = ${J(INTROOUT)};
 
   BOSS = Object.assign({}, BOSS, { story: ${J(B.story)} });
-  BOSS_ITEMS = ${J(items)};
+  BOSS_ITEMS = ${J(items)};${cfg.extra ? `
+  /* bản buổi học riêng (khung khác): ghép thẻ, gameshow, hộp quà bí mật, Show and Tell */
+${Object.entries(cfg.extra).map(([k, v]) => `  ${k} = ${J(v)};`).join('\n')}` : ''}
 })();
 `;
   fs.writeFileSync(path.join(ZOOM, cfg.file), out);

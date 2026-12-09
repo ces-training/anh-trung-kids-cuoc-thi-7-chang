@@ -1,0 +1,141 @@
+/* Lớp Zoom – Câu cá cả lớp (bản khung mới ls-c1t2b / sd-c1t2b; hình và chuyển động ở lz-ca.js). Mọi lớp ở đây đều có tiền tố ca- hoặc nằm dưới .ca nên không đụng các khoá khác. */
+.gm.ca{background:#8FD3FF}
+.gm.ca .gm-msg{top:auto;bottom:3.5%}
+.mp.ca .gm-fig,.ca-fig{background:#8FD3FF}
+.ca-fig{overflow:hidden}
+.ca-fig .cf-b{fill:var(--fc,#FF8A3D)}.ca-fig .cf-t,.ca-fig .cf-f{fill:var(--fd,#D9601A)}
+/* trời, mặt trời, mây */
+.ca-sky{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(#86CEFA,#D4F1FF)}
+.ca-sun{position:absolute;right:6%;top:18%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#FFF6B0,#FFC72C 70%);box-shadow:0 0 30px 6px rgba(255,226,122,.8)}
+.ca-cl{position:absolute;height:13%;aspect-ratio:3;border-radius:999px;background:#fff;opacity:.92;animation:caCloud 40s linear infinite}
+.ca-cl::before{content:'';position:absolute;left:22%;top:-55%;width:42%;aspect-ratio:1;border-radius:50%;background:#fff}
+.ca-cl.c1{top:20%;left:8%}.ca-cl.c2{top:8%;left:62%;height:10%;animation-duration:55s;animation-delay:-20s}
+@keyframes caCloud{from{transform:translateX(-30vw)}to{transform:translateX(60vw)}}
+/* biển và sóng */
+.ca-sea{position:absolute;left:0;right:0;top:42%;bottom:0;background:linear-gradient(#4FC0F0,#1F86C9 55%,#13609E)}
+.ca-wv{position:absolute;left:-40px;right:-40px;top:-10px;height:20px;background:radial-gradient(circle at 10px -2px,transparent 11px,#4FC0F0 12px) repeat-x;background-size:20px 20px;animation:caWave 2.4s linear infinite}
+@keyframes caWave{to{transform:translateX(20px)}}
+/* cá trang trí bơi qua lại */
+.ca-deco span{position:absolute;top:var(--y);left:-12%;width:6%;z-index:2;animation:caSwimL var(--t) linear infinite var(--dl)}
+.ca-deco span.r{animation-name:caSwimR}.ca-deco span.r svg{transform:scaleX(-1)}
+.ca-deco svg,.ca-pile svg,.ca-jf>svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes caSwimL{from{left:108%}to{left:-12%}}
+@keyframes caSwimR{from{left:-12%}to{left:108%}}
+.anger .ca-deco span{opacity:.35}
+/* cá mập khổng lồ: chỉ hiện lúc nổi giận / sắp thua / lưới vàng; --sh: 0 xa thuyền – 1 sát thuyền */
+.ca-shark{position:absolute;top:49%;left:calc(-36% + var(--sh,0) * 47%);width:30%;z-index:3;opacity:0;pointer-events:none;transition:left 1.2s cubic-bezier(.3,1.2,.5,1),opacity .6s}
+.anger .ca-shark,.twist .ca-shark{opacity:1}
+.ca-shk{position:relative;animation:caShSwim 1.6s ease-in-out infinite}
+.sk-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.sk-b{fill:#7D9DB5}.sk-b2{fill:#5F7F98}.sk-x{display:none}
+.anger .ca-shk{animation-duration:.6s}
+.anger.crit .ca-shk{animation:caShBite .42s ease-in-out infinite}
+.dazed .sk-x{display:block}.dazed .sk-eye{display:none}
+.twist .ca-shk{animation:caShDizzy 1.6s ease-in-out infinite}
+.ca-dz,.ca-bite{display:none;position:absolute;pointer-events:none}
+.twist .ca-dz{display:block;left:76%;top:-18%;font-size:clamp(20px,3.4vw,48px);animation:spin 1.4s linear infinite}
+.anger.crit .ca-bite{display:block;right:-8%;top:8%;background:#E3262E;color:#fff;font-weight:800;border:3px solid #fff;border-radius:12px;padding:0 .4em;font-size:clamp(12px,2vw,28px);animation:pop .42s ease-in-out infinite alternate}
+@keyframes caShSwim{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6%) rotate(2deg)}}
+@keyframes caShBite{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(5%) rotate(-6deg)}}
+@keyframes caShDizzy{0%{transform:translateY(10%) rotate(8deg)}50%{transform:translateY(24%) rotate(-8deg)}100%{transform:translateY(10%) rotate(8deg)}}
+/* thuyền của cả lớp */
+.ca-boat{position:absolute;left:50%;top:14%;width:26%;aspect-ratio:300/220;transform:translateX(-50%);z-index:4}
+.ca-bob{position:absolute;inset:0;animation:caBoat 2.8s ease-in-out infinite;transform-origin:50% 80%}
+.ca-bob .cb{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ca-pile{position:absolute;left:8%;width:84%;bottom:40%;height:32%}
+.ca-pile span{position:absolute;left:var(--px);bottom:var(--py);width:22%;transform:rotate(var(--rot))}
+.ca-pile span.new{animation:caPileIn .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes caPileIn{from{transform:translateY(-80%) scale(.3) rotate(var(--rot));opacity:0}}
+@keyframes caBoat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(4%) rotate(2deg)}}
+.anger.crit .ca-bob{animation:caShake .3s ease-in-out infinite}
+@keyframes caShake{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateX(1%)}}
+.ca-bob.thud{animation:caThud .36s ease-out}
+@keyframes caThud{40%{transform:translateY(5%) scale(1.03)}}
+/* lưới: thả xuống nước dưới thuyền; lưới vàng lúc bứt phá */
+.ca-net{position:absolute;left:10%;right:10%;top:84%;height:62%;border-radius:0 0 50% 50%;border:3px solid rgba(255,255,255,.55);border-top:0;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 2px,transparent 2px 12px),repeating-linear-gradient(-45deg,rgba(255,255,255,.5) 0 2px,transparent 2px 12px);opacity:.75;z-index:-1}
+.anger.crit .ca-net{animation:caNet .3s ease-in-out infinite;border-color:rgba(227,38,46,.8)}
+@keyframes caNet{50%{transform:skewX(8deg) translateX(3%)}}
+.twist .ca-net{border-color:#FFC72C;background:repeating-linear-gradient(45deg,#FFD84D 0 3px,transparent 3px 12px),repeating-linear-gradient(-45deg,#FFD84D 0 3px,transparent 3px 12px);opacity:1;filter:drop-shadow(0 0 12px #FFC72C);animation:gmGlow .8s ease-in-out infinite alternate}
+.twist .ca-deco span{--fc:#FFC72C;--fd:#D9960A}
+/* thắng: thuyền đầy cá, bánh sinh nhật và bóng bay */
+.ca-party{position:absolute;left:50%;bottom:62%;transform:translateX(-50%) scale(0);font-size:clamp(28px,5.5vw,80px);line-height:1;z-index:5;white-space:nowrap}
+.ca-party i{position:absolute;bottom:60%;font-style:normal;font-size:.7em;animation:caBal 2s ease-in-out infinite}
+.ca-party i:first-of-type{left:-60%}.ca-party i:last-of-type{right:-60%;animation-delay:-.8s}
+.won .ca-party{animation:eggIn .9s .5s cubic-bezier(.3,1.6,.5,1) forwards}
+.won .ca-shark{opacity:0}
+@keyframes caBal{50%{transform:translateY(-14%) rotate(6deg)}}
+/* cá nhảy từ biển lên thuyền (có mặt bạn trả lời đúng) */
+.ca-hits{position:absolute;inset:0;z-index:7;pointer-events:none}
+.ca-jf{position:absolute;width:8%;transform:translate(-50%,-50%)}
+.ca-jf .gm-hf{top:-78%;width:64%}
+.ca-splash{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#fff;background:#1F86C9;border:3px solid #fff;border-radius:12px;padding:0 .4em;font-size:clamp(13px,2vw,30px);white-space:nowrap;animation:caSplash .9s ease-out forwards}
+@keyframes caSplash{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}25%{opacity:1;transform:translate(-50%,-80%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-150%) scale(.9)}}
+.ca-plus{background:#FFC72C!important;color:#6B3E00!important}
+.mp .ca-plus{font-size:15px}
+/* dải cá trên máy bé */
+.mp.ca .ca-sea{top:40%}
+.mp.ca .ca-boat{top:3%;width:21%}
+.mp.ca .ca-shark{width:24%;top:44%}
+.mp.ca .ca-deco span{width:9%}
+.mp.ca .ca-jf{width:12%}
+.mp.ca .ca-party{font-size:34px}
+.mp.ca .ca-sun{width:11%}
+/* sân câu cá trên máy bé: ba chú cá ngậm tranh */
+.pics.sea{--fw:min(27vw,150px);display:grid;grid-template-columns:repeat(3,var(--fw));justify-content:center;gap:10px;width:100%;max-width:none;position:relative;overflow:hidden;
+  padding:46px 10px 16px;border-radius:24px;border:4px solid #fff;background:linear-gradient(#86D6F8,#2F95D3 55%,#1B6FAE);box-shadow:var(--shadow)}
+.pics.sea::before{content:'';position:absolute;left:0;right:0;top:0;height:30px;background:linear-gradient(#5EC5F2,rgba(94,197,242,0));pointer-events:none}
+.pics.sea .pick{position:relative;display:block;width:100%;aspect-ratio:1/1;padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;z-index:1}
+.pics.sea .pick:active{transform:none}
+.pick.fish .cf-b{fill:var(--fc)}.pick.fish .cf-t,.pick.fish .cf-f{fill:var(--fd)}
+.f-sw{position:absolute;inset:0;display:block;transform:translateY(70%) scale(.6);opacity:0;transition:transform .55s cubic-bezier(.3,1.4,.5,1) var(--d,0s),opacity .3s var(--d,0s)}
+.pick.fish.show .f-sw{transform:none;opacity:1}
+.f-in{position:absolute;left:0;right:0;top:6%;bottom:6%;display:block;animation:caFish var(--bt,2.4s) ease-in-out infinite}
+.fk{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15))}
+.fk.r{transform:scaleX(-1)}
+.f-pic{position:absolute;left:47.5%;top:50%;width:48%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;padding:4%;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.fish.r .f-pic{left:52.5%}
+.f-pic img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#FFF9E8}
+@keyframes caFish{0%,100%{transform:translate(-3%,0) rotate(-3deg)}50%{transform:translate(3%,-5%) rotate(3deg)}}
+/* dây câu thả xuống, kéo cá lên */
+.f-line{position:absolute;left:50%;top:-60px;width:3px;height:0;margin-left:-1.5px;background:#3a2a1a;z-index:5;opacity:0;pointer-events:none}
+.f-line i{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-style:normal;font-size:22px;line-height:1}
+.fish.cast .f-line{opacity:1;height:calc(60px + 34%);transition:height .28s ease-in}
+.fish.hit .f-line{height:0;transition:height .55s ease-in .05s}
+.fish.hit .f-sw{transform:translateY(-150%) rotate(-14deg);opacity:0;transition:transform .6s cubic-bezier(.5,0,.8,.5) .05s,opacity .3s .4s}
+.fish.dodge .f-line{height:calc(40px + 12%);opacity:.5;transition:height .3s}
+.fish.dodge .f-sw{transform:translateX(-170%) rotate(-8deg);opacity:0;transition:transform .6s ease-in,opacity .5s ease-in}
+.fish.r.dodge .f-sw{transform:translateX(170%) rotate(8deg)}
+.fish.bye .f-sw{transform:translateY(90%);opacity:0;transition:transform .5s ease-in,opacity .4s}
+.fish.hint .f-pic{box-shadow:0 0 0 5px #FFE14A,0 0 22px #FFC72C,0 3px 0 rgba(0,0,0,.18)}
+.fish.hint .f-in{animation:caHint .46s ease-in-out 2}
+@keyframes caHint{50%{transform:translateY(-8%) scale(1.08)}}
+.f-bop{position:absolute;left:50%;top:12%;z-index:8;opacity:0;pointer-events:none;background:#FFC72C;color:#6B3E00;font-weight:800;border:3px solid #fff;border-radius:12px;padding:0 .4em;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.fish.hit .f-bop{animation:gmBop .8s ease-out forwards}
+.f-fx{position:absolute;left:50%;top:50%;width:0;height:0;z-index:6;pointer-events:none}
+.f-fx i{position:absolute;left:0;top:0;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.95);opacity:0;animation:caBub .9s ease-out var(--dl,0s) forwards}
+@keyframes caBub{0%{opacity:1;transform:translate(-50%,-50%) scale(var(--s))}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--s))}}
+.sea-b{position:absolute;bottom:-10px;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:caRise 4s ease-in infinite;pointer-events:none}
+.sea-b.b1{left:12%}.sea-b.b2{left:50%;animation-delay:-1.6s;width:7px;height:7px}.sea-b.b3{left:84%;animation-delay:-2.8s}
+@keyframes caRise{to{transform:translateY(-260px);opacity:0}}
+/* chọn bằng quay đầu */
+.pics.sea .pick[data-hd]::before{top:0;z-index:8}
+.pics.sea .pick.aim{border-color:transparent;box-shadow:none;transform:scale(calc(1 + .05 * var(--hold,0)))}
+.pics.sea .pick.aim .f-pic{box-shadow:0 0 0 calc(4px + 9px * var(--hold,0)) rgba(255,199,44,.8),0 3px 0 rgba(0,0,0,.18)}
+.pics.sea .pick.aim::after{bottom:3%;z-index:8}
+/* thế trận trên máy bé */
+.mp.anger .pics.sea{box-shadow:0 0 0 4px #FF7A2E,var(--shadow)}
+.mp.crit .pics.sea{box-shadow:0 0 0 5px #E3262E,var(--shadow)}
+.mp.twist .pics.sea{box-shadow:0 0 0 5px #FFC72C,0 0 26px #FFC72C,var(--shadow)}
+.mp.twist .pick.fish{--fc:#FFC72C!important;--fd:#D9960A!important}
+.mp.anger .f-in{animation-duration:1.1s}.mp.crit .f-in{animation-duration:.75s}
+@media (max-width:600px){.gm.ca .gm-msg{bottom:2%}}
+@media (max-width:520px) and (max-height:700px) and (orientation:portrait){
+  .mp.ca{gap:6px}.mp.ca .gm-fig{height:84px}.mp.ca .mp-msg{font-size:13px;padding:2px 8px}
+  .mp.ca .b-ask{min-height:46px}.mp.ca .b-say{font-size:20px;padding:4px 16px}.mp.ca .b-chu{font-size:52px}
+  .pics.sea{--fw:min(28vw,110px);padding-top:36px;padding-bottom:10px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .pics.sea{grid-column:2;grid-row:1/5;--fw:min(26vh,17vw);padding:34px 8px 8px;align-self:center}
+}
+@media (prefers-reduced-motion:reduce){.ca-cl,.ca-wv,.ca-deco span,.ca-shk,.ca-bob,.f-in,.sea-b{animation:none}}

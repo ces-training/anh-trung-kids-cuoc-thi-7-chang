@@ -18,6 +18,14 @@ Cô điều khiển ở `co.html`, chia sẻ màn chiếu (`co.html` → "Bắt 
 
 Mã khoá (`?lop=`): `ls-c1t1` = Little Seed · Chặng 1 · Zoom 1 (bài ngày 1–6), `sd-c1t1` = Seedling · Chặng 1 · Zoom 1, `ls-c1t2` = Little Seed · Chặng 1 · Zoom 2 (bài ngày 7–12, buổi kết chặng 1), `sd-c1t2` = Seedling · Chặng 1 · Zoom 2, `ls-c2t1` = Little Seed · Chặng 2 · Zoom 1 (bài ngày 15–20), `sd-c2t1` = Seedling · Chặng 2 · Zoom 1. Khai báo ở `LZ_LOPS` trong `lz-core.js`. Phòng nhớ khoá đã chọn (`state/lop`); mở bằng `co.html?mo=MÃ` mà không có `&lop=` thì vào khoá mặc định `ls-c1t1`, nên link của chặng 1 · Zoom 2 và chặng 2 luôn thêm `&lop=`.
 
+## Bản khung mới Chặng 1 · Zoom 2 (`ls-c1t2b`, `sd-c1t2b`, 10/12/2026)
+Bản riêng, chạy song song với bản đã chốt `ls-c1t2` / `sd-c1t2` (bản cũ không đổi). Cùng bài ngày 7–12, khung buổi theo hai skill Little Seed / Canopy:
+Hát chào → 🃏 Thẻ từ (nói theo) → 🔗 Ghép thẻ cả lớp (mỗi bé ghép 4 cặp thẻ chữ ↔ tranh, 4 vòng EN/中文) → 🎣 Câu cá cả lớp (thay Đập chuột: cá ngậm tranh, cá mập phá lưới, Lưới Vàng, thuyền đầy cá) → ✈️ Máy bay thanh điệu → 📖 Nghe truyện, xếp tranh → 🎤 Gameshow MC Leo (8 câu, đồng hồ 25 giây, 50:50, +15 giây, Câu hỏi vàng) → 🎁 Hộp quà bí mật (BRIDGE 1: nghe một tiếng, mở hộp tiếng kia) → 🌟 Show and Tell (quay chọn bạn, 5 bước câu mẫu, các bạn bấm 👏) → Huy hiệu.
+- Link cô: `co.html?mo=<mã phòng>&lop=ls-c1t2b` (hoặc `sd-c1t2b`); link có ghi `&lop=` thì phòng của cô đổi theo khoá đó, bé vào phòng tự theo. Thử một máy: `co.html?mock=1&lop=ls-c1t2b` + vài tab `index.html?mock=1`.
+- Tệp: `lz-ls-c1t2b.js`, `lz-sd-c1t2b.js` (sinh từ `tao-tai-nguyen/tao_ls_c1t2b.js`, `tao_sd_c1t2b.js`, kiểm bằng `kiem_b.js`), `lz-b.js` + `lz-b.css` (màn bé, màn chiếu các phần mới), `lz-ca.js` + `lz-ca.css` (Câu cá, chỉ bật khi khoá có `tro: 'ca'`), `lz-co-b.js` (màn cô các phần mới, nạp trước `lz-co.js`). Danh sách phần ở `LZ_PH_B` trong `lz-core.js` (khoá có `ban: 'b'`).
+- Dữ liệu: `answers/ghep_<vòng>_<thẻ>_<run>` (lần thử đầu), `ghepm_<vòng>_<run>` (số cặp đã ghép), `gs_<câu>_<run>`, `hop_<câu>_<run>`, `clap_<lượt>` (vỗ tay, không tính sao), `marks/<chỗ>/show/en|zh` (Show and Tell, +1 🎤 mỗi tiếng). Trận Câu cá giữ đúng dữ liệu của Đập chuột. Báo cáo thêm 5 cột ở CUỐI dòng (Ghép thẻ, Gameshow, Hộp quà, Show and Tell, Bản buổi học) nên tab "Lớp Zoom" không lệch cột.
+- Chưa có: lời "Cô nói" Anh/Trung cho các phần mới (cần tra từ điển và người rà), mục riêng trong trang hướng dẫn giáo viên (mẹo dẫn nằm ngay trên màn cô).
+
 ## Tệp
 - `lz-core.js` (khung dùng chung, mạch 40 phút), `lz-con.js` (màn bé và màn chiếu), `lz-co.js` (màn cô, báo cáo, gửi sao), `lz-head.js`, `lz-tay.js`, `lz-boss.js`, `lz.css`, `co.css`: bộ máy chép từ lớp Zoom của web lớp offline, đã đổi sang web cuộc thi (máy chủ Apps Script, khoá nhớ tên bé `lle3-kid`, nhãn, huy hiệu).
 - `lz-ls-c1t1.js`, `lz-sd-c1t1.js`, `lz-ls-c1t2.js`, `lz-sd-c1t2.js`, `lz-ls-c2t1.js`, `lz-sd-c2t1.js`: nội dung từng khoá. **Sinh tự động, đừng sửa tay.**

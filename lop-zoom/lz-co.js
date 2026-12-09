@@ -65,6 +65,8 @@ async function openFixed(code) {
       await DB.set(roomPath(code) + '/state', { ph: 'cho', run: 0, duyet: false, amCo: true, made: DB.now(), lop: LZ_LOP, ngay: today() });
     } catch (e) { return homeScreen('Chưa mở được phòng ' + code + '. Cô kiểm tra mạng rồi thử lại nhé.'); }
   }
+  /* cô mở lại phòng của mình bằng link ghi rõ khoá (&lop=…), khác khoá phòng đang nhớ (ví dụ đổi sang bản khung mới): phòng theo khoá cô chọn */
+  else if (QS.get('lop') === LZ_LOP) { try { const cur = await DB.get(roomPath(code) + '/state/lop'); if (cur && cur !== LZ_LOP) await DB.set(roomPath(code) + '/state/lop', LZ_LOP); } catch (e) { } }
   const list = (lsGet('lz-co-rooms', []) || []).filter(r => r.code !== code);
   list.unshift({ code, lop: LZ_LOP, d: new Date().toLocaleDateString('vi-VN') }); lsSet('lz-co-rooms', list.slice(0, 8));
   return openRoom(code);
@@ -126,11 +128,13 @@ function drawClass() {
     <div class="panel"><div class="timer" id="timer">00:00</div><div class="phases">${PHASES.map(p => `<button data-ph="${p.id}" class="${st.ph === p.id ? 'on' : ''}"><span>${p.ic}</span><span>${p.n}<small>${p.m ? 'phút ' + p.m : 'trước giờ học'}</small></span></button>`).join('')}</div></div>
     <div class="panel" id="ctl"></div>
     <div class="panel"><h3>Các bé (${seatsIn().length})${seatsAll().some(s => !s.ok) ? ` · <span style="color:var(--red)">${seatsAll().filter(s => !s.ok).length} bé chờ cô duyệt</span>` : ''}</h3><div class="kids" id="kids"></div></div></div>`;
-  $$('[data-ph]').forEach(b => b.onclick = () => goPhase(b.dataset.ph));
+  $$('[data-ph]').forEach(b => b.onclick = () => goPhase(b.dataset.ph, true));
   drawTimer();
-  if (st.ph === 'story') { goPhase('xep'); return; }   // phòng mở từ bản cũ
+  if (st.ph === 'story') { goPhase('xep', true); return; }   // phòng mở từ bản cũ
   const c = CTL[st.ph] || CTL.cho;
   $('#ctl').innerHTML = c.html(st);
+  /* bản khung mới: nút "Tiếp: …" / "Sang …" ghi tên phần kế tiếp theo danh sách phần của bản này */
+  if (LZ_CFG.ban === 'b') { const nx = PHASES[PHASES.findIndex(p => p.id === st.ph) + 1]; if (nx) $$('#ctl button').forEach(b => { const t = b.textContent.trim(); if (/^(Tiếp: |Sang )/.test(t) && /▶$/.test(t)) b.textContent = 'Tiếp: ' + nx.n + ' ▶'; }); }
   if (HEAD_PHASES.indexOf(st.ph) >= 0) {
     $('#ctl').insertAdjacentHTML('beforeend', `<label class="toggle" style="margin-top:10px"><input type="checkbox" id="hdIn" ${headAllowed(st) ? 'checked' : ''}> 🙆 Phần này các con chọn bằng cách quay đầu (máy đã bật camera; chạm vẫn được)</label>`);
     $('#hdIn').onchange = e => setState({ ['headIn/' + st.ph]: e.target.checked });
@@ -217,6 +221,7 @@ const BAR = [
   ['#cna', '👂 Hiện câu tiếng kia', 'y'], ['#cnn', 'Tiếp ▶', ''], ['#cnd', '⇄ Đổi chiều', 'ghost'], ['#dgo', '👉 Cho các con chọn tranh', 'y'], ['#dsay', '◀ Đọc theo lại', 'ghost'], ['#xgo', '🧩 Cho các con xếp tranh', 'y'], ['#xback', '◀ Nghe lại truyện', 'ghost'],
   ['#pbf', '⚡ Chữ tiếp', 'y'], ['#pbv1', 'Câu tiếp ▶', ''], ['#pbi1', 'Bài tiếp ▶', ''],
   ['#vdn', '🏆 Vinh danh ▶', 'y'], ['#vdp', '◀ Bạn trước', 'ghost'], ['#op', '🎁 Mở hộp quà', 'y'], ['#an', '👂 Nghe đáp án', 'y'], ['#nx', 'Tiếp ▶', ''], ['#kq', 'Xem kết quả', 'red']];
+if (typeof BAR_B !== 'undefined') BAR_B.forEach(b => BAR.push(b));   // nút thanh chia sẻ của bản khung mới
 /* nhãn nút quay theo khoá (Canopy: mẹ / ba, Vòng 3: he / she) */
 if (INTRO.lb) BAR.forEach(b => { if (/^\[data-spin/.test(b[0])) b[1] = '🎡 ' + (b[0].indexOf('dad') > 0 ? INTRO.lb[1] : INTRO.lb[0]) + (b[0].indexOf('zh') > 0 ? ' · 中文' : ' · EN'); });
 function drawBar(st) {
@@ -249,8 +254,10 @@ window.lzKey = e => {
 document.addEventListener('keydown', e => { if (!/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) window.lzKey(e); });
 
 /* chuyển phần */
-function goPhase(ph) {
+function goPhase(ph, direct) {
   const st = room.state || {};
+  /* bản khung mới: các nút "Tiếp" luôn sang phần kế tiếp trong danh sách phần của bản này (bấm thẳng ở cột trái thì đi đúng phần đó) */
+  if (LZ_CFG.ban === 'b' && !direct && ph !== 'hat') { const ids = PHASES.map(x => x.id), cur = ids.indexOf(st.ph); if (cur >= 0 && cur + 1 < ids.length) ph = ids[cur + 1]; }
   const p = { ph, step: 'ask', rp: 0 };
   if (!st.t0 && ph !== 'cho') p.t0 = DB.now();
   if (ph === 'on' || ph === 'tone' || ph === 'noi') p.i = 0;
@@ -266,6 +273,7 @@ function goPhase(ph) {
   if (ph === 'boss') { const b = st.boss || {}; p.boss = { run: b.t0 ? (b.run || 0) : (b.run || 0), dur: b.dur || 120000 }; }
   if (ph === 'lop') { const turns = lopTurns(onlineSeats()); p.lturns = turns; p.run = (st.run || 0) + 1; Object.assign(p, lopPatch(turns, 0, p.run)); }
   if (ph === 'pair') { const turns = pairTurns(onlineSeats()); p.turns = turns; p.run = (st.run || 0) + 1; Object.assign(p, pairPatch(turns, 0, p.run)); }
+  if (typeof PH_INIT !== 'undefined' && PH_INIT[ph]) Object.assign(p, PH_INIT[ph](st));   // phần riêng của bản khung mới (lz-co-b.js)
   setState(p);
 }
 /* bé đang có mặt: máy bé đang trực tuyến, hoặc chỗ cô tạo cho bé chỉ có 1 máy (cô bấm hộ) */
@@ -727,6 +735,8 @@ const CTL = {
 };
 /* l = 'en' | 'zh', có thể kèm '|dad' (Canopy: hỏi về nghề của ba thay vì của mẹ) */
 /* Nói theo cô – tự chạy: màn cô ước thời gian câu mẫu (đọc độ dài tệp tiếng) theo đúng công thức màn chiếu dùng, rồi sang câu tiếp */
+/* bản khung mới: thêm phần riêng (lz-co-b.js), trận Câu cá giữ cách bấm của trận Đập chuột, chỉ đổi lời */
+if (typeof CTL_B !== 'undefined') Object.keys(CTL_B).forEach(k => { CTL[k] = Object.assign({}, CTL[k] || {}, CTL_B[k]); });
 const durCache = {};
 function audDur(src) {
   if (!src) return 0;
@@ -803,6 +813,7 @@ function drawKids(st, c) {
   c.kbind && c.kbind(st);
 }
 function proxyOk(st, k) {
+  if (typeof PROXY_OK !== 'undefined' && PROXY_OK[st.ph]) return PROXY_OK[st.ph](st, k);
   if (st.ph === 'on') return k === quizAns(QUIZ[st.i || 0]);
   if (st.ph === 'tone') return k === TONES[st.i || 0].t;
   if (st.ph === 'dtc') { const it = dtcItem(st.i || 0); return k === it.o.indexOf(it.k); }
@@ -963,13 +974,15 @@ function results() {
       lopNoi: lSay[1] ? `${lSay[0]}/${lSay[1]} bạn hiểu` : '', lopNghe: lHear[1] ? `${lHear[0]}/${lHear[1]}` : '',
       chaoEN: lv(intro.en), chaoZH: lv(intro.zh), pd: pd.length ? pd.map(v => ['chưa', 'cùng cô', 'được'][v]).join(', ') : '',
       h1: h.td ?? '', h2: h.cx ?? '', h3: h.tt ?? '', note: m.note || '', detail: JSON.stringify(det)
-    }, (t => ({ tay: t.tay, dung: t.dung, noi: t.noi, adj: t.adj, sao: t.sao, tieu: starTitle(t)[0] }))(seatStars(room, s)));
+    }, typeof RES_B === 'function' ? RES_B(s, m, qids) : {}, (t => ({ tay: t.tay, dung: t.dung, noi: t.noi, adj: t.adj, sao: t.sao, tieu: starTitle(t)[0] }))(seatStars(room, s)));
     return r;
   });
 }
 const COLS = [['kid', 'Tên con'], ['parent', 'Ba/mẹ'], ['src', 'Vào lớp'], ['onEN', 'Ôn nhanh EN'], ['onZH', 'Ôn nhanh ZH'], ['doc', 'Nghe và nhìn chữ'], ['tg', 'TB phản hồi (giây)'],
   ['toneChon', 'Thanh điệu chọn đúng'], ['toneCham', 'Cô chấm thanh điệu'], ['doiNoi', 'Đôi bạn: bạn hiểu con nói'], ['doiNghe', 'Đôi bạn: con nghe đúng'], ['lopNoi', 'Cô giáo nhỏ: cả lớp hiểu con nói'], ['lopNghe', 'Cô giáo nhỏ: con nghe bạn đúng'], ['boss', 'Đập chuột: đúng/câu'], ['xep0', 'Xếp tranh (nghe EN, xếp ZH)'], ['xep1', 'Xếp tranh (nghe ZH, xếp EN)'],
   ['chaoEN', 'Chào bạn EN'], ['chaoZH', 'Chào bạn ZH'], ['dtc', 'Đọc theo cô: chọn tranh đúng'], ['cn', 'Cô nói, con nói tiếng kia']].concat(PB ? [['pb', PB.ten + ': chọn chữ đúng']] : []);
+/* cột riêng của bản khung mới: ghi ở CUỐI dòng báo cáo để tab "Lớp Zoom" không lệch cột với các buổi trước */
+const COLS_X = typeof COLS_B !== 'undefined' ? COLS_B : [];
 function drawResults() {
   const rows = results();
   const sel = (id, k, v) => `<div class="h4">${[2, 1, 0].map(n => { const L = H4[k].lv[n]; return `<button class="h4b l${n}${String(v) === String(n) ? ' on' : ''}" data-h="${id}|${k}|${n}" title="${esc(L[1])}">${n} · ${esc(L[0])}</button>`; }).join('')}</div>`;
@@ -979,9 +992,9 @@ function drawResults() {
     <div class="ctl"><button class="btn" id="send">📤 Gửi về Sheet & cộng sao vào web cuộc thi</button><button class="btn ghost" id="csv">⬇ Tải CSV</button><button class="btn ghost" id="ph">🗑 Xóa ảnh các con khỏi phòng</button></div>
     <div id="sendMsg"></div>
     <details class="h4-guide" open><summary>Mốc chấm 4H (bấm một mốc, bấm lại để bỏ)</summary><div class="two" style="grid-template-columns:repeat(3,1fr)">${Object.values(H4).map(h => `<div><b>${h.n}</b>${[2, 1, 0].map(n => `<div class="small"><b>${n} · ${esc(h.lv[n][0])}</b>: ${esc(h.lv[n][1])}</div>`).join('')}</div>`).join('')}</div></details>
-    <div class="scroll-x"><table class="res"><tr>${COLS.map(c => `<th>${c[1]}</th>`).join('')}<th>✋ Giơ tay</th><th>✅ Đúng</th><th>🎤 Phát biểu</th><th>± sao</th><th>⭐ Sao</th><th>Thái độ</th><th>Cảm xúc</th><th>Tương tác</th><th>Ghi chú của cô</th></tr>
+    <div class="scroll-x"><table class="res"><tr>${COLS.map(c => `<th>${c[1]}</th>`).join('')}<th>✋ Giơ tay</th><th>✅ Đúng</th><th>🎤 Phát biểu</th><th>± sao</th><th>⭐ Sao</th><th>Thái độ</th><th>Cảm xúc</th><th>Tương tác</th><th>Ghi chú của cô</th>${COLS_X.map(c => `<th>${c[1]}</th>`).join('')}</tr>
     ${rows.map(r => `<tr>${COLS.map(c => `<td>${esc(r[c[0]])}</td>`).join('')}<td>${r.tay}</td><td>${r.dung}</td><td>${r.noi}</td><td><input type="number" class="adj" data-adj="${r.id}" value="${r.adj}" step="1" style="width:62px"></td><td><b>⭐ ${r.sao}</b><br><small>${esc(r.tieu)}</small></td><td>${sel(r.id, 'td', r.h1)}</td><td>${sel(r.id, 'cx', r.h2)}</td><td>${sel(r.id, 'tt', r.h3)}</td>
-      <td><textarea data-note="${r.id}">${esc(r.note)}</textarea></td></tr>`).join('') || `<tr><td colspan="${COLS.length + 9}">Chưa có bé nào.</td></tr>`}</table></div></div></div>`;
+      <td><textarea data-note="${r.id}">${esc(r.note)}</textarea></td>${COLS_X.map(c => `<td>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${COLS.length + 9}">Chưa có bé nào.</td></tr>`}</table></div></div></div>`;
   $$('[data-h]').forEach(x => x.onclick = () => { const [id, k, n] = x.dataset.h.split('|'), cur = ((((room.marks || {})[id] || {}).h) || {})[k]; mark(id, 'h/' + k, cur === +n ? null : +n); });
   $$('[data-note]').forEach(x => x.onchange = () => mark(x.dataset.note, 'note', x.value.trim() || null));
   $$('[data-adj]').forEach(x => x.onchange = () => mark(x.dataset.adj, 'adj', Math.round(+x.value || 0) || null));
@@ -1001,9 +1014,9 @@ const H4 = {
 };
 function h4Txt(k, v) { return v === '' || v === undefined || v === null ? '' : `${v} – ${H4[k].lv[v][0]}`; }
 function csvRows(rows) {
-  const head = ['Mã phòng', 'Ngày', 'Mã chỗ ngồi', 'Mã bé web'].concat(COLS.map(c => c[1]), ['Thái độ', 'Cảm xúc', 'Tương tác', 'Ghi chú', 'Chi tiết', 'Giơ tay', 'Trả lời đúng', 'Phát biểu', '± sao', 'Sao', 'Danh hiệu']);
+  const head = ['Mã phòng', 'Ngày', 'Mã chỗ ngồi', 'Mã bé web'].concat(COLS.map(c => c[1]), ['Thái độ', 'Cảm xúc', 'Tương tác', 'Ghi chú', 'Chi tiết', 'Giơ tay', 'Trả lời đúng', 'Phát biểu', '± sao', 'Sao', 'Danh hiệu'], COLS_X.map(c => c[1]));
   const date = (room.state || {}).ngay || today();
-  return [head].concat(rows.map(r => [CODE, date, r.id, r.web].concat(COLS.map(c => r[c[0]]), [h4Txt('td', r.h1), h4Txt('cx', r.h2), h4Txt('tt', r.h3), r.note, r.detail, r.tay, r.dung, r.noi, r.adj, r.sao, r.tieu])));
+  return [head].concat(rows.map(r => [CODE, date, r.id, r.web].concat(COLS.map(c => r[c[0]]), [h4Txt('td', r.h1), h4Txt('cx', r.h2), h4Txt('tt', r.h3), r.note, r.detail, r.tay, r.dung, r.noi, r.adj, r.sao, r.tieu], COLS_X.map(c => r[c[0]]))));
 }
 function downloadCSV(rows) {
   const csv = '﻿' + csvRows(rows).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');

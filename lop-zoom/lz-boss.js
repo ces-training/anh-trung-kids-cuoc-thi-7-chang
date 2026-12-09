@@ -188,6 +188,11 @@ const BA = (() => {
       [96, 100, 103, 108].forEach((n, j) => tone(N(n), t + .55 + j * .06, .3, 'triangle', .07)); noise(t + .5, .6, .12, 6000, null, 'highpass');
     },
     poof() { C(); const t = ctx.currentTime; noise(t, .5, .32, 1500, 200, 'bandpass'); tone(700, t, .35, 'sine', .2, 150); },
+    /* Câu cá cả lớp (bản khung mới, lz-ca.js): tiếng nước "tõm", bọt nước, cá mập đớp, quăng cần */
+    splash() { C(); const t = ctx.currentTime; noise(t, .32, .5, 1800, 300, 'bandpass', .9); tone(260, t, .18, 'sine', .3, 90); noise(t + .05, .22, .18, 5000, null, 'highpass'); },
+    bubble() { C(); const t = ctx.currentTime; [0, .07, .15].forEach((d, j) => tone(300 + j * 110, t + d, .09, 'sine', .14, 900 + j * 200)); },
+    chomp() { C(); const t = ctx.currentTime; noise(t, .16, .45, 700, 120, 'lowpass'); tone(110, t, .2, 'square', .16, 55); noise(t + .18, .12, .3, 600, 100, 'lowpass'); },
+    cast() { C(); const t = ctx.currentTime; noise(t, .25, .16, 900, 4200, 'bandpass', 1.1); tone(1500, t + .2, .06, 'triangle', .08, 900); },
     fanfare() {
       C(); const t = ctx.currentTime; [[72, 0], [76, .14], [79, .28], [84, .42], [79, .64], [84, .78], [88, .92]].forEach(([n, d]) => tone(N(n), t + d, .3, 'sawtooth', .08));
       [72, 76, 79, 84].forEach(n => tone(N(n), t + 1.1, .9, 'square', .05));

@@ -245,6 +245,11 @@ function view(st, seats) {
     case 'gift': return vGift(st, seats);
     case 'boss': return vBoss(st, seats);
     case 'badge': return vBadge(st, seats);
+    /* bản khung mới (ls-c1t2b, sd-c1t2b): các phần riêng ở lz-b.js */
+    case 'ghep': return vGhep(st, seats);
+    case 'gs': return vGs(st, seats);
+    case 'hop': return vHop(st, seats);
+    case 'show': return vShow(st, seats);
     default: {
       const name = CHIEU ? '' : ', ' + (ME && ME.kid || '');
       return { key: 'cho', akey: 'cho', audio: CHIEU ? null : [hd('Chào con! Cô là cô Hươu.'), 300, hd('Con chờ cô một chút nhé, các bạn đang vào lớp.')],
