@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tranh minh hoạ cho các thẻ chữ (name, what, my, you, your) của lớp Zoom Little Seed, thay thẻ chỉ có chữ.
 - name, you: dùng lại thẻ có tranh sẵn của bài Seedling (Bông cạnh bảng tên; Bông chỉ vào bạn).
-- your: thẻ "you" + bạn được chỉ ôm mèo con (của bạn).
+- your: thẻ "you" + mèo con nhỏ ngồi sát chân bạn được chỉ (của bạn).
 - my: Bông ôm mèo con trước ngực (của tớ): bỏ tay đang vẫy, vẽ hai cẳng tay đỡ dưới mèo.
 - what: Bông + dấu hỏi to.
 Mèo con: tranh pets_meo_ngoi_a của bài. Dấu hỏi: Fluent Emoji 3D của Microsoft (giấy phép MIT), tệp ở tao-tai-nguyen/fluent/. Không tranh AI mới.
@@ -21,10 +21,10 @@ MEO = os.path.join(REPO, 'xem-truoc/tai-nguyen/nhan-vat/pets_meo_ngoi_a.webp')
 DA, VIEN, AO = (247, 205, 165, 255), (58, 36, 24, 255), (213, 54, 42, 255)
 
 
-def meo(w):
-    """mèo con của bài, bỏ bóng xám dưới chân (để mèo nằm trong tay, không như đặt trên sàn)"""
+def meo(w, bong_san=False):
+    """mèo con của bài; mặc định bỏ bóng xám dưới chân (để mèo nằm trong tay); bong_san=True giữ bóng khi mèo ngồi trên sàn"""
     im = Image.open(MEO).convert('RGBA'); px = im.load()
-    for y in range(255, im.height):
+    for y in (range(0) if bong_san else range(255, im.height)):
         for x in range(im.width):
             r, g, b_, a = px[x, y]
             if a and 205 < r < 238 and 190 < g < 220 and 175 < b_ < 208: px[x, y] = (0, 0, 0, 0)
@@ -106,15 +106,8 @@ def main():
     save(Image.open(NAME).convert('RGBA').resize((S, S), Image.LANCZOS), 'name')
     you = Image.open(YOU).convert('RGBA').resize((S, S), Image.LANCZOS)
     save(you, 'you')
-    # your: bạn được chỉ ôm mèo con
-    your = you.copy(); m = meo(162); your.alpha_composite(m, (445 - 81, 450 - m.height))
-    # hai bàn tay của bạn đặt lên hai bên mèo: chép lại đúng điểm ảnh bàn tay (da, viền) từ tranh gốc lên trên mèo
-    sp, dp = you.load(), your.load()
-    for (x0, x1, y0, y1) in ((350, 380, 400, 446), (498, 540, 406, 455)):
-        for y in range(y0, y1):
-            for x in range(x0, x1):
-                r, g, b_, _ = sp[x, y]
-                if (r > 170 and 100 < g < 185 and b_ < 145 and r - g > 35) or (r < 115 and g < 75 and b_ < 55): dp[x, y] = sp[x, y]
+    # your: mèo con nhỏ ngồi sát chân bạn được chỉ (mèo của bạn), cỡ thật của mèo con so với bé
+    your = you.copy(); m = meo(108, bong_san=True); your.alpha_composite(m, (300, 582 - m.height))
     save(your, 'your')
     # my: Bông ôm mèo con trước ngực
     my = nen(); b = bong_om().crop((0, 0, 293, 520)); k = 560 / b.height; b = b.resize((round(b.width * k), 560), Image.LANCZOS); paste(my, b, ((S - b.width) // 2, S - 560), sh=False); save(my, 'my')   # cận nửa người để thấy rõ mèo
