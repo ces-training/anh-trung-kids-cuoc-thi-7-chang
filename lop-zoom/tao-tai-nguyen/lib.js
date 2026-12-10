@@ -65,6 +65,8 @@ const toneOfPy = py => [...py].filter(ch => TONE_CHAR[ch]).map(ch => TONE_CHAR[c
 /* cfg: { id, file, ten, tieuDe, W, QUIZ, TONES, TONE_TIP, DTC, NOI, STORY, STORY_TITLE, GIFTS, XEP, CN, INTRO, BOSS:{story,cats,words,sents,doc}, miss } */
 function build(cfg) {
   const miss = cfg.miss, W = cfg.W;
+  /* thẻ chỉ có chữ (name, what, my, you, your) → tranh minh hoạ riêng của lớp Zoom (tao_the_chu.py → lop-zoom/tranh/the_<từ>.webp) */
+  Object.values(W).forEach(w => { const m = /\/the\/(name|what|my|you|your)\.webp$/.exec(w.im || ''); if (m && fs.existsSync(path.join(ZOOM, 'tranh', 'the_' + m[1] + '.webp'))) { w.im = 'tranh/the_' + m[1] + '.webp'; w.v = 0; } });
   const has = k => { if (!W[k]) { miss.push('thiếu khoá ' + k); return false; } return true; };
   const picOf = (k, v) => W[k].v ? W[k].im + '_l' + (v || 2) + '.webp' : W[k].im;
   /* các câu hỏi chọn tranh: khoá có thật, đáp án nằm trong lựa chọn, không trùng tranh, không trùng khoá */

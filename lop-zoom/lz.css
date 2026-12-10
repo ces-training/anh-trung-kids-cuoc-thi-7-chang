@@ -617,3 +617,15 @@ body.boss-play .hd-toast{display:none!important}
 .gm .gm-plate{display:none}
 .gm-tug em{font-size:clamp(20px,2.8vw,40px)}
 .gm-tug .gt-l,.gm-tug .gt-r{z-index:3}
+/* Tranh cảnh truyện là tranh vuông (có ô tranh nhỏ ở mép trên): khung 4:3 cắt mất phần trên (sửa 10/12/2026).
+   Cô nói – con nói, Xếp tranh: khung vuông, giữ trọn tranh; điện thoại dọc thì thu tranh và thẻ tên để thấy cả câu và nút nghe. */
+.cn-pic{aspect-ratio:1;object-fit:contain}
+.xep-t img{object-fit:contain;background:#FFF9E8}
+@media (max-width:640px){
+  .cn-box{flex-direction:row;padding:8px;gap:8px}
+  .cn-pic{width:40%;max-width:none;align-self:center}
+  .cn-l{font-size:15px;padding:6px 8px;gap:6px}
+  .stage:has(.cn-box) .chosen-card{padding:4px 14px;gap:10px}.stage:has(.cn-box) .chosen-card img{width:48px;height:48px}.stage:has(.cn-box) .chosen-card b{font-size:22px}
+  .stage:has(.cn-box) .my-turn{font-size:20px;padding:6px 16px}
+  .stage:has(.cn-box) .say{font-size:22px;padding:8px 18px}.stage:has(.cn-box) .say .ic{font-size:26px}
+}

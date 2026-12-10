@@ -30,6 +30,7 @@ Hát chào → 🃏 Thẻ từ (nói theo) → 🔗 Ghép thẻ cả lớp (mỗ
 - `lz-core.js` (khung dùng chung, mạch 40 phút), `lz-con.js` (màn bé và màn chiếu), `lz-co.js` (màn cô, báo cáo, gửi sao), `lz-head.js`, `lz-tay.js`, `lz-boss.js`, `lz.css`, `co.css`: bộ máy chép từ lớp Zoom của web lớp offline, đã đổi sang web cuộc thi (máy chủ Apps Script, khoá nhớ tên bé `lle3-kid`, nhãn, huy hiệu).
 - `lz-ls-c1t1.js`, `lz-sd-c1t1.js`, `lz-ls-c1t2.js`, `lz-sd-c1t2.js`, `lz-ls-c2t1.js`, `lz-sd-c2t1.js`: nội dung từng khoá. **Sinh tự động, đừng sửa tay.**
 - `tranh/`: tranh vuông dựng lại từ tranh nhân vật cao của bài (chặng 2), do `tao-tai-nguyen/tranh_vuong.py` sinh; thẻ vuông không còn cắt mất đầu nhân vật. Không có tranh AI mới, không có giọng mới.
+- `tranh/the_<từ>.webp`: tranh minh hoạ thay thẻ chỉ có chữ (name, what, my, you, your) của Little Seed, do `tao-tai-nguyen/tao_the_chu.py` dựng: name, you lấy thẻ có tranh sẵn của bài Seedling; your = thẻ you + gấu bông; my = Bông ôm gấu bông; what = Bông + dấu hỏi. Gấu bông, dấu hỏi là Fluent Emoji 3D của Microsoft (giấy phép MIT, tệp ở `tao-tai-nguyen/fluent/`). `lib.js` tự dùng các tranh này khi sinh nội dung.
 - `tao-tai-nguyen/`: bộ sinh nội dung và trang hướng dẫn.
 - `vendor/`: thư viện Firebase (do `cuoc-thi-mua-3/cong-cu/lay_bai_tu_web_offline.py` đồng bộ; công cụ này không đụng các tệp khác của `lop-zoom/`).
 
