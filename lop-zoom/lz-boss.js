@@ -78,11 +78,12 @@ function figHTML() {
 
 /* ---------- âm thanh ---------- */
 const BA = (() => {
-  let ctx = null, master = null, an = null, nbuf = null, timer = null, step = 0, nextT = 0, mode = 'calm', on = false, vol = 1;
+  let ctx = null, master = null, an = null, nbuf = null, timer = null, wk = null, step = 0, nextT = 0, mode = 'calm', on = false, vol = 1;
   const AC = window.AudioContext || window.webkitAudioContext;
   function C() {
     if (!ctx) {
       ctx = new AC();
+      ctx.onstatechange = () => { if (typeof musicChip === 'function') musicChip(); };
       const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 20; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .2;
       master = ctx.createGain(); master.gain.value = vol; an = ctx.createAnalyser(); an.fftSize = 1024;
       master.connect(comp); comp.connect(an); an.connect(ctx.destination);
@@ -129,7 +130,8 @@ const BA = (() => {
   };
   function schedule() {
     const m = MUS[mode] || MUS.calm, spb = 60 / m.bpm / 2;
-    while (nextT < ctx.currentTime + .3) {
+    const la = (wk || !document.hidden) ? .3 : 1.1;   // không có Worker mà tab ở nền (Chrome hạ nhịp 1 lần/giây) thì nhìn trước lâu hơn để nhạc không đứt
+    while (nextT < ctx.currentTime + la) {
       const i = step % 8, bar = m.bars[Math.floor(step / 8) % 4], t = nextT, tense = mode === 'tense', drive = tense || mode === 'twist';
       /* trầm */
       const b = drive ? (i === 7 || (mode === 'twist' && i % 2) ? bar.r + 12 : bar.r) : [bar.r, 0, bar.r + 12, 0, bar.r, 0, bar.r + 7, bar.r + 12][i];
@@ -148,9 +150,27 @@ const BA = (() => {
       nextT += spb; step++;
     }
   }
+  /* nhịp chạy trong Worker để nhạc không đứt khi tab chiếu nằm sau tab khác hoặc máy bận (setInterval của tab nền bị Chrome hạ còn 1 lần/giây) */
+  function tickOn() {
+    tickOff();
+    try {
+      const u = URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},50)'], { type: 'text/javascript' }));
+      wk = new Worker(u); wk.__u = u; wk.onmessage = () => { if (on && ctx) schedule(); };
+    } catch (e) { wk = null; }
+    if (!wk) timer = setInterval(() => { if (on && ctx) schedule(); }, 60);
+  }
+  function tickOff() { if (wk) { try { wk.terminate(); URL.revokeObjectURL(wk.__u); } catch (e) { } wk = null; } clearInterval(timer); timer = null; }
+  /* trình duyệt khoá âm thanh đến khi có thao tác: bấm/chạm/phím ở bất cứ đâu trên trang, hoặc quay lại tab, là mở lại ngay */
+  const wake = () => { if (on && ctx && ctx.state !== 'running') { try { const r = ctx.resume(); r && r.catch && r.catch(() => { }); } catch (e) { } } };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, wake, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   return {
-    start() { C(); if (on) return; on = true; step = 0; nextT = ctx.currentTime + .06; timer = setInterval(schedule, 60); },
-    stop() { on = false; clearInterval(timer); timer = null; },
+    start() { C(); if (on) return; on = true; step = 0; nextT = ctx.currentTime + .06; tickOn(); },
+    stop() { on = false; tickOff(); },
+    /* chuẩn bị âm thanh trước trận (không phát gì): tab đã được bấm một lần thì ctx chạy ngay */
+    prep() { try { C(); } catch (e) { } },
+    /* nghe thử: vài nốt + tiếng bốp, để cô biết máy chiếu có tiếng trước khi bắt đầu */
+    test() { C(); const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, j) => tone(N(n), t + j * .1, .16, 'square', .1)); tone(180, t + .55, .24, 'sine', .55, 50); tone(520, t + .55, .1, 'triangle', .26, 220); },
     mood(m) { if (m === mode) return; mode = m; if (on && ctx) { step = 0; nextT = ctx.currentTime + .05; } },
     vol(v) { vol = v; if (master) master.gain.value = v; },
     state() { return ctx ? ctx.state : 'none'; },
@@ -245,7 +265,7 @@ function hudHTML(info, cls) {
 /* màn lớn (chiếu, xem trước, kết thúc) */
 function bossScene(info) {
   const m = moodOf(info);
-  return `<div class="gm ${MOOD_CLS[m]}" id="bScene" data-m="${m}" style="--bs:${bsOf(info).toFixed(3)}">${hudHTML(info, 'gm')}<div class="b-msg gm-msg" id="bMsg">${bossMsg(info)}</div><div class="gm-feed" id="bFeed"></div>${figHTML()}<div class="gm-banner" id="gmBanner"></div>${CHIEU && !info.pre ? '<button class="gm-music" id="gmMusic" type="button"></button>' : ''}</div>`;
+  return `<div class="gm ${MOOD_CLS[m]}" id="bScene" data-m="${m}" style="--bs:${bsOf(info).toFixed(3)}">${hudHTML(info, 'gm')}<div class="b-msg gm-msg" id="bMsg">${bossMsg(info)}</div><div class="gm-feed" id="bFeed"></div>${figHTML()}<div class="gm-banner" id="gmBanner"></div>${CHIEU ? '<button class="gm-music" id="gmMusic" type="button"></button>' : ''}</div>`;
 }
 function flash(el, cls, ms) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 600); }
 function bursts(h, n) {
@@ -297,15 +317,16 @@ function hitDrain(sound) {
 const EQ = '<span class="eq"><i></i><i></i><i></i><i></i></span>';
 function musicChip() {
   const mc = $('#gmMusic'); if (!mc) return;
-  const s = muted ? 'off' : BA.state() === 'running' ? 'on' : 'need';
+  const pre = !!(typeof room !== 'undefined' && room && bossInfo(room).pre);
+  const s = muted ? 'off' : BA.state() === 'running' ? (pre ? 'ready' : 'on') : 'need';
   if (mc.dataset.s === s) return; mc.dataset.s = s;
-  mc.innerHTML = s === 'on' ? '🎵 ' + EQ : s === 'need' ? '🔊 Bấm để bật nhạc' : '🔇 Nhạc đang tắt · bấm để bật';
+  mc.innerHTML = s === 'on' ? '🎵 ' + EQ : s === 'ready' ? '🔊 Nghe thử âm thanh' : s === 'need' ? (pre ? '🔊 Bấm để bật âm thanh' : '🔊 Bấm để bật nhạc') : '🔇 Nhạc đang tắt · bấm để bật';
 }
 
 function vBoss(st, seats) {
   const info = bossInfo(room), run = info.run;
   const state = info.pre ? 'pre' : info.done ? 'done' : 'run';
-  const key = 'boss|' + run + '|' + state;
+  const key = 'boss|' + run + '|' + state + (!CHIEU && state !== 'done' ? (amCo() ? '|q' : '|s') : '');   // cô đổi "tiếng chỉ phát ở máy cô" giữa trận thì máy bé vẽ lại để có/không có nhạc ngay
   let html;
   if (!CHIEU) {
     /* máy bé: dải chuột khổng lồ + thanh kéo co; đang chơi thì thêm câu hỏi và ba chú chuột cầm tranh */
@@ -327,8 +348,11 @@ function vBoss(st, seats) {
       if (mc) {
         mc.onclick = () => {
           if (muted) { muted = false; lsSet('lz-chieu-mute', false); const mu = $('#mu'); if (mu) mu.textContent = '🔊 Tắt tiếng'; }
-          const cur = bossInfo(room); BA.vol(.9); BA.start(); BA.mood(musicOf(cur) || 'calm'); musicChip();
+          const cur = bossInfo(room); BA.vol(.9);
+          if (cur.pre) { BA.test(); musicChip(); return; }   // chưa bắt đầu trận: chỉ nghe thử
+          BA.start(); BA.mood(musicOf(cur) || 'calm'); musicChip();
         };
+        if (CHIEU && state === 'pre' && !muted) BA.prep();
         musicChip();
       }
       if (!CHIEU && state === 'run') { if (!BQ || BQ.run !== run) BQ = { run, n: +lsGet('lz-boss-' + CODE + '-' + run + '-' + DB.uid, 0) || 0, it: null, combo: 0 }; bossAsk(); }

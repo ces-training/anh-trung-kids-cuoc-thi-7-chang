@@ -95,6 +95,9 @@ async function openRoom(code) {
 /* ======================= vẽ ======================= */
 function seatsAll() { return buildSeats(room.players); }
 function seatsIn() { return seatsAll().filter(s => s.ok); }
+/* "Cô nói, con nói tiếng kia": mỗi bé một lượt, nhưng lớp ít bé (hoặc thử 1 bé) vẫn đủ ít nhất CN_MIN_TURNS lượt, các bé xoay vòng (mỗi lượt một tranh mới, tự đổi chiều) */
+const CN_MIN_TURNS = 4;
+function cnTurns(seats) { return Math.max((seats || []).length, CN_MIN_TURNS); }
 function draw() {
   const waiting = seatsAll().filter(s => !s.ok).length;
   const chuaDd = DK.ok ? seatsIn().filter(s => ((room.marks || {})[s.id] || {}).dd === undefined).length : 0;
@@ -431,15 +434,15 @@ const CTL = {
     html: st => {
       const c = st.cn || {}, sets = cnSets(), t = c.t || 0, set = sets[t % sets.length], d = cnDir(c), j = Math.min(set.lines.length - 1, c.j || 0), seats = seatsIn();
       const kid = seats.find(x => x.id === c.seat), last = j + 1 >= set.lines.length, v = kid ? ((((room.marks || {})[kid.id] || {}).cn || {})[t + '_' + j]) : undefined;
-      return `<h2>🔁 Cô nói, con nói tiếng kia · lượt ${t + 1}/${seats.length || 1}</h2>
+      return `<h2>🔁 Cô nói, con nói tiếng kia · lượt ${t + 1}/${cnTurns(seats)}</h2>
         <p>Bạn nói: <select id="cnk">${seats.map(x => `<option value="${x.id}" ${x.id === c.seat ? 'selected' : ''}>${esc(x.kid)}</option>`).join('')}</select>
           · Chiều: <b>cô ${d.from === 'zh' ? '中文' : 'EN'} → con ${d.to === 'zh' ? '中文' : 'EN'}</b> <button class="btn ghost sm" id="cnd">⇄ Đổi chiều</button></p>
         <div class="prev"><img src="${set.img}" class="ans" alt="" style="width:150px;height:auto"><div>${set.lines.map((x, k) => `<div style="${k === j ? 'font-weight:800' : 'opacity:.6'}">${k + 1}. ${esc(x.en)} · <span class="zh" style="color:var(--red)">${esc(x.zh)}</span>${x.py ? ` <small>${esc(x.py)}</small>` : ''}</div>`).join('')}</div></div>
         <div class="ctl"><button class="btn ghost" id="cnp">◀ Câu trước</button><button class="btn ghost" id="rp">🔁 Phát lại (màn chiếu)</button><button class="btn ghost" id="cnl">🔊 Nghe trên máy cô</button>
           ${c.ans ? '' : `<button class="btn y" id="cna">👂 Hiện câu ${d.to === 'zh' ? 'tiếng Trung' : 'tiếng Anh'}</button>`}
-          <button class="btn" id="cnn">${!last ? 'Câu tiếp ▶' : t + 1 < seats.length ? 'Bạn tiếp ▶' : 'Tiếp: Huy hiệu ▶'}</button></div>
+          <button class="btn" id="cnn">${!last ? 'Câu tiếp ▶' : t + 1 < cnTurns(seats) ? (seats.length > 1 ? 'Bạn tiếp ▶' : 'Lượt tiếp ▶') : 'Tiếp: Huy hiệu ▶'}</button></div>
         ${kid ? `<p>Chấm câu ${j + 1} của <b>${esc(kid.kid)}</b>: ${[[2, 'Tự nói'], [1, 'Nói cùng cô'], [0, 'Chưa']].map(([n, x]) => `<button class="mk${v === n ? ' on' + (n === 1 ? ' y' : n === 0 ? ' o' : '') : ''}" data-cn="${n}">${x}</button>`).join(' ')} <span class="small">(Tự nói / Nói cùng cô = +1 🎤)</span></p>` : ''}
-        <p class="tip">Mỗi bạn một tranh và 2–3 câu mẫu. Cô Hươu nói câu bằng ${d.from === 'zh' ? 'tiếng Trung' : 'tiếng Anh'} trên màn chiếu, bạn nói lại bằng ${d.to === 'zh' ? 'tiếng Trung' : 'tiếng Anh'}; cô bấm <b>Hiện câu</b> để cả lớp nghe câu đúng và nói theo. Lượt sau tự đổi chiều. Bạn chưa nói được thì cô nói cùng con, không sửa lỗi riêng.</p>`;
+        <p class="tip">Mỗi bạn một tranh và 2–3 câu mẫu; lớp ít bạn thì các bạn xoay vòng, luôn có ít nhất ${CN_MIN_TURNS} lượt. Cô Hươu nói câu bằng ${d.from === 'zh' ? 'tiếng Trung' : 'tiếng Anh'} trên màn chiếu, bạn nói lại bằng ${d.to === 'zh' ? 'tiếng Trung' : 'tiếng Anh'}; cô bấm <b>Hiện câu</b> để cả lớp nghe câu đúng và nói theo. Lượt sau tự đổi chiều. Bạn chưa nói được thì cô nói cùng con, không sửa lỗi riêng.</p>`;
     },
     bind(st) {
       const c = st.cn || {}, sets = cnSets(), t = c.t || 0, set = sets[t % sets.length], j = c.j || 0, seats = seatsIn();
@@ -452,7 +455,7 @@ const CTL = {
       $('#cna') && ($('#cna').onclick = () => set_({ ans: true }));
       $('#cnn').onclick = () => {
         if (j + 1 < set.lines.length) return set_({ j: j + 1, ans: false });
-        if (t + 1 >= seats.length) return goPhase('badge');
+        if (t + 1 >= cnTurns(seats)) return goPhase('badge');
         const i = seats.findIndex(x => x.id === c.seat), nx = seats[(i + 1) % seats.length];
         set_({ t: t + 1, j: 0, ans: false, seat: nx ? nx.id : null, from: cnDir(c).to });
       };
