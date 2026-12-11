@@ -30,7 +30,7 @@
 const ZDK_ANH_THU_MUC_ID = '1iLKzf0P58r4I9v6KRAF_ZcH4iV_rbPZG';       // thư mục Drive nhận ảnh bé (chị Duyên gửi 03/12/2026)
 const ZDK_CHO_MAC_DINH = 8;                                              // số bé tối đa mỗi lịch nếu ô "Số chỗ" để trống
 const ZDK_CACHE_GIAY = 15;                                                // danh sách lịch giữ trong bộ nhớ đệm tối đa 15 giây, xoá ngay khi có đăng ký mới
-const ZDK_SO_LICH_HIEN = 3;                                              // mỗi nhóm luôn thấy tối đa 3 lịch còn chỗ
+const ZDK_SO_LICH_HIEN = 4;                                              // luôn thấy tối đa 4 lịch còn chỗ (11/12/2026: 3 → 4 để mở đủ 4 ca Zoom 2; lịch ngoài số này bị từ chối khi gửi đăng ký)
 const ZDK_KHUNG_HEAD = ['Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên', 'Số chỗ', 'Mở đăng ký', 'Đã đăng ký', 'Còn lại', 'Trên web', 'Mã lịch', 'Nhóm', 'Mã phòng', 'Link Zoom'];
 const ZDK_DK_HEAD = ['Thời gian', 'Tên bé', 'Tuổi', 'SĐT / Zalo', 'Trình độ tiếng Anh', 'Học trên web', 'Mã gia đình', 'Ngày', 'Bắt đầu', 'Kết thúc', 'Giáo viên',
   'Ảnh trên Drive', 'Đồng ý chia sẻ hình ảnh', 'Mã đăng ký', 'Tên phụ huynh', 'Đối tượng', 'Mã lịch', 'Mã phòng', 'Trình độ tiếng Trung', 'Đã học ở đâu',
