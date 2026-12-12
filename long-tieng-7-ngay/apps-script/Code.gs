@@ -1,0 +1,573 @@
+/**
+ * Lồng tiếng Anh – Trung 7 ngày (CES) — máy chủ ghi tiến độ học (khung Little Seed) (Google Apps Script)
+ *
+ * Cách cài (làm một lần):
+ *  1. Mở Google Sheet dùng để theo dõi → Tiện ích mở rộng → Apps Script.
+ *  2. Xoá hết mã có sẵn, dán toàn bộ tệp này vào, bấm Lưu.
+ *  3. Chọn hàm "caiDat" ở thanh trên cùng → Chạy → cho phép quyền truy cập.
+ *     Hàm này tạo các trang tính "Sự kiện", "Học sinh", "Cài đặt", "Bảng điểm", "Nông trại"
+ *     và một mật khẩu giáo viên ngẫu nhiên (xem ở trang "Cài đặt").
+ *  4. Triển khai → Tùy chọn triển khai mới → Loại: Ứng dụng web
+ *     · Thực thi với tư cách: Tôi   · Người có quyền truy cập: Bất kỳ ai
+ *     → Triển khai → sao chép đường link kết thúc bằng /exec.
+ *  5. Dán link đó vào dòng API ở đầu tệp assets/lc-track.js trên GitHub.
+ *
+ * Khi sửa mã này về sau: Triển khai → Quản lý các bản triển khai → bút chì →
+ * Phiên bản: Phiên bản mới → Triển khai (link /exec giữ nguyên).
+ */
+
+var SH_EV = 'Sự kiện', SH_HS = 'Học sinh', SH_CD = 'Cài đặt', SH_BD = 'Bảng điểm', SH_NT = 'Nông trại';
+/* Gói học liệu 49k: mỗi mã dùng cho một số điện thoại phụ huynh (anh chị em cùng nhà dùng chung) */
+var SH_MA = 'Mã học liệu', MA_HEAD = ['Mã', 'Trạng thái', 'SĐT phụ huynh', 'Mã bé', 'Tên bé', 'Ngày kích hoạt', 'Ngày tạo', 'Ghi chú (người cấp, đã nhận tiền…)'];
+var NT_HEAD = ['Mã bé', 'Tên bé', 'Cập nhật', 'Dữ liệu nông trại'];
+var TZ = 'Asia/Ho_Chi_Minh', CAP_DAY = 40, SAT_STARS = 5;
+var EV_HEAD = ['Thời gian', 'Mã bé', 'Tên bé', 'Unit', 'Mục', 'Loại', 'Trò', 'Điểm', 'Tổng', '%', 'Giây', 'Ghi chú', 'Phiên'];
+var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú'];
+var TYPE = { open: 'Mở bài', time: 'Thời gian', score: 'Điểm', video: 'Video', audio: 'Ghi âm', game: 'Vào trò', gift: 'Tặng sao' };
+var GIFT_MAX = 20;  // tối đa số sao mỗi lần tặng
+var SEC = { 'warm-up': 'Warm-up', 'vocab-bai-1': 'Vocab Bài 1', 'vocab-bai-2': 'Vocab Bài 2', 'story': 'Story', 'practice': 'Practice', 'show-and-tell': 'Show and Tell', 'long-tieng': 'Lồng tiếng' };
+
+/* ---------- Cài đặt lần đầu ---------- */
+function caiDat() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone('Asia/Ho_Chi_Minh');
+  var ev = sheet_(SH_EV, EV_HEAD);
+  ev.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
+  var hs = sheet_(SH_HS, HS_HEAD);
+  hs.getRange('C:C').setNumberFormat('@');
+  hs.getRange('E:F').setNumberFormat('dd/MM/yyyy HH:mm');
+  var cd = ss.getSheetByName(SH_CD);
+  if (!cd) {
+    cd = ss.insertSheet(SH_CD);
+    var pass = String(Math.floor(100000 + Math.random() * 900000));
+    cd.getRange('A1:B3').setValues([
+      ['Mật khẩu giáo viên', pass],
+      ['Danh sách lớp (cách nhau bằng dấu phẩy)', 'Lồng tiếng lứa 1, Lồng tiếng lứa 2'],
+      ['Ghi chú', 'Mật khẩu dùng để mở trang dashboard giáo viên. Đổi số ở ô B1 nếu muốn. Lớp của từng bé điền ở cột "Lớp" trang "Học sinh" hoặc ngay trên dashboard.']
+    ]);
+    cd.getRange('A1:A3').setFontWeight('bold');
+    cd.getRange('B1').setNumberFormat('@');
+    cd.setColumnWidth(1, 300); cd.setColumnWidth(2, 420);
+  }
+  if (!cd.getRange('A4').getValue()) {
+    cd.getRange('A4:B4').setValues([['Sao mục tiêu mỗi bé / tuần (Cây Đại Thụ của lớp)', 40]]);
+    cd.getRange('A4').setFontWeight('bold');
+  }
+  if (!cd.getRange('A5').getValue()) cd.getRange('A5').setValue('Link form đăng ký (bố mẹ) — hàm taoForm tự điền').setFontWeight('bold');
+  sheet_(SH_NT, NT_HEAD).getRange('C:C').setNumberFormat('dd/MM/yyyy HH:mm');
+  var ma = sheet_(SH_MA, MA_HEAD); ma.getRange('C:C').setNumberFormat('@'); ma.getRange('F:G').setNumberFormat('dd/MM/yyyy HH:mm');
+  var bd = ss.getSheetByName(SH_BD);
+  if (!bd) {
+    bd = ss.insertSheet(SH_BD);
+    bd.getRange('A1').setFormula(
+      "=QUERY('" + SH_EV + "'!A:M,\"select B, C, D, E, G, max(J), avg(J), count(J), max(A) where F = 'Điểm' group by B, C, D, E, G " +
+      "label max(J) 'Cao nhất (%)', avg(J) 'Trung bình (%)', count(J) 'Số lần chơi', max(A) 'Lần gần nhất'\",1)");
+  }
+  var s1 = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
+  if (s1 && s1.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s1);
+  Logger.log('Xong. Mật khẩu giáo viên: ' + cd.getRange('B1').getDisplayValue());
+}
+
+function sheet_(name, head) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#FFF1D6');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/* ---------- Tiện ích ---------- */
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+var VI_FROM = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ';
+var VI_TO   = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
+function slug_(s) {
+  s = String(s || '').toLowerCase();
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    var k = VI_FROM.indexOf(s[i]);
+    out += k >= 0 ? VI_TO[k] : s[i];
+  }
+  return out.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+function phone_(p) {
+  var d = String(p || '').replace(/\D/g, '');
+  if (d.indexOf('84') === 0 && d.length === 11) d = '0' + d.slice(2);
+  if (d.length === 9 && d.charAt(0) !== '0') d = '0' + d;
+  return d;
+}
+function cleanName_(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
+function str_(v, n) { return v == null ? '' : String(v).slice(0, n || 120); }
+function num_(v) { var x = Number(v); return isFinite(x) ? x : ''; }
+function sameKid_(a, b) {
+  return a === b || a.slice(-(b.length + 1)) === '-' + b || b.slice(-(a.length + 1)) === '-' + a;
+}
+function settings_() {
+  var cd = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_CD);
+  if (!cd) return { pass: '', classes: [], goal: 40, form: '' };
+  var v = cd.getRange('B1:B5').getDisplayValues();
+  return {
+    form: String(v[4][0]).trim(),
+    pass: String(v[0][0]).trim(),
+    classes: String(v[1][0]).split(',').map(function (x) { return x.trim(); }).filter(String),
+    goal: Number(v[3][0]) > 0 ? Number(v[3][0]) : 40
+  };
+}
+function checkKey_(key) {
+  var p = settings_().pass;
+  if (!p || String(key || '').trim() !== p) throw new Error('Sai mật khẩu giáo viên');
+}
+
+/* Đọc danh sách học sinh; dòng nào giáo viên tự thêm mà chưa có mã thì điền mã */
+function students_() {
+  var sh = sheet_(SH_HS, HS_HEAD);
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return { sh: sh, list: [] };
+  var vals = sh.getRange(2, 1, n, HS_HEAD.length).getValues();
+  var fixed = false;
+  var list = vals.map(function (r, i) {
+    var ph = phone_(r[2]);
+    if (!r[0] && r[1] && ph) { r[0] = ph + '-' + slug_(r[1]); fixed = true; }
+    return { row: i + 2, id: String(r[0]), name: String(r[1]), phone: ph, lop: String(r[3]), first: r[4], last: r[5], note: String(r[6]) };
+  });
+  if (fixed) sh.getRange(2, 1, n, 1).setValues(vals.map(function (r) { return [r[0]]; }));
+  return { sh: sh, list: list };
+}
+
+/* ---------- Web app ---------- */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  try {
+    if (p.action === 'config') return json_({ ok: true, form: settings_().form });
+    if (p.action === 'progress') return json_({ ok: true, progress: progress_(p.id) });
+    if (p.action === 'kid') return json_(kid_(p.id));
+    if (p.action === 'farm') return json_(farm_(p.id));
+    if (p.action === 'pkg') return json_({ ok: true, pkg: pkg_(String(p.id || '').split('-')[0]) });
+    if (p.action === 'data') { checkKey_(p.key); return json_(data_(p.days)); }
+    return json_({ ok: true, app: 'lingocub-little-seed', time: new Date().toISOString() });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  }
+}
+
+function doPost(e) {
+  var b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Dữ liệu không đọc được' }); }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(25000);
+    if (b.action === 'login') {
+      try { return json_({ ok: true, student: login_(b.name, b.phone) }); }
+      catch (le) { return json_({ ok: false, error: String(le.message || le), form: settings_().form }); }
+    }
+    if (b.action === 'log') return json_({ ok: true, n: log_(b.events || []) });
+    if (b.action === 'setClass') { checkKey_(b.key); return json_({ ok: true, student: setClass_(b.id, b.lop) }); }
+    if (b.action === 'gift') { checkKey_(b.key); return json_({ ok: true, gifts: gift_(b.ids, b.n, b.why) }); }
+    if (b.action === 'giftUndo') { checkKey_(b.key); return json_({ ok: true, removed: giftUndo_(b.gid) }); }
+    if (b.action === 'farmSave') return json_(farmSave_(b.id, b.name, b.state));
+    if (b.action === 'unlock') { try { return json_(unlock_(b.id, b.code)); } catch (er) { return json_({ ok: false, error: er.message }); } }
+    return json_({ ok: false, error: 'Không rõ yêu cầu' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err.message || err) });
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+/* ---------- Đăng nhập: chỉ vào được khi tài khoản đã đăng ký (Google Form) ---------- */
+function login_(name, phone) {
+  name = cleanName_(name); phone = phone_(phone);
+  if (!name) throw new Error('Bố mẹ nhập tên đăng nhập của bé nhé.');
+  if (phone.length < 9 || phone.length > 11) throw new Error('Số điện thoại chưa đúng, bố mẹ kiểm tra lại nhé.');
+  var id = phone + '-' + slug_(name), now = new Date();
+  var st = students_(), hit = null;
+  st.list.forEach(function (k) { if (!hit && k.id === id) hit = k; });
+  if (!hit) throw new Error('Tên đăng nhập hoặc số điện thoại chưa đúng, hoặc bé chưa có tài khoản.');
+  st.sh.getRange(hit.row, 6).setValue(now);
+  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop, pkg: pkg_(phone) };
+}
+
+/* Thêm một tài khoản mới (từ Google Form). Trả về 'moi' | 'trung' | 'loi' */
+function themTaiKhoan_(name, phone) {
+  name = cleanName_(name); phone = phone_(phone);
+  if (!name || !slug_(name) || phone.length < 9 || phone.length > 11) return 'loi';
+  var id = phone + '-' + slug_(name), st = students_(), exist = false;
+  st.list.forEach(function (k) { if (k.id === id) exist = true; });
+  if (exist) return 'trung';
+  st.sh.appendRow([id, name, "'" + phone, '', new Date(), '', '']);
+  return 'moi';
+}
+
+function isReg_(id) {
+  var ok = false;
+  students_().list.forEach(function (k) { if (k.id === id) ok = true; });
+  return ok;
+}
+
+function setClass_(id, lop) {
+  var st = students_();
+  for (var i = 0; i < st.list.length; i++) {
+    if (st.list[i].id === id) {
+      st.sh.getRange(st.list[i].row, 4).setValue(str_(lop, 40));
+      return { id: id, lop: str_(lop, 40) };
+    }
+  }
+  throw new Error('Không tìm thấy bé');
+}
+
+/* ---------- Giáo viên tặng sao ----------
+   Mỗi lượt tặng là một dòng ở trang "Sự kiện": Loại = "Tặng sao", Điểm = số sao, Ghi chú = lời khen,
+   cột Phiên = mã lượt tặng (để thu hồi). Sao tặng cộng vào ví sao Nông trại của bé,
+   không tính vào giới hạn 40 sao học mỗi ngày và không tính vào Cây Đại Thụ của lớp. */
+function gift_(ids, n, why) {
+  n = Math.round(Number(n));
+  if (!(n >= 1 && n <= GIFT_MAX)) throw new Error('Số sao mỗi lần tặng từ 1 đến ' + GIFT_MAX);
+  if (!ids || !ids.length) throw new Error('Chưa chọn bé nào');
+  why = str_(why, 120).trim();
+  var st = students_(), byId = {}, now = new Date(), rows = [], out = [];
+  st.list.forEach(function (k) { byId[k.id] = k; });
+  ids.slice(0, 300).forEach(function (id, i) {
+    var k = byId[String(id)]; if (!k) return;
+    var gid = 'g' + now.getTime().toString(36) + i.toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    rows.push([now, k.id, k.name, '', 'Giáo viên', TYPE.gift, 'Tặng sao', n, '', '', '', why, gid]);
+    out.push({ id: k.id, gid: gid, t: now.toISOString() });
+  });
+  if (!rows.length) throw new Error('Không tìm thấy bé nào trong danh sách học sinh');
+  var sh = sheet_(SH_EV, EV_HEAD);
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, EV_HEAD.length).setValues(rows);
+  return out;
+}
+function giftUndo_(gid) {
+  gid = String(gid || ''); if (!gid) throw new Error('Thiếu mã lượt tặng');
+  var sh = sheet_(SH_EV, EV_HEAD), n = sh.getLastRow() - 1;
+  if (n < 1) return 0;
+  var v = sh.getRange(2, 6, n, 8).getValues();   // cột F (Loại) đến M (Phiên)
+  for (var i = n - 1; i >= 0; i--) {
+    if (String(v[i][0]) === TYPE.gift && String(v[i][7]) === gid) { sh.deleteRow(i + 2); return 1; }
+  }
+  return 0;
+}
+
+/* ---------- Ghi sự kiện ---------- */
+function log_(events) {
+  if (!events.length) return 0;
+  events = events.slice(0, 300);
+  var sh = sheet_(SH_EV, EV_HEAD);
+  var cache = CacheService.getScriptCache();
+  var now = new Date(), nowMs = now.getTime();
+  var base = sh.getLastRow();
+  var rows = [], local = {}, bump = [], seen = {};
+  var st = students_(), reg = {};
+  st.list.forEach(function (k) { reg[k.id] = true; });
+  events.forEach(function (ev) {
+    if (!ev || !ev.id || !reg[ev.id]) return;
+    if (ev.type === 'gift' || ev.type === TYPE.gift) return;   // sao tặng chỉ do giáo viên ghi (cần mật khẩu)
+    var secs = Math.max(0, Math.min(7200, Math.round(num_(ev.secs) || 0)));
+    var sess = str_(ev.session, 40);
+    if (ev.type === 'time') {
+      if (!secs) return;
+      if (sess && local[sess] != null) { rows[local[sess]][10] = (Number(rows[local[sess]][10]) || 0) + secs; return; }
+      var r = sess ? Number(cache.get('s:' + sess)) : 0;
+      if (r) { bump.push([r, sess, secs]); return; }
+    }
+    var t = Number(ev.t);
+    var when = (t && t < nowMs + 5 * 60000 && t > nowMs - 60 * 86400000) ? new Date(t) : now;
+    var sc = num_(ev.score), tot = num_(ev.total);
+    var pct = (ev.type === 'score' && tot) ? Math.round(sc / tot * 100) : '';
+    rows.push([
+      when, str_(ev.id, 60), cleanName_(ev.name), num_(ev.unit), SEC[ev.sec] || str_(ev.sec, 40),
+      TYPE[ev.type] || str_(ev.type, 20), str_(ev.game, 80),
+      ev.type === 'score' ? sc : '', ev.type === 'score' ? tot : '', pct,
+      secs || '', str_(ev.note, 120), sess
+    ]);
+    if (ev.type === 'open' && sess) local[sess] = rows.length - 1;
+    seen[ev.id] = cleanName_(ev.name) || seen[ev.id] || true;
+  });
+  if (rows.length) sh.getRange(base + 1, 1, rows.length, EV_HEAD.length).setValues(rows);
+  Object.keys(local).forEach(function (sess) { cache.put('s:' + sess, String(base + 1 + local[sess]), 21600); });
+  bump.forEach(function (b) {
+    var row = sh.getRange(b[0], 11, 1, 3).getValues()[0];
+    if (String(row[2]) === b[1]) sh.getRange(b[0], 11).setValue((Number(row[0]) || 0) + b[2]);
+  });
+  st.list.forEach(function (k) { if (seen[k.id]) st.sh.getRange(k.row, 6).setValue(now); });
+  return rows.length + bump.length;
+}
+
+/* ---------- Đọc dữ liệu ---------- */
+function events_() {
+  var sh = sheet_(SH_EV, EV_HEAD);
+  var n = sh.getLastRow() - 1;
+  return n < 1 ? [] : sh.getRange(2, 1, n, EV_HEAD.length).getValues();
+}
+
+function progress_(id) {
+  var out = {}, back = {};
+  Object.keys(SEC).forEach(function (k) { back[SEC[k]] = k; });
+  if (!id) return out;
+  events_().forEach(function (r) {
+    if (String(r[1]) !== String(id) || !r[3]) return;
+    var sec = back[r[4]];
+    if (!sec) return;
+    var u = String(r[3]);
+    (out[u] = out[u] || []);
+    if (out[u].indexOf(sec) < 0) out[u].push(sec);
+  });
+  return out;
+}
+
+function data_(days) {
+  var since = Number(days) > 0 ? Date.now() - Number(days) * 86400000 : 0;
+  var ev = events_().filter(function (r) { return r[0] instanceof Date && r[0].getTime() >= since; })
+    .map(function (r) { return [r[0].toISOString()].concat(r.slice(1, 13)); });
+  var st = students_().list.map(function (k) {
+    return {
+      id: k.id, name: k.name, phone: k.phone, lop: k.lop, note: k.note,
+      first: k.first instanceof Date ? k.first.toISOString() : '',
+      last: k.last instanceof Date ? k.last.toISOString() : ''
+    };
+  });
+  var cfg = settings_();
+  return { ok: true, students: st, classes: cfg.classes, goal: cfg.goal, events: ev, cols: EV_HEAD.slice(0, 13), time: new Date().toISOString() };
+}
+
+/* Trang "Tiến độ của bé" cho phụ huynh: chỉ trả dữ liệu của đúng một bé (biết SĐT + tên bé) */
+function kid_(id) {
+  id = String(id || '');
+  if (!id) return { ok: false, error: 'Thiếu mã bé' };
+  if (!isReg_(id)) return { ok: false, error: 'Bé chưa có tài khoản' };
+  var ev = events_().filter(function (r) { return String(r[1]) === id && r[0] instanceof Date; })
+    .map(function (r) { return [r[0].toISOString()].concat(r.slice(1, 13)); });
+  var k = null;
+  students_().list.forEach(function (s) { if (s.id === id) k = s; });
+  return { ok: true, name: k ? k.name : '', lop: k ? k.lop : '', events: ev, time: new Date().toISOString() };
+}
+
+/* ---------- Nông trại của bé ----------
+   Sao học: mỗi trò lấy điểm cao nhất trong ngày (1 câu đúng = 1 sao), tối đa 40 sao / ngày;
+   video Show and Tell (mục Show and Tell hoặc Practice) +5 sao, mỗi Unit 1 lần.
+   Sao cô tặng: ledger.g[mã] = [ngày, số sao, lời khen], cộng thẳng vào ví (ngoài giới hạn ngày). */
+function day_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
+function addDays_(s, n) { var d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function monday_(s) { var w = new Date(s + 'T12:00:00Z').getUTCDay(); return addDays_(s, -((w + 6) % 7)); }
+
+/* dựng sổ sao của nhiều bé cùng lúc từ trang "Sự kiện" */
+function ledgers_(ids) {
+  var want = {}, back = {}, out = {};
+  ids.forEach(function (id) { want[id] = true; out[id] = { d: {}, sat: {}, g: {} }; });
+  Object.keys(SEC).forEach(function (k) { back[SEC[k]] = k; });
+  events_().forEach(function (r) {
+    var id = String(r[1]);
+    if (!want[id] || !(r[0] instanceof Date)) return;
+    var L = out[id], dd = day_(r[0]), sec = back[r[4]] || String(r[4]), unit = String(r[3] || 0);
+    if (r[5] === TYPE.score) {
+      var k = unit + '|' + sec + '|' + String(r[6]).slice(0, 80), sc = Number(r[7]) || 0;
+      var t = L.d[dd] || (L.d[dd] = {});
+      if (!(t[k] >= sc)) t[k] = sc;
+    } else if (r[5] === TYPE.gift) {
+      var gid = String(r[12] || '') || ('g' + r[0].getTime());
+      L.g[gid] = [dd, Number(r[7]) || 0, String(r[11] || '')];
+    } else if (r[5] === TYPE.video && (sec === 'show-and-tell' || sec === 'practice') && Number(unit)) {
+      if (!L.sat[unit] || L.sat[unit] > dd) L.sat[unit] = dd;
+    }
+  });
+  return out;
+}
+function dayStars_(L) {
+  var out = {};
+  Object.keys(L.d).forEach(function (dd) {
+    var s = 0, t = L.d[dd];
+    Object.keys(t).forEach(function (k) { s += Number(t[k]) || 0; });
+    out[dd] = Math.min(CAP_DAY, s);
+  });
+  Object.keys(L.sat).forEach(function (u) { var dd = L.sat[u]; out[dd] = (out[dd] || 0) + SAT_STARS; });
+  return out;
+}
+
+function farm_(id) {
+  id = String(id || '');
+  if (!id) return { ok: false, error: 'Thiếu mã bé' };
+  var st = students_().list, me = null;
+  st.forEach(function (k) { if (k.id === id) me = k; });
+  var lop = me ? String(me.lop || '').trim() : '';
+  var members = lop ? st.filter(function (k) { return String(k.lop || '').trim() === lop; }).map(function (k) { return k.id; }) : [];
+  if (members.indexOf(id) < 0) members.push(id);
+  var Ls = ledgers_(members);
+  var res = { ok: true, ledger: Ls[id], state: farmGet_(id), time: new Date().toISOString(), today: day_(new Date()) };
+  if (lop) {
+    var cfg = settings_(), n = members.length, today = res.today, mon = monday_(today), weeks = [];
+    var per = members.map(function (m) { return dayStars_(Ls[m]); });
+    for (var w = 0; w < 9; w++) {
+      var start = addDays_(mon, -7 * w), stars = 0, drops = [];
+      for (var i = 0; i < 7; i++) {
+        var dd = addDays_(start, i), played = 0;
+        per.forEach(function (ds) { if (ds[dd]) { stars += ds[dd]; played++; } });
+        if (dd <= today && played * 2 >= n && played > 0) drops.push(dd);
+      }
+      weeks.push({ start: start, stars: stars, drops: drops, ok: stars >= n * cfg.goal && drops.length >= 4 });
+    }
+    res.cls = { lop: lop, n: n, goal: n * cfg.goal, perKid: cfg.goal, weeks: weeks };
+  }
+  return res;
+}
+
+function farmGet_(id) {
+  var sh = sheet_(SH_NT, NT_HEAD), n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  var ids = sh.getRange(2, 1, n, 1).getValues();
+  for (var i = 0; i < n; i++) {
+    if (String(ids[i][0]) === id) {
+      try { return JSON.parse(String(sh.getRange(i + 2, 4).getValue() || 'null')); } catch (e) { return null; }
+    }
+  }
+  return null;
+}
+
+function farmSave_(id, name, state) {
+  id = str_(id, 60);
+  if (!id || !state || typeof state !== 'object') return { ok: false, error: 'Thiếu dữ liệu nông trại' };
+  if (!isReg_(id)) return { ok: false, error: 'Bé chưa có tài khoản' };
+  var txt = JSON.stringify(state);
+  if (txt.length > 45000) return { ok: false, error: 'Dữ liệu nông trại quá lớn' };
+  var sh = sheet_(SH_NT, NT_HEAD), n = sh.getLastRow() - 1, row = 0;
+  if (n > 0) {
+    var ids = sh.getRange(2, 1, n, 1).getValues();
+    for (var i = 0; i < n; i++) if (String(ids[i][0]) === id) { row = i + 2; break; }
+  }
+  if (row) {
+    var old = null;
+    try { old = JSON.parse(String(sh.getRange(row, 4).getValue() || 'null')); } catch (e) {}
+    if (old && Number(old.t) > Number(state.t)) return { ok: false, stale: true, state: old };
+    sh.getRange(row, 2, 1, 3).setValues([[cleanName_(name), new Date(), txt]]);
+  } else {
+    sh.appendRow([id, cleanName_(name), new Date(), txt]);
+  }
+  return { ok: true };
+}
+
+/* ================= ĐĂNG KÝ TÀI KHOẢN QUA GOOGLE FORM =================
+   Chạy hàm "taoForm" một lần: tạo Form (tên đăng nhập + số điện thoại bố/mẹ làm mật khẩu),
+   nối câu trả lời vào Sheet này và tự thêm mỗi lượt đăng ký vào trang "Học sinh".
+   Link Form được ghi vào ô B5 trang "Cài đặt" và hiện ở màn đăng nhập của web. */
+function taoForm() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName(SH_CD)) caiDat();
+  var cd = ss.getSheetByName(SH_CD);
+  var old = String(cd.getRange('B5').getValue() || '').trim();
+  if (old) { Logger.log('Đã có form đăng ký: ' + old + '  (muốn tạo form mới thì xóa ô B5 trang "Cài đặt" rồi chạy lại)'); return old; }
+  var f = FormApp.create('Đăng ký tài khoản · Little Seed');
+  f.setDescription('Bố mẹ đăng ký một lần cho bé. Sau đó bé vào web học, nhập đúng tên đăng nhập và số điện thoại này để vào học.');
+  f.addTextItem().setTitle('Tên đăng nhập của bé')
+    .setHelpText('Ví dụ: Minh An. Bé dùng đúng tên này mỗi lần vào học.').setRequired(true);
+  var ph = f.addTextItem().setTitle('Số điện thoại bố hoặc mẹ (dùng làm mật khẩu)')
+    .setHelpText('Chỉ nhập số, ví dụ 0912345678.').setRequired(true);
+  ph.setValidation(FormApp.createTextValidation().setHelpText('Nhập số điện thoại gồm 9–11 chữ số.')
+    .requireTextMatchesPattern('^[0-9 .+()-]{9,16}$').build());
+  f.setConfirmationMessage('Đã đăng ký xong! Bé quay lại trang web, nhập tên đăng nhập và số điện thoại này để vào học nhé.');
+  f.setCollectEmail(false); f.setLimitOneResponsePerUser(false); f.setAllowResponseEdits(false);
+  f.setDestination(FormApp.DestinationType.SPREADSHEET, ss.getId());
+  ScriptApp.getProjectTriggers().forEach(function (tr) { if (tr.getHandlerFunction() === 'dangKyMoi') ScriptApp.deleteTrigger(tr); });
+  ScriptApp.newTrigger('dangKyMoi').forSpreadsheet(ss).onFormSubmit().create();
+  cd.getRange('B5').setValue(f.getPublishedUrl());
+  Logger.log('LINK FORM ĐĂNG KÝ (gửi cho phụ huynh): ' + f.getPublishedUrl());
+  Logger.log('Link chỉnh sửa form (chỉ chị dùng): ' + f.getEditUrl());
+  return f.getPublishedUrl();
+}
+
+/* Chạy tự động mỗi khi có người gửi form */
+function dangKyMoi(e) {
+  var v = (e && e.values) || [];
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    var r = themTaiKhoan_(v[1], v[2]);
+    if (r === 'loi') Logger.log('Bỏ qua lượt đăng ký không hợp lệ: ' + JSON.stringify(v));
+  } finally { try { lock.releaseLock(); } catch (x) {} }
+}
+
+/* Dự phòng: thêm vào "Học sinh" mọi lượt đăng ký còn thiếu (chạy tay khi nghi ngờ bị sót) */
+function dongBoDangKy() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), moi = 0, trung = 0, loi = 0;
+  var skip = {}; skip[SH_EV] = skip[SH_HS] = skip[SH_CD] = skip[SH_BD] = skip[SH_NT] = true;
+  ss.getSheets().forEach(function (sh) {
+    if (skip[sh.getName()] || sh.getLastRow() < 2 || sh.getLastColumn() < 3) return;
+    var a1 = String(sh.getRange(1, 1).getValue());
+    if (a1 !== 'Dấu thời gian' && a1 !== 'Timestamp') return;
+    sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues().forEach(function (r) {
+      var k = themTaiKhoan_(r[1], r[2]);
+      if (k === 'moi') moi++; else if (k === 'trung') trung++; else loi++;
+    });
+  });
+  Logger.log('Thêm mới: ' + moi + ' · đã có: ' + trung + ' · không hợp lệ: ' + loi);
+}
+
+/* ================= XÓA DỮ LIỆU CŨ =================
+   Sau khi xóa, chỉ tài khoản đăng ký mới (qua Form) mới đăng nhập được.
+   Lỡ tay: Tệp → Lịch sử phiên bản của Google Sheet khôi phục lại được. */
+function xoaCot_(name) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return 0;
+  var n = sh.getLastRow() - 1;
+  sh.getRange(2, 1, n, Math.max(1, sh.getLastColumn())).clearContent();
+  return n;
+}
+/* (1) Chỉ xóa tài khoản cũ (trang "Học sinh"). Điểm và nông trại cũ vẫn còn nhưng không ai đăng nhập được nữa. */
+function xoaTaiKhoanCu() {
+  Logger.log('Đã xóa ' + xoaCot_(SH_HS) + ' tài khoản cũ. Hãy chạy tiếp hàm dongBoDangKy nếu Form đã có người đăng ký.');
+}
+/* (2) Xóa sạch dữ liệu thử: tài khoản + nhật ký điểm (Sự kiện) + nông trại. */
+function xoaToanBoDuLieuThu() {
+  var a = xoaCot_(SH_HS), b = xoaCot_(SH_EV), c = xoaCot_(SH_NT);
+  Logger.log('Đã xóa: ' + a + ' tài khoản, ' + b + ' dòng nhật ký điểm, ' + c + ' nông trại.');
+}
+
+
+/* ---------- Gói học liệu 49k: tạo mã, kiểm mã ---------- */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Gói học liệu')
+    .addItem('Tạo 20 mã mới', 'taoMaHocLieu')
+    .addToUi();
+}
+function maKey_(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+/* Tạo 20 mã dạng CES-7K4P (bỏ chữ dễ nhầm O/0, I/1), ghi vào trang "Mã học liệu" */
+function taoMaHocLieu() {
+  var sh = sheet_(SH_MA, MA_HEAD), have = {}, n = sh.getLastRow() - 1;
+  if (n > 0) sh.getRange(2, 1, n, 1).getValues().forEach(function (r) { have[maKey_(r[0])] = 1; });
+  var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', rows = [], now = new Date();
+  while (rows.length < 20) {
+    var c = 'CES-'; for (var i = 0; i < 4; i++) c += A.charAt(Math.floor(Math.random() * A.length));
+    if (have[maKey_(c)]) continue; have[maKey_(c)] = 1;
+    rows.push([c, 'Chưa dùng', '', '', '', '', now, '']);
+  }
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, MA_HEAD.length).setValues(rows);
+}
+function pkg_(phone) {
+  phone = phone_(phone); if (!phone) return false;
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_MA); if (!sh || sh.getLastRow() < 2) return false;
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues().some(function (r) { return r[1] === 'Đã dùng' && phone_(r[2]) === phone; });
+}
+function unlock_(id, code) {
+  id = String(id || ''); var phone = phone_(id.split('-')[0]), key = maKey_(code);
+  if (!phone || !key) throw new Error('Bố mẹ đăng nhập rồi nhập mã nhé.');
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = sheet_(SH_MA, MA_HEAD), n = sh.getLastRow() - 1;
+    if (n < 1) throw new Error('Mã chưa đúng, bố mẹ kiểm tra lại nhé.');
+    var vals = sh.getRange(2, 1, n, 3).getDisplayValues();
+    for (var i = 0; i < n; i++) {
+      if (maKey_(vals[i][0]) !== key) continue;
+      if (vals[i][1] === 'Đã dùng') {
+        if (phone_(vals[i][2]) === phone) return { ok: true, pkg: true };
+        throw new Error('Mã này đã dùng cho một gia đình khác. Bố mẹ nhắn BTC để được hỗ trợ nhé.');
+      }
+      var name = '';
+      students_().list.forEach(function (k) { if (k.id === id) name = k.name; });
+      sh.getRange(i + 2, 2, 1, 5).setValues([['Đã dùng', phone, id, name, new Date()]]);
+      return { ok: true, pkg: true };
+    }
+    throw new Error('Mã chưa đúng, bố mẹ kiểm tra lại nhé.');
+  } finally { lock.releaseLock(); }
+}
