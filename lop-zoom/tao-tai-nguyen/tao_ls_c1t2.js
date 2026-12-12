@@ -27,6 +27,13 @@ const W = {
   s_puppy: S(12, 2),    // My name is Puppy! Woof!
   s_kitten: S(12, 3),   // My name is Kitten! Meow!
 };
+/* Tranh cảnh truyện của ba câu này không khớp lời (hai bạn nhỏ đứng cạnh nhau cho câu Puppy/Kitten; ô nhỏ trên tường vẫn hiện "ba ngón" cho câu "Six!").
+   Đổi sang tranh có sẵn trong thư viện thẻ, giữ nguyên câu, chữ Trung, pinyin và giọng. Tranh khác kiểu l1 của thẻ từ nên không trùng thẻ puppy / kitten. */
+const IMG = '../xem-truoc/tai-nguyen/little-seed/img/';
+const doiTranh = (o, f) => { if (!b.ex(IMG + f)) throw new Error('thiếu tranh ' + f); return Object.assign({}, o, { im: IMG + f }); };
+W.s_puppy = doiTranh(W.s_puppy, 'v1_n4_tu_puppy_l2.webp');          // chú chó con ngoài công viên
+W.s_kitten = doiTranh(W.s_kitten, 'v1_n2_tu_kitten_l2.webp');       // chú mèo con ngoài công viên
+W.s_no6 = doiTranh(W.s_no6, 'v2_n11_cum_i_m_six_l1.webp');          // Bông giơ sáu ngón bên bánh sinh nhật
 
 /* ---------- Ôn nhanh: 10 câu (4 nghe tiếng Anh, 4 nghe tiếng Trung, 2 vừa nghe vừa nhìn chữ), mỗi câu một mục.
    Mỗi câu chỉ có tối đa một chiếc bánh (one, two, three). ---------- */
@@ -83,10 +90,10 @@ const GIFTS = [{ s: 1, from: 'en' }, { s: 3, from: 'zh' }, { s: 5, from: 'en' },
 /* ---------- Cô nói, con nói tiếng kia: mỗi bạn một tranh, 2 câu trong bài ---------- */
 const CN = [
   { im: S(10, 0).im, lines: [S(10, 0), S(10, 1)] },     // Hello, cake! · Let's count! One, two, three!
-  { im: S(11, 2).im, lines: [S(11, 1), S(11, 2)] },     // No, Mommy! Six! · Four, five, six! I'm six!
+  { im: W.s_no6.im, lines: [S(11, 1), S(11, 2)] },     // No, Mommy! Six! · Four, five, six! I'm six!
   { im: S(12, 0).im, lines: [S(11, 3), S(12, 0)] },     // Six! Yay! · Happy birthday!
-  { im: S(12, 2).im, lines: [S(12, 1), S(12, 2)] },     // Hello! What's your name? · My name is Puppy! Woof!
-  { im: S(12, 3).im, lines: [S(12, 1), S(12, 3)] },     // Hello! What's your name? · My name is Kitten! Meow!
+  { im: W.s_puppy.im, lines: [S(12, 1), S(12, 2)] },     // Hello! What's your name? · My name is Puppy! Woof!
+  { im: W.s_kitten.im, lines: [S(12, 1), S(12, 3)] },     // Hello! What's your name? · My name is Kitten! Meow!
   { im: S(8, 12).im, lines: [S(8, 12), S(8, 19)] },     // Hello, everyone! · Goodbye, all! See you tomorrow!
 ];
 
