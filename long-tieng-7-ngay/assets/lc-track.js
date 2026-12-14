@@ -516,10 +516,10 @@
     '</div>';
   function payBox(ck) {
     return '<div class="lc-pay"><b class="lc-pay-t">Chuyển khoản gói học liệu 100 ngày · 49.000đ</b>' +
-      '<img src="' + ROOT + 'assets/qr-chuyen-khoan.png" alt="Mã QR chuyển khoản Agribank 2119205154020, BUI THI ANG" width="180" height="180"><small>Quét bằng app ngân hàng</small>' +
-      '<dl><dt>Ngân hàng</dt><dd>Agribank – CN Đại Hợp – TP Hải Phòng</dd>' +
-      '<dt>Số tài khoản</dt><dd>2119205154020 <button type="button" class="lc-cp" data-copy="2119205154020">Chép</button></dd>' +
-      '<dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd>' +
+      '<img src="' + ROOT + 'assets/qr-chuyen-khoan.png" alt="Mã QR chuyển khoản Techcombank 19032599708014, PHAM DUC ANH" width="180" height="180"><small>Quét bằng app ngân hàng</small>' +
+      '<dl><dt>Ngân hàng</dt><dd>Techcombank</dd>' +
+      '<dt>Số tài khoản</dt><dd>19032599708014 <button type="button" class="lc-cp" data-copy="19032599708014">Chép</button></dd>' +
+      '<dt>Chủ tài khoản</dt><dd>PHAM DUC ANH</dd>' +
       '<dt>Số tiền</dt><dd>49.000đ <button type="button" class="lc-cp" data-copy="49000">Chép</button></dd>' +
       '<dt>Nội dung</dt><dd>' + esc(ck) + ' <button type="button" class="lc-cp" data-copy="' + esc(ck) + '">Chép</button></dd></dl>' +
       '<ol><li>Quét mã QR, chuyển 49.000đ với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua Zalo CES, CES xác nhận và mở gói cho con theo số điện thoại đăng ký.</li></ol>' +
