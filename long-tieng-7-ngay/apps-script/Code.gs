@@ -11,6 +11,9 @@
  *     · Thực thi với tư cách: Tôi   · Người có quyền truy cập: Bất kỳ ai
  *     → Triển khai → sao chép đường link kết thúc bằng /exec.
  *  5. Dán link đó vào dòng API ở đầu tệp assets/lc-track.js trên GitHub.
+ *  6. Lượt đăng ký trên web còn được ghi thêm vào trang "Thử thách LỒNG TIẾNG ANH TRUNG KIDS - CHẶNG 1"
+ *     của file "Anh Trung Kids Mùa 3" (MUA3_ID bên dưới). Tài khoản Google cài mã này phải có quyền sửa file đó.
+ *     Chạy thử hàm "thuGhiMua3" một lần để cấp quyền và kiểm tra (nó ghi 1 dòng thử, chị xoá dòng đó đi).
  *
  * Khi sửa mã này về sau: Triển khai → Quản lý các bản triển khai → bút chì →
  * Phiên bản: Phiên bản mới → Triển khai (link /exec giữ nguyên).
@@ -25,6 +28,11 @@ var EV_HEAD = ['Thời gian', 'Mã bé', 'Tên bé', 'Unit', 'Mục', 'Loại', 
 var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú', 'Độ tuổi', 'Tên phụ huynh', 'Muốn gói 49k', 'Nguồn đăng ký'];
 var TYPE = { open: 'Mở bài', time: 'Thời gian', score: 'Điểm', video: 'Video', audio: 'Ghi âm', game: 'Vào trò', gift: 'Tặng sao' };
 var GIFT_MAX = 20;  // tối đa số sao mỗi lần tặng
+/* Nơi đổ dữ liệu đăng ký (chị Duyên chốt 14/12/2026): file "Anh Trung Kids Mùa 3", trang tính gid 1406052818
+   (cùng trang nhận câu trả lời Google Form thử thách). Cột: A Dấu thời gian · B Họ tên bé · C Độ tuổi · D Tên Zalo của Mẹ
+   (web ghi Tên phụ huynh) · E SĐT · F–L để trống (web không hỏi) · M Gói 49k (đúng chữ của form) · N Nguồn đăng ký. */
+var MUA3_ID = '1Icr3Kq4J77v4VMmu-CEbCFWQtSxnufAvZ5FEQGsjXH8', MUA3_GID = 1406052818;
+var PKG_YES = 'Có, mình đăng ký gói học liệu bổ trợ', PKG_NO = 'Không, mình cho con tham gia lồng tiếng MIỄN PHÍ';
 var SEC = { 'warm-up': 'Warm-up', 'vocab-bai-1': 'Vocab Bài 1', 'vocab-bai-2': 'Vocab Bài 2', 'story': 'Story', 'practice': 'Practice', 'show-and-tell': 'Show and Tell', 'long-tieng': 'Lồng tiếng' };
 
 /* ---------- Cài đặt lần đầu ---------- */
@@ -228,8 +236,26 @@ function register_(b) {
   } else {
     sh.appendRow([id, name, "'" + phone, '', now, now, '', age, parent, want, 'Web']);
     hit = { id: id, name: name, lop: '' };
+    ghiMua3_(now, name, age, parent, phone, !!b.pkg);   /* chỉ lượt đăng ký mới, đăng ký lại không ghi trùng */
   }
   return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', pkg: pkg_(phone) };
+}
+
+/* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé. */
+function ghiMua3_(when, name, age, parent, phone, pkg) {
+  try {
+    var ss = SpreadsheetApp.openById(MUA3_ID), sh = null;
+    ss.getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
+    if (!sh) { Logger.log('Không thấy trang gid ' + MUA3_GID + ' trong file Mùa 3'); return false; }
+    if (!sh.getRange(1, 14).getValue()) sh.getRange(1, 14).setValue('Nguồn đăng ký').setFontWeight('bold');
+    var row = [when, name, age, parent, "'" + phone, '', '', '', '', '', '', '', pkg ? PKG_YES : PKG_NO, 'Web lồng tiếng'];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    return true;
+  } catch (e) { Logger.log('Ghi file Mùa 3 lỗi: ' + e); return false; }
+}
+/* Chạy tay một lần sau khi cài: cấp quyền mở file Mùa 3 và ghi 1 dòng thử (xoá dòng đó sau khi thấy) */
+function thuGhiMua3() {
+  Logger.log(ghiMua3_(new Date(), 'Bé thử (xoá dòng này)', '5 tuổi (2021)', 'Thử', '0900000000', false) ? 'Đã ghi 1 dòng thử vào file Mùa 3.' : 'Chưa ghi được, xem lỗi ở trên.');
 }
 
 function isReg_(id) {
