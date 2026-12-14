@@ -7,6 +7,8 @@
 <meta name="description" content="Giới thiệu các hoạt động của web lồng tiếng Anh – Trung Kids (CES): làm theo thứ tự từ xem video, học từ, đọc, chơi đến tự lồng tiếng. Phần miễn phí và phần mở thêm với Gói học liệu 49K.">
 <meta name="theme-color" content="#E9F3FF">
 <link rel="icon" href="../assets/pixel/sun.png">
+<script src="../assets/lc-track.js" data-chip="off" data-login="off"></script>
+<script src="../assets/lich.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
@@ -59,6 +61,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .kids img+img{margin-left:-2cqw}
 .say{position:absolute;background:#fff;border:3px solid var(--boy);border-radius:16px;padding:4px 12px;font-family:var(--f-display);font-weight:800;font-size:clamp(15px,5.2cqw,19px);line-height:1.2;box-shadow:0 3px 0 rgba(31,45,69,.1);z-index:2}
 .say::after{content:"";position:absolute;bottom:-11px;left:26px;width:14px;height:14px;background:#fff;border-right:3px solid var(--boy);border-bottom:3px solid var(--boy);transform:rotate(45deg) skew(8deg,8deg)}
+.say{max-width:78%}
 .say.en{left:8%;top:24%;color:var(--boy)}
 .say.zh{right:8%;top:31%;border-color:var(--girl);color:var(--girl);font-family:var(--f-zh);font-weight:700}
 .say.zh::after{border-color:var(--girl);left:auto;right:26px}
@@ -66,9 +69,11 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .chip{align-self:flex-start;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:800;font-size:14px;line-height:1;padding:8px 14px;border-radius:999px}
 .hero h1{font-size:clamp(28px,3.4vw,36px);font-weight:800}
 .hero .nb{white-space:nowrap}
+.hero h1.long{font-size:clamp(23px,2.7vw,30px)}
 .hero .lead{color:var(--muted);font-weight:700;font-size:15.5px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
 .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1;text-decoration:none;padding:14px 22px;border-radius:999px;color:#fff;background:var(--good);box-shadow:0 5px 0 var(--good-d);transition:transform .12s,box-shadow .12s}
+.btn{white-space:nowrap}
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--good-d)}
 .hero .btn{font-size:18px;padding:13px 18px}
@@ -95,7 +100,8 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 
 /* subtitle chip dùng chung (Đọc Anh / Đọc Trung / Lồng tiếng) */
 .sub{position:absolute;left:7%;right:7%;bottom:8%;z-index:3;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--boy);border-radius:14px;padding:6px 10px;font-family:var(--f-display);font-weight:800;font-size:clamp(7.5px,5.6cqw,21px);line-height:1.15;color:var(--ink);box-shadow:0 3px 0 rgba(31,45,69,.12)}
-.sub>span:not(.tag){white-space:nowrap}
+.sub{overflow:hidden}
+.sub>span:not(.tag){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sub .tag{font-size:.62em;line-height:1;padding:4px 7px;border-radius:7px;background:var(--boy);color:#fff}
 @container (max-width:240px){.sub{gap:6px;padding:5px 8px}.sub svg.i{display:none}}
 @container (max-width:150px){.sub{border-width:2px;border-radius:9px;padding:3px 6px;gap:4px}.a-vocab .word i{display:none}}
@@ -112,7 +118,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .a-video .phone img{width:100%;height:auto}
 .a-video .play{position:absolute;left:50%;top:42%;width:26%;aspect-ratio:1;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);display:grid;place-items:center;box-shadow:0 4px 0 #A92B22,0 8px 16px rgba(0,0,0,.25);z-index:2}
 .a-video .play::before{content:"";border-left:.95cqw solid transparent;margin-left:2.2cqw;border-left:5cqw solid #fff;border-top:3.2cqw solid transparent;border-bottom:3.2cqw solid transparent}
-.a-video .bubble{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);z-index:3;background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:clamp(7.5px,4.3cqw,16px);white-space:nowrap;box-shadow:0 3px 0 rgba(31,45,69,.12)}
+.a-video .bubble{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:clamp(7.5px,4.3cqw,16px);white-space:nowrap;box-shadow:0 3px 0 rgba(31,45,69,.12)}
 
 /* 2 · từ vựng */
 .a-vocab{background:linear-gradient(#FFE9A8,#FFF6D8)}
@@ -145,15 +151,16 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .a-dub .mic{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;width:13%;aspect-ratio:1;border-radius:50%;background:var(--sun);color:#5A3B00;display:grid;place-items:center;font-size:clamp(8px,5.4cqw,22px);box-shadow:0 3px 0 #D9A21A}
 
 /* ---------- thẻ bấm được (bước 7 → 10, Zoom): bấm mới hiện hộp thoại mua ---------- */
-.card:has(.hit){transition:transform .15s}
-.card:has(.hit):hover{transform:translateY(-3px)}
+.card:has(.hit),.card:has(.go[href]){transition:transform .15s}
+.card:has(.hit):hover,.card:has(.go[href]):hover{transform:translateY(-3px)}
 .card.wide{grid-column:span 2;flex-direction:row}
 .card.wide .art{flex:0 0 46%;aspect-ratio:auto;align-self:stretch;border-radius:calc(var(--cr) - 4px) 0 0 calc(var(--cr) - 4px)}
 .card.wide .lab{padding:8px 14px}
 .c1{--c:#5B6EE0;--cd:#3F4FB8}.c2{--c:#E0567E;--cd:#B83A60}.c3{--c:#2F8FCB;--cd:#1F6C9E}.c4{--c:#12A19A;--cd:#0C7A74}.c5{--c:#8A4FD0;--cd:#6A34A9}
-.hit{all:unset;font:inherit;color:inherit;cursor:pointer}
-.hit::after{content:"";position:absolute;inset:0;z-index:6}
-.card:has(.hit:focus-visible){outline:3px solid var(--boy);outline-offset:3px}
+.hit,.go{all:unset;font:inherit;color:inherit}
+.hit,.go[href]{cursor:pointer}
+.hit::after,.go[href]::after{content:"";position:absolute;inset:0;z-index:6}
+.card:has(.hit:focus-visible),.card:has(.go:focus-visible){outline:3px solid var(--boy);outline-offset:3px}
 
 /* hộp thoại mời mua */
 button{font:inherit;color:inherit;cursor:pointer}
@@ -179,6 +186,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
 .a-quiz{background:linear-gradient(#FFF3C4,#FFFAE6)}
 .a-quiz .opts{position:absolute;left:7%;top:12%;width:55%;display:flex;flex-direction:column;gap:7%;z-index:2}
 .a-quiz .opt{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid #E6DAB0;border-radius:12px;padding:3px 8px;font-family:var(--f-display);font-weight:800;font-size:clamp(7.5px,4.4cqw,17px);line-height:1.2}
+.a-quiz .opt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .a-quiz .opt i{width:1.5em;height:1.5em;border-radius:50%;background:#EDE3BE;display:grid;place-items:center;font-style:normal;font-size:.85em}
 .a-quiz .opt.ok{border-color:var(--good);color:var(--good-d)}
 .a-quiz .opt.ok i{background:var(--good);color:#fff}
@@ -222,6 +230,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
   .hero-body{padding:8px 10px;gap:5px;justify-content:center}
   .chip{font-size:10.5px;padding:5px 9px}
   .hero h1{font-size:19px}
+  .hero h1.long{font-size:15px}
   .hero .lead,.hero .note{display:none}
   .btns{gap:6px;margin-top:0;flex-wrap:nowrap}
   .hero .btn{font-size:14px;padding:8px 12px;box-shadow:0 3px 0 var(--good-d)}
@@ -235,6 +244,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
   .no{display:grid;place-items:center;position:absolute;top:4px;left:4px;z-index:4;width:calc(var(--cw)*.17);min-width:15px;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--cd);font-family:var(--f-display);font-weight:800;font-size:clamp(9px,calc(var(--cw)*.105),15px);line-height:1;box-shadow:0 2px 0 rgba(31,45,69,.14)}
 }
 @media(orientation:portrait) and (max-aspect-ratio:56/100){:root{--cols:3;--rows:4}}
+@media(orientation:portrait) and (max-width:380px){.hero .btn{font-size:12.5px;padding:7px 9px}.btns{gap:5px}}
 @media(max-width:700px){
   .btn{font-size:18px;padding:13px 18px}
   #pk-t{font-size:26px}
@@ -274,63 +284,63 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
         </div>
       </div>
       <div class="hero-body">
-        <span class="chip">Học 1 được 2 · Anh – Trung</span>
-        <h1>Lồng tiếng <span class="nb">Anh – Trung Kids</span></h1>
-        <p class="lead">Mỗi ngày 15 phút: xem video, học từ, đọc, chơi rồi tự lồng tiếng cùng các nhân vật.</p>
+        <span class="chip" id="h-chip">Học 1 được 2 · Anh – Trung</span>
+        <h1 id="h-title">Lồng tiếng <span class="nb">Anh – Trung Kids</span></h1>
+        <p class="lead" id="h-lead">Mỗi ngày 15 phút: xem video, học từ, đọc, chơi rồi tự lồng tiếng cùng các nhân vật.</p>
         <div class="btns">
-          <a class="btn" href="../dang-ky/"><span>Đăng ký<span class="more"> tham gia</span></span></a>
-          <a class="btn sun" href="../hoc/">Vào học</a>
+          <a class="btn" id="b-main" href="../dang-ky/"><span>Đăng ký<span class="more"> tham gia</span></span></a>
+          <a class="btn sun" id="b-sub" href="../hoc/">Vào học</a>
         </div>
-        <p class="note"><b>Mở ngày mới:</b> lồng tiếng xong ngày nào là mở ngày kế tiếp. Con làm lần lượt các bước bên cạnh.</p>
+        <p class="note" id="h-note"><b>Mở ngày mới:</b> lồng tiếng xong ngày nào là mở ngày kế tiếp. Con làm lần lượt các bước bên cạnh.</p>
       </div>
     </aside>
 
     <!-- CÁC HOẠT ĐỘNG THEO THỨ TỰ THAM GIA (một lưới chung) -->
     <section aria-labelledby="h-free">
-      <div class="sec-title"><h2 id="h-free">Hoạt động của mỗi buổi học</h2><span>Làm lần lượt từ bước 1 đến bước 10</span></div>
+      <div class="sec-title"><h2 id="h-free">Hoạt động của mỗi buổi học</h2><span id="h-sub">Học bước 1 đến 6, rồi làm thêm hoạt động bổ trợ</span></div>
       <div class="free">
 
         <article class="card">
           <div class="art a-video">
             <span class="no" aria-hidden="true">1</span>
             <span class="bdg">+1★</span>
-            <div class="phone"><img src="../video/ngay1.jpg" alt="" width="360" height="640" loading="lazy"></div>
+            <div class="phone"><img id="a-vid" src="../video/ngay1.jpg" alt="" width="360" height="640" loading="lazy"></div>
             <span class="play" aria-hidden="true"></span>
-            <span class="bubble">Ngày 1 · Bố, mẹ</span>
+            <span class="bubble" id="a-bub">Ngày 1 · Bố, mẹ</span>
           </div>
-          <div class="lab"><small>Bước 1 · Xem</small><h3>Video</h3><p>Hoạt hình Anh – Trung. Xem hết video được +1★.</p></div>
+          <div class="lab"><small>Bước 1 · Xem</small><h3><a class="go" data-t="video">Video</a></h3><p>Hoạt hình Anh – Trung. Xem hết video được +1★.</p></div>
         </article>
 
         <article class="card">
           <div class="art a-vocab">
             <span class="no" aria-hidden="true">2</span>
             <span class="bdg">Miễn phí</span>
-            <div class="tile t1"><img src="../res/ngay1/w1.webp" alt="" width="420" height="384" loading="lazy"></div>
-            <div class="tile t3"><img src="../res/ngay1/w5.webp" alt="" width="420" height="384" loading="lazy"></div>
-            <div class="tile t2"><img src="../res/ngay1/w3.webp" alt="" width="420" height="384" loading="lazy"></div>
-            <div class="word"><b lang="en">love</b><span lang="zh-Hans">爱</span><i>ài</i></div>
+            <div class="tile t1"><img id="a-w1" src="../res/ngay1/w1.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="tile t3"><img id="a-w5" src="../res/ngay1/w5.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="tile t2"><img id="a-w3" src="../res/ngay1/w3.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="word" id="a-word"><b lang="en">love</b><span lang="zh-Hans">爱</span><i>ài</i></div>
           </div>
-          <div class="lab"><small>Bước 2 · Học từ</small><h3>Từ vựng</h3><p>Thẻ lật Anh – Trung, bấm loa nghe giọng thật.</p></div>
+          <div class="lab"><small>Bước 2 · Học từ</small><h3><a class="go" data-t="words">Từ vựng</a></h3><p>Thẻ lật Anh – Trung, bấm loa nghe giọng thật.</p></div>
         </article>
 
         <article class="card">
           <div class="art">
             <span class="no" aria-hidden="true">3</span>
             <span class="bdg">Miễn phí</span>
-            <img class="fill" src="../res/ngay1/s1.webp" alt="" width="420" height="384" loading="lazy">
-            <div class="sub"><span class="tag">EN</span><span lang="en">I love dad.</span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
+            <img class="fill" id="a-en-img" src="../res/ngay1/s1.webp" alt="" width="420" height="384" loading="lazy">
+            <div class="sub" id="a-en"><span class="tag">EN</span><span lang="en" id="a-en-t">I love dad.</span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
           </div>
-          <div class="lab"><small>Bước 3 · Đọc</small><h3>Đọc tiếng Anh</h3><p>Nghe và đọc theo từng câu của video.</p></div>
+          <div class="lab"><small>Bước 3 · Đọc</small><h3><a class="go" data-t="en">Đọc tiếng Anh</a></h3><p>Nghe và đọc theo từng câu của video.</p></div>
         </article>
 
         <article class="card">
           <div class="art">
             <span class="no" aria-hidden="true">4</span>
             <span class="bdg">Miễn phí</span>
-            <img class="fill" src="../res/ngay1/s5.webp" alt="" width="420" height="384" loading="lazy">
-            <div class="sub zh" lang="zh-Hans"><span class="tag">中文</span><span><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>妈<rt>mā</rt></ruby><ruby>妈<rt>ma</rt></ruby></span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
+            <img class="fill" id="a-zh-img" src="../res/ngay1/s5.webp" alt="" width="420" height="384" loading="lazy">
+            <div class="sub zh" id="a-zh" lang="zh-Hans"><span class="tag">中文</span><span id="a-zh-t"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>妈<rt>mā</rt></ruby><ruby>妈<rt>ma</rt></ruby></span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
           </div>
-          <div class="lab"><small>Bước 4 · Đọc</small><h3>Đọc tiếng Trung</h3><p>Chữ Hán có pinyin, bấm loa nghe giọng thật.</p></div>
+          <div class="lab"><small>Bước 4 · Đọc</small><h3><a class="go" data-t="zh">Đọc tiếng Trung</a></h3><p>Chữ Hán có pinyin, bấm loa nghe giọng thật.</p></div>
         </article>
 
         <article class="card">
@@ -341,7 +351,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
             <img class="rock" src="../assets/games/duck/rock.webp" alt="" width="258" height="260" loading="lazy">
             <img class="duck" src="../assets/games/duck/cape-full.webp" alt="" width="332" height="360" loading="lazy">
           </div>
-          <div class="lab"><small>Bước 5 · Chơi</small><h3>Đua vịt</h3><p>Trả lời đúng để vịt nhảy qua đá.</p></div>
+          <div class="lab"><small>Bước 5 · Chơi</small><h3><a class="go" data-t="games">Đua vịt</a></h3><p>Trả lời đúng để vịt nhảy qua đá.</p></div>
         </article>
 
         <article class="card main">
@@ -353,53 +363,53 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
             <img class="side s-r" src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy">
             <span class="mic" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span>
           </div>
-          <div class="lab"><small>Bước 6 · Nói</small><h3>Lồng tiếng</h3><p>Bật camera, nói theo video rồi xem lại, tải về. Xong là mở ngày kế.</p></div>
+          <div class="lab"><small>Bước 6 · Nói</small><h3><a class="go" data-t="dub">Lồng tiếng</a></h3><p>Bật camera, nói theo video rồi xem lại, tải về. Xong là mở ngày kế.</p></div>
         </article>
 
 
-        <!-- BƯỚC 7 → 10 + ZOOM: nằm chung lưới; bấm vào thẻ mới hiện hộp thoại mời mua Gói 49K -->
+        <!-- HOẠT ĐỘNG BỔ TRỢ (Gói 49K) + ZOOM: nằm chung lưới; bé chưa mua bấm vào mới hiện hộp thoại, bé đã mua đi thẳng vào bài -->
 
         <article class="card c1">
           <div class="art a-tug">
-            <span class="no" aria-hidden="true">7</span>
+            <span class="no" aria-hidden="true">+</span>
             <img class="fill" src="../assets/games/tug/bg.jpg" alt="" width="960" height="408" loading="lazy">
             <img class="kid" src="../assets/games/tug/kid.webp" alt="" width="301" height="317" loading="lazy">
             <img class="mon" src="../assets/games/tug/monster.webp" alt="" width="396" height="416" loading="lazy">
           </div>
-          <div class="lab"><small>Bước 7 · Chơi</small><h3><button type="button" class="hit" data-pk="Game Kéo co" data-note="Con được xem thử 2 câu. Muốn chơi cả game thì mở gói nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
+          <div class="lab"><small>Bổ trợ · Chơi</small><h3><button type="button" class="hit" data-t="games" data-try="1" data-pk="Game Kéo co" data-note="Con được xem thử 2 câu. Muốn chơi cả game thì mở gói nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
         </article>
 
         <article class="card c2">
           <div class="art a-quiz">
-            <span class="no" aria-hidden="true">8</span>
+            <span class="no" aria-hidden="true">+</span>
             <div class="opts" aria-hidden="true">
-              <div class="opt"><i>A</i>love</div>
-              <div class="opt ok"><i>✓</i>dad</div>
-              <div class="opt"><i>C</i>mom</div>
+              <div class="opt"><i>A</i><span id="a-q1">love</span></div>
+              <div class="opt ok"><i>✓</i><span id="a-q2">dad</span></div>
+              <div class="opt"><i>C</i><span id="a-q3">mom</span></div>
             </div>
             <img class="leo" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
           </div>
-          <div class="lab"><small>Bước 8 · Kiểm tra</small><h3><button type="button" class="hit" data-pk="Quiz" data-note="Con được xem thử 2 câu. Mỗi câu đúng được +1★.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
+          <div class="lab"><small>Bổ trợ · Kiểm tra</small><h3><button type="button" class="hit" data-t="quiz" data-try="1" data-pk="Quiz" data-note="Con được xem thử 2 câu. Mỗi câu đúng được +1★.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
         </article>
 
         <article class="card c3">
           <div class="art a-audio">
-            <span class="no" aria-hidden="true">9</span>
+            <span class="no" aria-hidden="true">+</span>
             <div class="ring" aria-hidden="true"><svg class="i"><use href="#i-head"/></svg></div>
             <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <img class="dog" src="../assets/nv/pets_cun_dung_a.webp" alt="" width="298" height="349" loading="lazy">
           </div>
-          <div class="lab"><small>Bước 9 · Nghe ngấm</small><h3><button type="button" class="hit" data-pk="Audio nghe ngấm" data-note="Mỗi buổi có một bản audio để con nghe lặp lại cả bài.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
+          <div class="lab"><small>Bổ trợ · Nghe ngấm</small><h3><button type="button" class="hit" data-t="audio" data-pk="Audio nghe ngấm" data-note="Mỗi buổi có một bản audio để con nghe lặp lại cả bài.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
         </article>
 
         <article class="card c4">
           <div class="art a-sheet">
-            <span class="no" aria-hidden="true">10</span>
-            <img class="pg p2" src="../res/ngay1/pg-2.webp" alt="" width="496" height="702" loading="lazy">
-            <img class="pg p1" src="../res/ngay1/pg-1.webp" alt="" width="496" height="702" loading="lazy">
+            <span class="no" aria-hidden="true">+</span>
+            <img class="pg p2" id="a-pg2" src="../res/ngay1/pg-2.webp" alt="" width="496" height="702" loading="lazy">
+            <img class="pg p1" id="a-pg1" src="../res/ngay1/pg-1.webp" alt="" width="496" height="702" loading="lazy">
             <span class="pdf">PDF</span>
           </div>
-          <div class="lab"><small>Bước 10 · Ôn tập</small><h3><button type="button" class="hit" data-pk="Phiếu bài tập" data-note="Con được xem thử trang 1. Mở gói để tải về và in cả phiếu.">Phiếu bài tập</button></h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
+          <div class="lab"><small>Bổ trợ · Ôn tập</small><h3><button type="button" class="hit" data-t="ws" data-try="1" data-pk="Phiếu bài tập" data-note="Con được xem thử trang 1. Mở gói để tải về và in cả phiếu.">Phiếu bài tập</button></h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
         </article>
 
         <article class="card c5 wide">
@@ -409,7 +419,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
             <div class="mini m2"><img src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy"></div>
             <div class="mini m3"><img src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy"></div>
           </div>
-          <div class="lab"><small>Cuối chặng · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
+          <div class="lab"><small>Bổ trợ · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
         </article>
 
       </div>
@@ -421,7 +431,7 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
   <dialog id="pk" aria-labelledby="pk-t">
     <button type="button" class="pk-x" data-close aria-label="Đóng">×</button>
     <div class="pk-body">
-      <span class="pk-chip">Có trong Gói học liệu 49K</span>
+      <span class="pk-chip" id="pk-chip">Có trong Gói học liệu 49K</span>
       <h2 id="pk-t"></h2>
       <p class="pk-note" id="pk-note"></p>
       <ul class="pk-list">
@@ -432,30 +442,131 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
         <li data-k="Buổi Zoom">Buổi Zoom cuối chặng</li>
         <li data-k="dua-vit">Game Đua vịt từ buổi 4</li>
       </ul>
-      <p class="pk-price"><b>Trả một lần</b>, dùng cho cả chặng 100 ngày, chưa tới 500đ mỗi ngày.</p>
+      <p class="pk-price" id="pk-price"><b>Trả một lần</b>, dùng cho cả chặng 100 ngày, chưa tới 500đ mỗi ngày.</p>
       <div class="btns">
-        <a class="btn" href="../dang-ky/">Đăng ký để mua gói</a>
+        <a class="btn" id="pk-buy" href="../dang-ky/">Đăng ký để mua gói</a>
+        <a class="btn sun" id="pk-try" href="#" hidden>Xem thử</a>
         <button type="button" class="btn ghost" data-close>Để sau</button>
       </div>
     </div>
   </dialog>
 
 <script>
+/* Hai cách mở trang này:
+   1. Không có ?ngay  → trang giới thiệu công khai (hình ngày 1), bấm thẻ bổ trợ để xem gói 49K.
+   2. ?ngay=N (từ bản đồ bấm Ngày N) → trang hoạt động của ngày N: hình và chữ lấy từ bài thật,
+      bước 1–6 mở đúng tab của bài, hoạt động bổ trợ mở thẳng nếu bé đã có gói, chưa có thì hiện hộp thoại. */
 (function(){
-  var d=document.getElementById('pk'); if(!d) return;
-  var t=document.getElementById('pk-t'), n=document.getElementById('pk-note'), li=d.querySelectorAll('.pk-list li'), last=null;
+  var N=parseInt(new URLSearchParams(location.search).get('ngay'),10)||0;
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var inFrame=false; try{inFrame=window.top!==window}catch(e){inFrame=true}
+  function paid(){try{return !!(window.LC&&LC.hasPkg&&LC.hasPkg())}catch(e){return false}}
+  var base=N?'../unit-'+N+'/long-tieng/':'';
+
+  /* ---------- hộp thoại mời mua ---------- */
+  var d=$('#pk'), t=$('#pk-t'), nt=$('#pk-note'), li=d.querySelectorAll('.pk-list li'), last=null;
   function show(b){
-    t.textContent=b.getAttribute('data-pk'); n.textContent=b.getAttribute('data-note'); last=b;
+    var isPaid=paid(), tab=b.getAttribute('data-t');
+    t.textContent=b.getAttribute('data-pk'); nt.textContent=b.getAttribute('data-note'); last=b;
+    $('#pk-chip').textContent=isPaid?'Con đã có Gói học liệu 49K':'Có trong Gói học liệu 49K';
+    $('#pk-buy').hidden=isPaid; $('#pk-price').hidden=isPaid;
+    var tr=$('#pk-try'); tr.hidden=!(N&&tab&&!isPaid&&b.hasAttribute('data-try')); if(!tr.hidden) tr.href=base+'#'+tab;
     for(var i=0;i<li.length;i++) li[i].classList.toggle('on', li[i].getAttribute('data-k')===b.getAttribute('data-pk'));
     if(d.showModal) d.showModal(); else d.setAttribute('open','');
   }
   function hide(){ if(d.close) d.close(); else d.removeAttribute('open'); }
-  var hits=document.querySelectorAll('.hit');
-  for(var i=0;i<hits.length;i++) hits[i].addEventListener('click',function(e){ show(e.currentTarget); });
-  var xs=d.querySelectorAll('[data-close]');
-  for(var j=0;j<xs.length;j++) xs[j].addEventListener('click',hide);
+  $$('.hit').forEach(function(b){ b.addEventListener('click',function(e){
+    var tab=b.getAttribute('data-t');
+    if(N&&tab&&paid()){ location.href=base+'#'+tab; return; }   /* đã có gói: vào thẳng bài */
+    show(b);
+  }); });
+  $$('[data-close]').forEach(function(x){ x.addEventListener('click',hide); });
   d.addEventListener('click',function(e){ if(e.target===d) hide(); });
   d.addEventListener('close',function(){ if(last) last.focus(); });
+
+  if(!N) return;
+
+  /* ---------- chế độ theo ngày ---------- */
+  var L=window.LICH||[], day=L[N-1];
+  if(!day||!day.ready){ location.replace('../hoc/'); return; }
+  if(day.kind==='on'){ location.replace(base+'#dub'); return; }   /* buổi ôn chỉ có phần lồng tiếng */
+  document.documentElement.setAttribute('data-ngay',N);
+  var name=day.mt||day.title;
+  document.title='Ngày '+N+' · Hoạt động · Lồng tiếng Anh – Trung Kids';
+  $$('.go').forEach(function(a){ a.href=base+'#'+a.getAttribute('data-t'); });
+
+  $('#h-chip').textContent='Ngày '+N+(day.lvl?' · Trình độ '+day.lvl:'');
+  var h1=$('#h-title'); h1.textContent=name; if(name.length>15) h1.className='long';
+  $('#h-lead').textContent='Chủ đề: '+day.topic+'. Làm lần lượt từ bước 1 đến bước 6, rồi làm thêm hoạt động bổ trợ.';
+  $('#h-note').innerHTML='<b>Mở ngày mới:</b> lồng tiếng xong Ngày '+N+' là mở Ngày '+(N+1)+'. Hoạt động bổ trợ làm sau khi học xong.';
+  var bm=$('#b-main'); bm.href=base+'#video'; bm.textContent='Học bước 1';
+  var bs=$('#b-sub'); if(inFrame) bs.hidden=true; else{ bs.href='../hoc/'; bs.textContent='‹ Bản đồ'; }
+  $('#h-free').textContent='Hoạt động của Ngày '+N;
+  $('#h-sub').textContent='Học bước 1 đến 6, rồi làm thêm hoạt động bổ trợ';
+
+  /* hình và chữ của ngày */
+  function MR(n){ return (window.LT_MEDIA&&LT_MEDIA(n))||'../'; }
+  function setImg(id,src){ var e=document.getElementById(id); if(e) e.src=src; }
+  function setTxt(id,tx){ var e=document.getElementById(id); if(e) e.textContent=tx; }
+  var thumb=MR(N)+'video/ngay'+N+'.jpg';
+  setImg('a-vid',thumb); setTxt('a-bub','Ngày '+N+' · '+name);
+
+  /* câu ngắn nhất, ưu tiên câu trọn (có dấu chấm cuối) và dài từ 3 chữ trở lên */
+  function shortest(arr,key){
+    var best=null, bs=1e9;
+    (arr||[]).forEach(function(x){
+      var v=String(x[key]||'').trim(); if(!v) return;
+      var whole=/[.!?。！？]$/.test(v), words=v.split(/\s+/).length;
+      var score=v.length+(whole?0:100)+(words<3&&/[a-z]/i.test(v)?100:0);
+      if(score<bs){ bs=score; best=x; }
+    });
+    return best;
+  }
+  function ruby(zh,py){
+    var ch=Array.from(String(zh).replace(/[。！？，、,.!?\s]/g,'')), sy=String(py||'').replace(/[。！？，、,.!?]/g,'').trim().split(/\s+/);
+    if(!py||ch.length!==sy.length) return null;
+    return ch.map(function(c,i){ var r=document.createElement('ruby'); r.appendChild(document.createTextNode(c)); var rt=document.createElement('rt'); rt.textContent=sy[i]; r.appendChild(rt); return r; });
+  }
+  function fill(D){
+    var B=MR(N);
+    if(!D){   /* chưa đọc được dữ liệu bài: dùng ảnh video, bỏ chữ của ngày 1 */
+      ['a-w1','a-w5','a-w3','a-en-img','a-zh-img','a-pg1','a-pg2'].forEach(function(id){ setImg(id,thumb); });
+      var w=$('#a-word'); if(w) w.innerHTML='<b></b>'; if(w) w.firstChild.textContent=name;
+      $('#a-en').hidden=true; $('#a-zh').hidden=true; $$('.say').forEach(function(x){ x.hidden=true; });
+      return;
+    }
+    var W=D.words||[];
+    if(W.length){
+      setImg('a-w1',B+W[0].img); setImg('a-w5',B+W[Math.min(4,W.length-1)].img); setImg('a-w3',B+W[Math.min(2,W.length-1)].img);
+      var wd=$('#a-word'); wd.textContent='';
+      var b=document.createElement('b'); b.lang='en'; b.textContent=W[0].en; var sp=document.createElement('span'); sp.lang='zh-Hans'; sp.textContent=W[0].zh;
+      var it=document.createElement('i'); it.textContent=W[0].py||''; wd.appendChild(b); wd.appendChild(sp); wd.appendChild(it);
+      if(W.length>=3){ setTxt('a-q1',W[0].en); setTxt('a-q2',W[1].en); setTxt('a-q3',W[2].en); }
+    }
+    var en=shortest(D.read_en,'text');
+    if(en){ setImg('a-en-img',B+en.img); setTxt('a-en-t',en.text); }
+    var zh=shortest(D.read_zh,'zh');
+    if(zh){
+      setImg('a-zh-img',B+zh.img);
+      var box=$('#a-zh-t'), rb=ruby(zh.zh,zh.py); box.textContent='';
+      if(rb) rb.forEach(function(r){ box.appendChild(r); }); else box.textContent=zh.zh;
+      /* hai bóng nói ở thẻ lớn: một cặp Anh – Trung cùng nghĩa (câu Trung ngắn nhất và bản Anh của nó) */
+      var sz=$('.say.zh'); if(sz) sz.textContent=zh.zh.replace(/[。！？]$/,'')+'！';
+      var se=$('.say.en'); if(se&&zh.en) se.textContent=String(zh.en).replace(/[.!?]$/,'')+'!';
+    }
+    var P=D.pages||[];
+    if(P[0]) setImg('a-pg1',B+P[0]);
+    if(P[1]) setImg('a-pg2',B+P[1]); else if(P[0]) setImg('a-pg2',B+P[0]);
+  }
+  function loadBai(n,cb){
+    var done=false; function fin(){ if(done) return; done=true; cb((window.BAI||{})[n]||null); }
+    if(window.BAI&&window.BAI[n]) return fin();
+    var s=document.createElement('script'); s.src=n<8?'../bai.js':'/long-tieng-100-buoi/res/ngay'+n+'/bai.js'; s.onload=fin; s.onerror=fin;
+    document.head.appendChild(s); setTimeout(fin,5000);
+  }
+  /* ảnh nào không tải được thì ẩn đi, không để hiện biểu tượng ảnh vỡ */
+  $$('.art img').forEach(function(im){ im.addEventListener('error',function(){ im.style.visibility='hidden'; }); });
+  loadBai(N,fill);
 })();
 </script>
 </body>

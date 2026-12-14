@@ -337,7 +337,12 @@ let toastT = 0;
 function toast(t, win, ms){ const e = $("toast"); e.textContent = t; e.className = "toast pxf" + (win ? " win" : ""); e.hidden = false; e.onclick = () => e.hidden = true; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms || (win ? 3600 : 2600)); }
 function tap(i){
   if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast("🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
-  openSheet(i);
+  openDay(i);
+}
+/* Bấm Ngày N: buổi học mở trang hoạt động của ngày (bước 1 → 6, rồi hoạt động bổ trợ); buổi ôn chỉ có phần lồng tiếng nên vẫn mở bảng nhỏ */
+function openDay(i){
+  const d = DAYS[i];
+  if(d && d.kind === "bai") go(i + 1, "hd"); else openSheet(i);
 }
 function openSheet(i){
   const d = DAYS[i], ok = S.st[i].done;
@@ -362,11 +367,11 @@ const viewer = $("viewer"), frame = $("frame");
 function go(n, k){ location.hash = "ngay" + n + "/" + k; }
 let before = null;
 function route(){
-  const m = location.hash.match(/^#ngay(\d+)\/(video|dub|quiz)$/), n = m ? +m[1] : 0;
+  const m = location.hash.match(/^#ngay(\d+)\/(video|dub|quiz|hd)$/), n = m ? +m[1] : 0;
   if(m && n >= 1 && n <= NS && S.st[n - 1].open){
-    const url = "../unit-" + n + "/long-tieng/#" + m[2], key = n + "/" + m[2];
+    const url = m[2] === "hd" ? "../hoat-dong/?ngay=" + n : "../unit-" + n + "/long-tieng/#" + m[2], key = n + "/" + m[2];
     if(frame.dataset.k !== key){ frame.src = url; frame.dataset.k = key; }
-    $("vtitle").textContent = "Ngày " + n + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng"}[m[2]]);
+    $("vtitle").textContent = "Ngày " + n + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng", hd: "Hoạt động"}[m[2]]);
     $("newtab").href = url;
     if(before === null) before = S.n;
     viewer.hidden = false; document.body.style.overflow = "hidden";
@@ -380,6 +385,16 @@ function route(){
       if(S.n > b){ confetti(); toast(S.all ? "🏆 Con xong cả " + NS + (NS === 7 ? " ngày" : " buổi") + "! 太棒了！" : "🎉 Giỏi quá! Đã mở Ngày " + (S.cur + 1) + "! 太棒了！", true); const el = NODES[S.cur]; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 900); setTimeout(() => scrollToCur(true), 400); } }
   }
 }
+/* trong khung, bé đi từ trang hoạt động sang bài học và quay lại: tiêu đề và liên kết "Mở tab riêng" đi theo trang đang xem */
+frame.addEventListener("load", () => {
+  try{
+    const w = frame.contentWindow, p = w.location.pathname, mm = location.hash.match(/^#ngay(\d+)\//);
+    if(!mm || p === "blank" || w.location.href === "about:blank") return;
+    const tab = w.location.hash.slice(1);
+    $("vtitle").textContent = "Ngày " + mm[1] + " · " + (/\/hoat-dong\//.test(p) ? "Hoạt động" : ({dub: "Lồng tiếng", quiz: "Quiz"}[tab] || "Học bài"));
+    $("newtab").href = w.location.href;
+  }catch(e){}
+});
 function closeViewer(){ history.replaceState(null, "", location.pathname + location.search); route(); }
 $("back").addEventListener("click", closeViewer);
 addEventListener("hashchange", route);
@@ -395,7 +410,7 @@ function scrollToCur(smooth){
   const el = NODES[S.cur]; if(!el) return; const r = el.getBoundingClientRect(), dock = innerHeight - document.querySelector(".dock").getBoundingClientRect().top + 16;
   scrollTo({top: Math.max(0, scrollY + r.top + r.height/2 - (innerHeight - dock) * 0.55), behavior: smooth ? "smooth" : "auto"});
 }
-$("goNow").addEventListener("click", () => { scrollToCur(true); setTimeout(() => openSheet(S.cur), 450); });
+$("goNow").addEventListener("click", () => { scrollToCur(true); setTimeout(() => openDay(S.cur), 450); });
 
 build(); paint();
 let rz = 0, lastW = document.documentElement.clientWidth;
