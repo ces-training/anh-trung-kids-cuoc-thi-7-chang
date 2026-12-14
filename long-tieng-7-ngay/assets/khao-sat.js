@@ -1,36 +1,89 @@
-/* Câu hỏi nhanh cho bố mẹ: hỏi dần từ Ngày 2, mỗi ngày 2–3 câu (chị Duyên chốt 14/12/2026).
-   Trình độ Anh/Trung đã hỏi lúc đăng ký nên không hỏi lại. Ngày 2: khu vực, mong muốn · Ngày 3: biết qua đâu, dùng video, Lead Mom.
-   Câu chưa trả lời được dồn sang ngày sau (mỗi lần tối đa 3 câu). Câu mẹ đã trả lời trong Google Form thì không hỏi lại.
-   Trả lời lưu trên máy (lt7-ks:<mã bé>) và gửi về máy chủ (action "ks") → file Anh Trung Kids Mùa 3.
-   HIỂN THỊ (chị Duyên chốt 14/12/2026 16:42): phiếu mở trong CỬA SỔ NỔI giữa màn hình, nền tối phía sau, bài học vẫn thấy dưới nền.
-   Đóng bằng nút ×, "Để sau", phím Esc, hoặc bấm ra nền khi chưa điền gì (đã điền dở thì bấm nền không đóng, tránh mất chữ). Đóng = hỏi lại ở lần mở sau. */
+/* Câu hỏi cho bố mẹ, hiện trong CỬA SỔ NỔI giữa màn hình (chị Duyên chốt 14/12/2026).
+   Hai loại phiếu:
+   · "quick" = câu hỏi nhanh Ngày 2 (khu vực, mong muốn): bỏ qua thoải mái, câu chưa trả lời dồn sang ngày sau, mỗi lần tối đa 3 câu.
+   · 3 phiếu khảo sát s3 / s7 / s10 (chị chốt 14/12/2026 17:00): hiện khi mở bài Ngày 3, Ngày 7, Ngày 10 (và các ngày sau nếu chưa trả lời).
+     "Để sau" được MỘT lần (đóng bằng ×, Esc, "Để sau" hay bấm nền đều tính là một lần); từ lần mở bài kế tiếp phiếu BẮT BUỘC:
+     không còn nút đóng, mẹ trả lời đủ các câu có dấu * thì con mới vào học. Ngày 3 không còn 3 câu cũ (biết qua đâu, dùng video, Lead Mom).
+   Trả lời lưu trên máy (lt7-ks:<mã bé>) và gửi về máy chủ (action "ks"). Máy chủ báo lại những khoá đã lưu (done); khoá nào máy chủ chưa xác nhận
+   (mất mạng, hoặc máy chủ chưa cập nhật bản mới) được giữ trong hàng đợi lt7-ks-out:<mã bé> và gửi lại ở lần mở bài sau, nên không mất câu trả lời
+   và cũng không chặn bé học. Số lần "Để sau" lưu ở lt7-ks-defer:<mã bé>. */
 (function () {
   "use strict";
+  var GAIN = ["Mạnh dạn, tự tin nói hơn", "Nhớ thêm từ / câu tiếng Anh – tiếng Trung", "Hứng thú học hơn", "Biết cách dùng tài liệu ở nhà tốt hơn"];
+  var CHANGE = ["Thích học tiếng Anh – tiếng Trung hơn", "Tự nói từ / câu ở nhà mà không cần nhắc", "Nhớ được từ, câu bằng cả hai ngôn ngữ", "Phát âm, thanh điệu tiếng Trung tốt hơn", "Tự giác mở bài học mỗi ngày"];
+  var USEFUL = ["Video lồng tiếng", "Thẻ từ vựng", "Đọc tiếng Anh, đọc tiếng Trung", "Trò chơi (Đua vịt, Kéo co)", "Quiz", "Audio nghe ngấm", "Phiếu bài tập", "Sao thưởng, Nông trại", "Nhóm Zalo phụ huynh"];
+  var WORRY = ["Thời gian của con và bố mẹ", "Chi phí", "Sợ con quá tải khi học hai ngôn ngữ", "Chưa biết lộ trình nào phù hợp với con", "Không có băn khoăn gì"];
+
+  var SETS = {
+    quick: { badge: "30 giây", title: "Mẹ ơi, mẹ giúp cô trả lời nhanh vài thông tin để cô hỗ trợ bé tốt hơn nhé" },
+    s3: { d: 3, badge: "1 phút", title: "Mẹ ơi, mẹ hỏi con vài điều về những bài học vừa rồi giúp cô nhé" },
+    s7: { d: 7, badge: "1 phút", title: "Sau 7 ngày học, mẹ chia sẻ cảm nhận để cô đồng hành tốt hơn nhé" },
+    s10: { d: 10, badge: "1 phút", title: "Mẹ cho cô biết mong muốn của gia đình về hành trình học của con nhé" }
+  };
+  var SURVEYS = ["s3", "s7", "s10"];
+
+  /* k = khoá lưu (máy chủ ghi theo khoá này) · set = phiếu · d = ngày bắt đầu hỏi · req = bắt buộc (chỉ ở 3 phiếu khảo sát)
+     type: text (một dòng) · long (nhiều dòng) · one (chọn một) · many (chọn nhiều) · chips = luôn hiện nút bấm, không thả xuống */
   var Q = [
-    { k: "area", d: 2, t: "Gia đình mình đang sống ở tỉnh/thành nào?", type: "text", ph: "Ví dụ: Hà Nội" },
-    { k: "wish", d: 2, t: "Mẹ mong con được gì khi tham gia thử thách?", s: "Chọn được nhiều ý", type: "many", other: true,
+    { k: "area", set: "quick", d: 2, t: "Gia đình mình đang sống ở tỉnh/thành nào?", type: "text", ph: "Ví dụ: Hà Nội", ac: "address-level1" },
+    { k: "wish", set: "quick", d: 2, t: "Mẹ mong con được gì khi tham gia thử thách?", s: "Chọn được nhiều ý", type: "many", other: true, otherPh: "Mong muốn khác của mẹ",
       o: ["Con tăng vốn từ, nói được câu đơn và rèn kỹ năng đọc Anh – Trung", "Làm quen và thực hành song ngữ Anh – Trung tự nhiên", "Tạo thói quen học mỗi ngày (15 phút/ngày)", "Có thêm môi trường và tài liệu chuẩn để mẹ đồng hành cùng con"] },
-    { k: "src", d: 3, t: "Mẹ biết thử thách qua đâu?", s: "Chọn được nhiều ý", type: "many",
-      o: ["Cộng đồng Facebook", "Cộng đồng Zalo", "Người quen giới thiệu", "Đã tham gia mùa 2", "Đã tham gia mùa 3"] },
-    { k: "video", d: 3, t: "Về việc dùng video lồng tiếng của con để lan toả niềm vui học tập", type: "one",
-      o: ["Cho phép CES cứ dùng video của bé để đăng truyền thông và dựng video recap cuối chặng nhé!", "Dạ chưa, mình chỉ lưu trong nhóm để cô nhận xét cho bé thôi ạ."] },
-    { k: "lead", d: 3, t: "Mẹ có muốn thử làm \"Lead Mom\" đồng hành mở bài và truyền lửa cùng nhóm không ạ?", type: "one",
-      s: "Lead Mom hướng dẫn một nhóm mẹ, đăng bài lúc 9h sáng mỗi ngày để các mẹ nhận tài liệu và bình luận video của con, động viên các mẹ cùng về đích. Quyền lợi: FREE trọn bộ tài liệu cả chặng và được hướng dẫn phương pháp đồng hành cùng con.",
-      o: ["Dạ có, Mẹ đăng ký làm Lead Mom đồng hành cùng nhóm nhé!", "Dạ thôi, lần này Mẹ xin tham gia như các mẹ khác để đồng hành cùng con."] }
+
+    /* Ngày 3 */
+    { k: "s3_feel", set: "s3", d: 3, req: true, t: "Sau bài học, con cảm thấy thế nào?", s: "Bố mẹ hỏi con nhé", type: "one", chips: true,
+      o: ["😍 Rất vui, muốn học tiếp", "🙂 Vui", "😐 Bình thường", "🙁 Chưa thích lắm"] },
+    { k: "s3_fav", set: "s3", d: 3, req: true, t: "Con thích nhất phần nào trong bài học?", s: "Bố mẹ hỏi con và ghi lại lời con nói", type: "long", ph: "Ví dụ: con thích phần chơi game" },
+    { k: "s3_gain", set: "s3", d: 3, req: true, t: "Theo bố mẹ, con nhận được gì sau buổi học?", s: "Chọn được nhiều ý", type: "many", o: GAIN, other: true, otherPh: "Điều khác mẹ thấy ở con" },
+    { k: "s3_better", set: "s3", d: 3, t: "Điều gì giúp buổi sau tốt hơn cho con?", s: "Ví dụ: thời lượng, nội dung, cách dạy, giờ học…", type: "long", ph: "Mẹ viết ngắn gọn cũng được ạ" },
+
+    /* Ngày 7 */
+    { k: "s7_change", set: "s7", d: 7, req: true, t: "Sau 7 ngày, bố mẹ thấy con thay đổi thế nào?", s: "Chọn được nhiều ý", type: "many", o: CHANGE },
+    { k: "s7_sat", set: "s7", d: 7, req: true, t: "Bố mẹ hài lòng với dự án lồng tiếng ở mức nào?", s: "1 là chưa hài lòng, 5 là rất hài lòng", type: "one", chips: true, o: ["1", "2", "3", "4", "5"] },
+    { k: "s7_useful", set: "s7", d: 7, req: true, t: "Phần nào của dự án có ích nhất với con?", s: "Chọn được nhiều ý", type: "many", o: USEFUL },
+
+    /* Ngày 10 */
+    { k: "s10_goal", set: "s10", d: 10, req: true, t: "Trong 6–12 tháng tới, bố mẹ mong con đạt được điều gì với tiếng Anh và tiếng Trung?", type: "long", ph: "Ví dụ: con tự tin nói được câu đơn giản" },
+    { k: "s10_path", set: "s10", d: 10, req: true, t: "Bố mẹ có muốn đăng ký tìm hiểu lộ trình học dài hạn Anh – Trung phù hợp với con không?", type: "one", chips: true,
+      o: ["Có, muốn được tư vấn sớm", "Có, nhưng để sau", "Chưa có nhu cầu"] },
+    { k: "s10_worry", set: "s10", d: 10, req: true, t: "Bố mẹ còn băn khoăn gì khi cho con học tiếp?", s: "Chọn được nhiều ý", type: "many", o: WORRY, other: true, otherPh: "Băn khoăn khác của mẹ" }
   ];
   var MAX = 3, SHOW_DELAY = 500;
+
+  function open(id, mine) { return Q.some(function (q) { return q.set === id && q.req && mine[q.k] == null; }); }
+  function outKey(u) { return "lt7-ks-out:" + u.id; }
+  /* máy chủ coi là đã lưu khi danh sách "done" trả về có đủ các khoá vừa gửi */
+  function confirmed(j, keys) { return !!(j && j.ok !== false && Array.isArray(j.done) && keys.every(function (k) { return j.done.indexOf(k) >= 0; })); }
+  function queueOut(LC, u, ans) {
+    var out = LC.get(outKey(u), null) || {};
+    Object.keys(ans).forEach(function (k) { out[k] = ans[k]; });
+    LC.set(outKey(u), out);
+  }
+  function resend(LC, u) {
+    var out = LC.get(outKey(u), null), keys = out ? Object.keys(out) : [];
+    if (!keys.length || !LC.api || /^thu-/.test(u.id)) return;
+    LC.post({ action: "ks", id: u.id, ans: out }, 12000).then(function (j) { if (confirmed(j, keys)) LC.set(outKey(u), null); }, function () {});
+  }
 
   function start() {
     var LC = window.LC; if (!LC || !LC.user) return;
     var u = LC.user(), day = LC.unit || 0;
     if (!u || day < 2) return;
     var key = "lt7-ks:" + u.id, mine = LC.get(key, {}) || {};
-    try { if (sessionStorage.getItem("lt7-ks-later:" + u.id) === String(day)) return; } catch (e) {}
+    resend(LC, u);
     var ready = function (serverDone) {
       (serverDone || []).forEach(function (k) { if (mine[k] == null) mine[k] = true; });
-      var due = Q.filter(function (q) { return q.d <= day && mine[q.k] == null; }).slice(0, MAX);
+      /* phiếu khảo sát 3 mốc đi trước: lấy phiếu chưa xong đầu tiên; đã "Để sau" một lần thì từ nay bắt buộc */
+      var sid = SURVEYS.filter(function (id) { return SETS[id].d <= day && open(id, mine); })[0];
+      if (sid) {
+        var must = ((LC.get("lt7-ks-defer:" + u.id, {}) || {})[sid] || 0) >= 1;
+        var dueS = Q.filter(function (q) { return q.set === sid; });
+        setTimeout(function () { render(LC, u, day, key, mine, sid, dueS, must); }, SHOW_DELAY);
+        return;
+      }
+      try { if (sessionStorage.getItem("lt7-ks-later:" + u.id) === String(day)) return; } catch (e) {}
+      var due = Q.filter(function (q) { return q.set === "quick" && q.d <= day && mine[q.k] == null; }).slice(0, MAX);
       /* chờ một chút cho trang bài hiện xong rồi cửa sổ mới nổi lên */
-      if (due.length) setTimeout(function () { render(LC, u, day, key, mine, due); }, SHOW_DELAY);
+      if (due.length) setTimeout(function () { render(LC, u, day, key, mine, "quick", due, false); }, SHOW_DELAY);
     };
     if (!LC.api) { ready([]); return; }
     var done = false, to = setTimeout(function () { if (!done) { done = true; ready([]); } }, 4000);
@@ -42,7 +95,9 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function css() {
+    if (document.getElementById("ks-css")) return;
     var s = document.createElement("style");
+    s.id = "ks-css";
     s.textContent =
       /* cửa sổ nổi */
       ".ks-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(31,45,69,.55);animation:ksfade .2s ease-out}" +
@@ -58,6 +113,9 @@
       ".ks-h small{color:var(--muted,#7a6553);font-weight:700;font-size:14px}.ks-h .ks-n{background:var(--sun,#FFC94A);border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px}" +
       ".ks fieldset{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}.ks legend{font-weight:800;font-size:17px;padding:0;margin-bottom:2px}" +
       ".ks .ks-s{margin:-2px 0 2px;color:var(--muted,#7a6553);font-size:14px;font-weight:600}" +
+      ".ks .ks-intro{margin:-6px 0 0;color:var(--muted,#7a6553);font-size:15px;font-weight:700}" +
+      ".ks-req{color:#B42318;font-weight:800}" +
+      ".ks fieldset:focus{outline:none}.ks fieldset.ks-miss{outline:3px solid #B42318;outline-offset:6px;border-radius:10px}.ks fieldset.ks-miss legend{color:#B42318}" +
       ".ks-o{display:flex;flex-wrap:wrap;gap:8px}" +
       ".ks-o label{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:2px solid var(--line,#EAD7B8);font-weight:700;font-size:15px;cursor:pointer;min-height:44px;line-height:1.3}" +
       ".ks-o label:has(input:checked){border-color:var(--good,#2f8f3e);background:#EEF9EC}" +
@@ -66,41 +124,53 @@
       "background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}" +
       ".ks select:focus{outline:none;border-color:var(--good,#2f8f3e)}" +
       ".ks input[type=text]{font:inherit;font-size:17px;font-weight:700;padding:10px 14px;border:2px solid var(--line,#EAD7B8);border-radius:14px;background:#fff;width:min(420px,100%);min-height:46px;box-sizing:border-box}" +
-      ".ks input[type=text]:focus{outline:none;border-color:var(--good,#2f8f3e)}" +
+      ".ks textarea{font:inherit;font-size:16px;font-weight:600;padding:10px 14px;border:2px solid var(--line,#EAD7B8);border-radius:14px;background:#fff;width:100%;min-height:84px;box-sizing:border-box;resize:vertical;color:inherit}" +
+      ".ks input[type=text]:focus,.ks textarea:focus{outline:none;border-color:var(--good,#2f8f3e)}" +
       /* thanh Gửi / Để sau luôn thấy khi cuộn */
       ".ks-bar{position:sticky;bottom:0;margin:0 calc(-1 * var(--kx));padding:10px var(--kx) var(--ky);background:#FFFCF2;border-top:2px solid var(--line,#EAD7B8);display:grid;gap:6px}" +
       ".ks-b{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ks-err{margin:0;color:#B42318;font-weight:800}.ks-err:empty{display:none}" +
       ".ks-later{font:inherit;font-weight:800;border:0;background:none;color:var(--muted,#7a6553);text-decoration:underline;cursor:pointer;padding:8px}" +
-      ".ks.ok{text-align:center;font-weight:800;font-size:18px;padding-block:28px}" +
+      ".ks.ok{text-align:center;font-weight:800;font-size:18px;padding-block:28px}.ks.ok small{display:block;margin-top:8px;font-size:14px;color:var(--muted,#7a6553)}" +
       "@media(max-width:480px){.ks{--kx:14px;--ky:14px}.ks-ov{padding:10px}.ks-win{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}.ks-h b{font-size:20px}}";
     document.head.appendChild(s);
   }
 
-  function render(LC, u, day, key, mine, due) {
+  /* must = true: phiếu bắt buộc, không đóng được */
+  function render(LC, u, day, key, mine, setId, due, must) {
     css();
+    var S = SETS[setId], survey = setId !== "quick";
     var ov = document.createElement("div");
-    ov.className = "ks-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Câu hỏi nhanh cho bố mẹ");
+    ov.className = "ks-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Câu hỏi cho bố mẹ");
     var win = document.createElement("div"); win.className = "ks-win";
-    var xb = document.createElement("button");
-    xb.type = "button"; xb.className = "ks-x"; xb.setAttribute("aria-label", "Đóng, mẹ trả lời sau"); xb.innerHTML = "&times;";
+    var xb = null;
+    if (!must) {
+      xb = document.createElement("button");
+      xb.type = "button"; xb.className = "ks-x"; xb.setAttribute("aria-label", "Đóng, mẹ trả lời sau"); xb.innerHTML = "&times;";
+    }
     var box = document.createElement("form");
     box.className = "ks"; box.setAttribute("novalidate", ""); box.setAttribute("tabindex", "-1");
+    var intro = !survey ? "" : '<p class="ks-intro">' + (must
+      ? "Mẹ trả lời xong, con vào học tiếp được ngay nhé. Câu có dấu <span class=\"ks-req\">*</span> cần trả lời."
+      : "Câu có dấu <span class=\"ks-req\">*</span> cần trả lời. Mẹ bấm “Để sau” được một lần; lần mở bài tới, mẹ trả lời xong con mới vào học tiếp được nhé.") + "</p>";
     box.innerHTML =
-      '<div class="ks-h"><b>Mẹ ơi, mẹ giúp cô trả lời nhanh vài thông tin để cô hỗ trợ bé tốt hơn nhé</b><span class="ks-n">30 giây</span></div>' +
+      '<div class="ks-h"><b>' + esc(S.title) + '</b><span class="ks-n">' + esc(S.badge) + '</span></div>' + intro +
       due.map(function (q) {
-        var head = '<legend>' + esc(q.t) + '</legend>' + (q.s ? '<p class="ks-s">' + esc(q.s) + '</p>' : "");
-        if (q.type === "text") return '<fieldset data-k="' + q.k + '">' + head + '<input type="text" name="' + q.k + '" maxlength="80" placeholder="' + esc(q.ph || "") + '" autocomplete="address-level1"></fieldset>';
-        if (q.type === "one" && q.o.length > 3) return '<fieldset data-k="' + q.k + '">' + head + '<select name="' + q.k + '"><option value="">Chọn…</option>' +
+        var head = '<legend>' + esc(q.t) + (q.req ? '&nbsp;<span class="ks-req" aria-hidden="true">*</span>' : "") + '</legend>' + (q.s ? '<p class="ks-s">' + esc(q.s) + '</p>' : "");
+        var fs = '<fieldset data-k="' + q.k + '" tabindex="-1">';
+        if (q.type === "text") return fs + head + '<input type="text" name="' + q.k + '" maxlength="80" placeholder="' + esc(q.ph || "") + '"' + (q.ac ? ' autocomplete="' + q.ac + '"' : "") + '></fieldset>';
+        if (q.type === "long") return fs + head + '<textarea name="' + q.k + '" rows="3" maxlength="300" placeholder="' + esc(q.ph || "") + '"></textarea></fieldset>';
+        if (q.type === "one" && q.o.length > 3 && !q.chips) return fs + head + '<select name="' + q.k + '"><option value="">Chọn…</option>' +
           q.o.map(function (o) { return '<option>' + esc(o) + '</option>'; }).join("") + '</select></fieldset>';
         var ty = q.type === "one" ? "radio" : "checkbox";
-        return '<fieldset data-k="' + q.k + '">' + head + '<div class="ks-o">' +
+        return fs + head + '<div class="ks-o">' +
           q.o.map(function (o) { return '<label><input type="' + ty + '" name="' + q.k + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join("") +
           (q.other ? '<label><input type="checkbox" name="' + q.k + '" value="__khac"><span>Mục khác</span></label>' : "") +
-          '</div>' + (q.other ? '<input type="text" name="' + q.k + '_khac" maxlength="120" placeholder="Mong muốn khác của mẹ" hidden>' : "") + '</fieldset>';
+          '</div>' + (q.other ? '<input type="text" name="' + q.k + '_khac" maxlength="120" placeholder="' + esc(q.otherPh || "Ý khác của mẹ") + '" hidden>' : "") + '</fieldset>';
       }).join("") +
       '<div class="ks-bar"><p class="ks-err" aria-live="polite"></p>' +
-      '<div class="ks-b"><button class="bigbtn" type="submit">Gửi</button><button class="ks-later" type="button">Để sau</button></div></div>';
-    win.appendChild(xb); win.appendChild(box); ov.appendChild(win);
+      '<div class="ks-b"><button class="bigbtn" type="submit">Gửi</button>' + (must ? "" : '<button class="ks-later" type="button">Để sau</button>') + '</div></div>';
+    if (xb) win.appendChild(xb);
+    win.appendChild(box); ov.appendChild(win);
 
     /* mở cửa sổ: khoá cuộn trang phía sau, đưa focus vào cửa sổ (không bật bàn phím) */
     var prevFocus = document.activeElement, html = document.documentElement, prevOverflow = html.style.overflow;
@@ -115,17 +185,23 @@
       try { if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus({ preventScroll: true }); } catch (e) {}
     }
     function later() {
-      try { sessionStorage.setItem("lt7-ks-later:" + u.id, String(day)); } catch (e) {}
+      if (must) return;
+      if (survey) {
+        /* "Để sau" một lần: từ lần mở bài kế tiếp phiếu này bắt buộc */
+        var d = LC.get("lt7-ks-defer:" + u.id, {}) || {}; d[setId] = (d[setId] || 0) + 1; LC.set("lt7-ks-defer:" + u.id, d);
+      } else {
+        try { sessionStorage.setItem("lt7-ks-later:" + u.id, String(day)); } catch (e) {}
+      }
       closeAll();
     }
     function dirty() {
       if (box.querySelector("input:checked")) return true;
-      return [].some.call(box.querySelectorAll("input[type=text],select"), function (x) { return (x.value || "").trim() !== ""; });
+      return [].some.call(box.querySelectorAll("input[type=text],textarea,select"), function (x) { return (x.value || "").trim() !== ""; });
     }
     function onKey(e) {
       if (e.key === "Escape") { e.preventDefault(); later(); return; }
       if (e.key !== "Tab") return;
-      var f = [].filter.call(ov.querySelectorAll("button,input,select"), function (x) { return !x.disabled && !x.hidden && x.offsetParent !== null; });
+      var f = [].filter.call(ov.querySelectorAll("button,input,select,textarea"), function (x) { return !x.disabled && !x.hidden && x.offsetParent !== null; });
       if (!f.length) return;
       var first = f[0], last = f[f.length - 1], cur = document.activeElement;
       if (e.shiftKey && (cur === first || cur === box || !ov.contains(cur))) { e.preventDefault(); last.focus(); }
@@ -133,9 +209,9 @@
     }
     document.addEventListener("keydown", onKey, true);
 
-    xb.onclick = later;
-    box.querySelector(".ks-later").onclick = later;
-    /* bấm ra nền tối để đóng, chỉ khi mẹ chưa điền gì */
+    if (xb) xb.onclick = later;
+    var lb = box.querySelector(".ks-later"); if (lb) lb.onclick = later;
+    /* bấm ra nền tối để đóng, chỉ khi mẹ chưa điền gì (phiếu bắt buộc thì không đóng) */
     var downOnBg = false;
     ov.addEventListener("mousedown", function (e) { downOnBg = e.target === ov; });
     ov.addEventListener("touchstart", function (e) { downOnBg = e.target === ov; }, { passive: true });
@@ -143,36 +219,52 @@
 
     box.addEventListener("change", function (e) {
       if (e.target.value === "__khac") { var t = box.querySelector('input[name="' + e.target.name + '_khac"]'); if (t) { t.hidden = !e.target.checked; if (e.target.checked) t.focus(); } }
+      var fs = e.target.closest && e.target.closest("fieldset"); if (fs) fs.classList.remove("ks-miss");
     });
+    box.addEventListener("input", function (e) { var fs = e.target.closest && e.target.closest("fieldset"); if (fs) fs.classList.remove("ks-miss"); });
+
+    /* đọc câu trả lời của một câu; không trả lời thì trả null */
+    function read(q) {
+      var el = box.elements[q.k];
+      if (q.type === "text" || q.type === "long" || (el && el.tagName === "SELECT")) { var v = (el.value || "").replace(/\s+/g, " ").trim(); return v || null; }
+      var picked = [].slice.call(box.querySelectorAll('input[name="' + q.k + '"]:checked')).map(function (x) { return x.value; });
+      if (q.other && picked.indexOf("__khac") >= 0) {
+        picked = picked.filter(function (x) { return x !== "__khac"; });
+        var o = (box.elements[q.k + "_khac"].value || "").trim(); if (o) picked.push(o);
+      }
+      if (!picked.length) return null;
+      return q.type === "one" ? picked[0] : picked;
+    }
+
     box.onsubmit = function (e) {
       e.preventDefault();
       var ans = {}, err = box.querySelector(".ks-err");
-      due.forEach(function (q) {
-        if (q.type === "text" || box.elements[q.k].tagName === "SELECT") { var v = box.elements[q.k].value.replace(/\s+/g, " ").trim(); if (v) ans[q.k] = v; return; }
-        var picked = [].slice.call(box.querySelectorAll('input[name="' + q.k + '"]:checked')).map(function (x) { return x.value; });
-        if (q.other && picked.indexOf("__khac") >= 0) {
-          picked = picked.filter(function (x) { return x !== "__khac"; });
-          var o = (box.elements[q.k + "_khac"].value || "").trim(); if (o) picked.push(o);
+      [].forEach.call(box.querySelectorAll("fieldset"), function (f) { f.classList.remove("ks-miss"); });
+      due.forEach(function (q) { var v = read(q); if (v != null) ans[q.k] = v; });
+      if (survey) {
+        var miss = due.filter(function (q) { return q.req && ans[q.k] == null; });
+        if (miss.length) {
+          miss.forEach(function (q) { var f = box.querySelector('fieldset[data-k="' + q.k + '"]'); if (f) f.classList.add("ks-miss"); });
+          err.textContent = miss.length === 1 ? "Mẹ trả lời giúp cô câu có dấu * còn thiếu nhé." : "Mẹ trả lời giúp cô " + miss.length + " câu có dấu * còn thiếu nhé.";
+          var first = box.querySelector("fieldset.ks-miss");
+          if (first) { try { first.focus({ preventScroll: true }); first.scrollIntoView({ block: "center" }); } catch (x) {} }
+          return;
         }
-        if (picked.length) ans[q.k] = q.type === "one" ? picked[0] : picked;
-      });
-      if (!Object.keys(ans).length) { err.textContent = "Mẹ chọn ít nhất một câu rồi bấm Gửi nhé."; return; }
+      } else if (!Object.keys(ans).length) { err.textContent = "Mẹ chọn ít nhất một câu rồi bấm Gửi nhé."; return; }
       Object.keys(ans).forEach(function (k) { mine[k] = ans[k]; });
       LC.set(key, mine);
       var btn = box.querySelector("button[type=submit]"); btn.disabled = true;
-      var finish = function () {
-        var left = due.filter(function (q) { return mine[q.k] == null; }).length;
+      var finish = function (sent) {
+        if (!sent) queueOut(LC, u, ans);   /* chưa chắc máy chủ đã lưu: giữ lại, lần mở bài sau gửi lại */
+        var left = due.filter(function (q) { return q.req ? mine[q.k] == null : (!survey && mine[q.k] == null); }).length;
         box.className = "ks ok";
-        box.innerHTML = left ? "Cảm ơn mẹ! Câu còn lại cô hỏi mẹ vào lần sau nhé." : "Cảm ơn mẹ đã chia sẻ! 🌱";
-        setTimeout(closeAll, 2600);
+        box.innerHTML = (left ? "Cảm ơn mẹ! Câu còn lại cô hỏi mẹ vào lần sau nhé." : "Cảm ơn mẹ đã chia sẻ! 🌱") +
+          (sent ? "" : "<small>Cô đã lưu lại, web sẽ gửi khi mạng ổn nhé.</small>");
+        setTimeout(closeAll, sent ? 2200 : 3200);
       };
       if (LC.api && !/^thu-/.test(u.id)) {
-        LC.post({ action: "ks", id: u.id, ans: ans }, 12000).then(finish, function () {
-          /* mạng lỗi: giữ trên máy, bỏ đánh dấu để lần sau gửi lại */
-          Object.keys(ans).forEach(function (k) { delete mine[k]; }); LC.set(key, mine);
-          err.textContent = "Chưa gửi được, mẹ kiểm tra mạng rồi bấm Gửi lại nhé."; btn.disabled = false;
-        });
-      } else finish();
+        LC.post({ action: "ks", id: u.id, ans: ans }, 12000).then(function (j) { finish(confirmed(j, Object.keys(ans))); }, function () { finish(false); });
+      } else finish(true);
     };
   }
 

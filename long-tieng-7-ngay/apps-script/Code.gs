@@ -14,6 +14,8 @@
  *  6. Lượt đăng ký trên web còn được ghi thêm vào trang "Thử thách LỒNG TIẾNG ANH TRUNG KIDS - CHẶNG 1"
  *     của file "Anh Trung Kids Mùa 3" (MUA3_ID bên dưới). Tài khoản Google cài mã này phải có quyền sửa file đó.
  *     Chạy thử hàm "thuGhiMua3" một lần để cấp quyền và kiểm tra (nó ghi 1 dòng thử, chị xoá dòng đó đi).
+ *  7. Khảo sát 3 mốc (Ngày 3, 7, 10) ghi vào trang "khảo sát" của cùng file Mùa 3 (KSV_ID, KSV_GID bên dưới).
+ *     Chạy thử hàm "thuKhaoSat" một lần: nó ghi 1 dòng thử (cột Q = "Web lồng tiếng"), chị xoá dòng đó đi.
  *
  * Khi sửa mã này về sau: Triển khai → Quản lý các bản triển khai → bút chì →
  * Phiên bản: Phiên bản mới → Triển khai (link /exec giữ nguyên).
@@ -293,9 +295,11 @@ function ghiMua3_(when, name, age, parent, phone, pkg, en, zh, days) {
    2 cột mới: O Khu vực sinh sống · P Mẹ biết thử thách qua đâu. Câu nào ô đã có chữ (mẹ trả lời trong form) thì web không hỏi lại. */
 var KS_COL = { en: 8, zh: 9, wish: 10, video: 11, lead: 12, pkg: 13, area: 15, src: 16 };
 var KS_HEAD = { 15: 'Khu vực sinh sống', 16: 'Mẹ biết thử thách qua đâu' };
+var SS_CACHE_ = {};   /* mở mỗi file một lần trong một lượt chạy (đỡ chậm khi một câu hỏi đọc cả hai trang) */
+function ssById_(id) { return SS_CACHE_[id] || (SS_CACHE_[id] = SpreadsheetApp.openById(id)); }
 function mua3Sheet_() {
   var sh = null;
-  SpreadsheetApp.openById(MUA3_ID).getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
+  ssById_(MUA3_ID).getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
   if (!sh) throw new Error('Không thấy trang thử thách trong file Mùa 3');
   return sh;
 }
@@ -311,29 +315,98 @@ function mua3Row_(sh, id) {
   }
   return { row: same.length === 1 ? same[0] : 0, name: name, phone: phone };
 }
+/* ---------- Khảo sát 3 mốc (Ngày 3, Ngày 7, Ngày 10) — chị Duyên chốt 14/12/2026 ----------
+   Câu trả lời ghi vào trang "khảo sát" của file Mùa 3 (cùng trang phiếu 21 ngày, cùng cột với câu hỏi tương ứng):
+   B/C/D/F = 4 câu Ngày 3 · I/J/K = 3 câu Ngày 7 · L/N/M = 3 câu Ngày 10 · G tên con · H SĐT.
+   Cột Q "Nguồn" = "Web lồng tiếng" là dấu của dòng do web tạo: web CHỈ cập nhật dòng có dấu này (cùng SĐT + tên bé),
+   không bao giờ sửa dòng của phiếu 21 ngày cũ. Chưa có dòng thì thêm dòng mới. */
+var KSV_ID = '1Icr3Kq4J77v4VMmu-CEbCFWQtSxnufAvZ5FEQGsjXH8', KSV_GID = 550119047;
+var KSV_NAME = 7, KSV_PHONE = 8, KSV_SRC = 17, KSV_SRC_HEAD = 'Nguồn', KSV_SRC_VAL = 'Web lồng tiếng';
+var KSV_COL = { s3_feel: 2, s3_fav: 3, s3_gain: 4, s3_better: 6, s7_change: 9, s7_sat: 10, s7_useful: 11, s10_goal: 12, s10_worry: 13, s10_path: 14 };
+function ksvSheet_(grow) {
+  var sh = null;
+  ssById_(KSV_ID).getSheets().forEach(function (x) { if (x.getSheetId() === KSV_GID) sh = x; });
+  if (!sh) throw new Error('Không thấy trang "khảo sát" trong file Mùa 3');
+  if (sh.getMaxColumns() < KSV_SRC) {
+    if (!grow) return null;
+    sh.insertColumnsAfter(sh.getMaxColumns(), KSV_SRC - sh.getMaxColumns());
+  }
+  return sh;
+}
+/* ô nào bắt đầu bằng = + - @ thì thêm dấu ' để Sheet không hiểu thành công thức */
+function safe_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+function kidInfo_(id) {
+  id = String(id || ''); var name = '';
+  var list = students_().list;
+  list.forEach(function (k) { if (k.id === id) name = k.name; });
+  if (!name) list.forEach(function (k) { if (!name && flat_(k.id) === flat_(id)) name = k.name; });
+  return { name: name, phone: phone_(id.split('-')[0]) };
+}
+/* dòng do web tạo của bé: cùng SĐT (cột H), cùng tên bé (cột G, bỏ dấu, bỏ cách) và cột Q = dấu nguồn */
+function ksvRow_(sh, kid) {
+  var n = sh.getLastRow() - 1; if (n < 1 || !kid.phone || !kid.name) return 0;
+  var v = sh.getRange(2, KSV_NAME, n, KSV_SRC - KSV_NAME + 1).getDisplayValues(), want = flat_(slug_(kid.name));
+  for (var i = n - 1; i >= 0; i--) {
+    if (String(v[i][KSV_SRC - KSV_NAME]).trim() !== KSV_SRC_VAL) continue;
+    if (phone_(v[i][KSV_PHONE - KSV_NAME]) === kid.phone && flat_(slug_(v[i][0])) === want) return i + 2;
+  }
+  return 0;
+}
+function ksvDone_(kid) {
+  var out = [], sh = ksvSheet_(false); if (!sh) return out;
+  var row = ksvRow_(sh, kid); if (!row) return out;
+  var w = sh.getRange(row, 1, 1, KSV_SRC).getDisplayValues()[0];
+  Object.keys(KSV_COL).forEach(function (k) { if (String(w[KSV_COL[k] - 1]).trim()) out.push(k); });
+  return out;
+}
+function ksvSave_(kid, ans) {
+  var sh = ksvSheet_(true);
+  if (!sh.getRange(1, KSV_SRC).getValue()) sh.getRange(1, KSV_SRC).setValue(KSV_SRC_HEAD).setFontWeight('bold');
+  var row = ksvRow_(sh, kid);
+  if (!row) {
+    var line = []; for (var c = 0; c < KSV_SRC; c++) line.push('');
+    line[0] = new Date(); line[KSV_NAME - 1] = kid.name; line[KSV_PHONE - 1] = "'" + kid.phone; line[KSV_SRC - 1] = KSV_SRC_VAL;
+    row = sh.getLastRow() + 1;
+    sh.getRange(row, 1, 1, KSV_SRC).setValues([line]);
+  }
+  Object.keys(ans).forEach(function (k) {
+    if (!KSV_COL[k]) return;
+    var val = Array.isArray(ans[k]) ? ans[k].join(', ') : String(ans[k] == null ? '' : ans[k]);
+    val = val.trim().slice(0, 300);
+    if (val) sh.getRange(row, KSV_COL[k]).setValue(safe_(val));
+  });
+}
+
 function ksDone_(id) {
+  var out = [];
   try {
-    var sh = mua3Sheet_(), r = mua3Row_(sh, id), out = [];
-    if (!r.row) return out;
-    var v = sh.getRange(r.row, 1, 1, 16).getDisplayValues()[0];
-    Object.keys(KS_COL).forEach(function (k) { if (String(v[KS_COL[k] - 1]).trim()) out.push(k); });
-    return out;
-  } catch (e) { return []; }
+    var sh = mua3Sheet_(), r = mua3Row_(sh, id);
+    if (r.row) {
+      var v = sh.getRange(r.row, 1, 1, 16).getDisplayValues()[0];
+      Object.keys(KS_COL).forEach(function (k) { if (String(v[KS_COL[k] - 1]).trim()) out.push(k); });
+    }
+  } catch (e) {}
+  try { out = out.concat(ksvDone_(kidInfo_(id))); } catch (e2) {}
+  return out;
 }
 function ksSave_(id, ans) {
   if (!isReg_(id)) throw new Error('Bé chưa có tài khoản');
-  var sh = mua3Sheet_(), r = mua3Row_(sh, id);
-  Object.keys(KS_HEAD).forEach(function (c) { if (!sh.getRange(1, +c).getValue()) sh.getRange(1, +c).setValue(KS_HEAD[c]).setFontWeight('bold'); });
-  if (!r.row) {   /* chưa có dòng (ví dụ bé đăng ký trước khi nối file Mùa 3): thêm dòng mới */
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 14).setValues([[new Date(), r.name, '', '', "'" + r.phone, '', '', '', '', '', '', '', '', 'Web lồng tiếng']]);
-    r.row = sh.getLastRow();
+  var oldKeys = Object.keys(ans).filter(function (k) { return KS_COL[k]; });
+  var newKeys = Object.keys(ans).filter(function (k) { return KSV_COL[k]; });
+  if (oldKeys.length) {
+    var sh = mua3Sheet_(), r = mua3Row_(sh, id);
+    Object.keys(KS_HEAD).forEach(function (c) { if (!sh.getRange(1, +c).getValue()) sh.getRange(1, +c).setValue(KS_HEAD[c]).setFontWeight('bold'); });
+    if (!r.row) {   /* chưa có dòng (ví dụ bé đăng ký trước khi nối file Mùa 3): thêm dòng mới */
+      sh.getRange(sh.getLastRow() + 1, 1, 1, 14).setValues([[new Date(), r.name, '', '', "'" + r.phone, '', '', '', '', '', '', '', '', 'Web lồng tiếng']]);
+      r.row = sh.getLastRow();
+    }
+    oldKeys.forEach(function (k) {
+      var val = Array.isArray(ans[k]) ? ans[k].join(', ') : String(ans[k] || '');
+      val = val.slice(0, 300).trim();
+      if (val) sh.getRange(r.row, KS_COL[k]).setValue(safe_(val));
+    });
   }
-  Object.keys(ans).forEach(function (k) {
-    if (!KS_COL[k]) return;
-    var val = Array.isArray(ans[k]) ? ans[k].join(', ') : String(ans[k] || '');
-    val = val.slice(0, 300).trim();
-    if (val) sh.getRange(r.row, KS_COL[k]).setValue(val);
-  });
+  if (newKeys.length) ksvSave_(kidInfo_(id), ans);
   return ksDone_(id);
 }
 
@@ -341,6 +414,15 @@ function ksSave_(id, ans) {
 function thuGhiMua3() {
   try { mua3Prep_(mua3Sheet_()); Logger.log('Đã thêm cột R "' + MUA3_TICK_HEAD + '" (ô tick) cho mọi dòng.'); } catch (e) { Logger.log('Chưa mở được file Mùa 3: ' + e); }
   Logger.log(ghiMua3_(new Date(), 'Bé thử (xoá dòng này)', '5 tuổi (2021)', 'Thử', '0900000000', false) ? 'Đã ghi 1 dòng thử vào file Mùa 3.' : 'Chưa ghi được, xem lỗi ở trên.');
+}
+
+/* Chạy tay một lần sau khi dán mã mới: ghi 1 dòng thử vào trang "khảo sát" (cột Q = "Web lồng tiếng"), chị xoá dòng đó sau khi thấy */
+function thuKhaoSat() {
+  try {
+    var kid = { name: 'Bé thử khảo sát (xoá dòng này)', phone: '0900000000' };
+    ksvSave_(kid, { s3_feel: '🙂 Vui', s3_fav: 'Thử', s3_gain: ['Hứng thú học hơn', 'Thử'], s7_sat: '5', s10_path: 'Chưa có nhu cầu' });
+    Logger.log('Đã ghi 1 dòng thử vào trang "khảo sát" (file Mùa 3). Đã có các câu: ' + ksvDone_(kid).join(', '));
+  } catch (e) { Logger.log('Chưa ghi được vào trang "khảo sát": ' + e); }
 }
 
 function isReg_(id) {
