@@ -142,7 +142,7 @@
 
   <section class="card pxf" id="formCard">
     <h2>Đăng ký cho con</h2>
-    <p class="demo" id="demo" hidden>Web đang chạy bản thử: thông tin chỉ lưu trên máy này, chưa gửi về BTC.</p>
+    <p class="demo" id="demo" hidden></p>
     <form id="reg" novalidate>
       <div class="f" data-f="kid">
         <label for="kid">Tên của con</label>
@@ -248,7 +248,6 @@
 (function () {
   var F = document.getElementById("reg"), err = document.getElementById("err"), go = document.getElementById("go");
   var LC = window.LC;
-  if (!LC || !LC.api) document.getElementById("demo").hidden = false;
 
   function bad(name) {
     F.querySelectorAll(".f").forEach(function (x) { x.classList.toggle("bad", x.dataset.f === name); });
@@ -295,6 +294,7 @@
   document.getElementById("buy").onclick = function () {
     this.hidden = true;
     var pb = document.getElementById("payBox"); pb.hidden = false; pb.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (LC && who && /^thu-/.test(who.id)) { var kk = LC.get("lt7-kids", []); kk.forEach(function (k) { if (k.id === who.id && k.reg) k.reg.pkg = true; }); LC.set("lt7-kids", kk); }   /* chưa nối Sheet: nhớ để ghi cột gói 49K khi nối */
     if (LC && LC.api && who && !/^thu-/.test(who.id)) LC.post({ action: "ks", id: who.id, ans: { pkg: "Có, mình đăng ký gói học liệu bổ trợ" } }, 12000).catch(function () {});
   };
 

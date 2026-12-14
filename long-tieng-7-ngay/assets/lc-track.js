@@ -243,7 +243,7 @@
       if (!code) return Promise.reject({ show: "Bố mẹ nhập mã mở khoá nhé." });
       if (!API) {   /* bản thử chưa nối Sheet */
         if (code === "CES49K") { set(pkgKey(), true); return Promise.resolve(true); }
-        return Promise.reject({ show: "Mã chưa đúng. Bản thử dùng mã CES49K." });
+        return Promise.reject({ show: "Mã chưa đúng, bố mẹ kiểm tra lại nhé." });
       }
       return post({ action: "unlock", id: u.id, code: code }, 12000).then(function (j) {
         if (j && j.ok) { set(pkgKey(), true); return true; }
@@ -263,7 +263,7 @@
       if (!String(f.parent || "").trim()) return Promise.reject({ show: "Bố mẹ điền tên phụ huynh nhé.", field: "parent" });
       if (p.length !== 10 || p.charAt(0) !== "0") return Promise.reject({ show: "Số điện thoại gồm 10 số, bắt đầu bằng số 0. Bố mẹ kiểm tra lại nhé.", field: "phone" });
       var body = { action: "register", name: n, age: String(f.age), en: String(f.en), zh: String(f.zh), days: String(f.days), parent: String(f.parent).replace(/\s+/g, " ").trim(), phone: p, pkg: !!f.pkg };
-      if (!API) { var u0 = { id: "thu-" + p + "-" + slug(n), name: n, phone: p, age: body.age, thu: true }; saveKid(u0); return Promise.resolve(u0); }  /* chưa nối Sheet: lưu trên máy */
+      if (!API) { var u0 = { id: "thu-" + p + "-" + slug(n), name: n, phone: p, age: body.age, thu: true, reg: { age: body.age, en: body.en, zh: body.zh, days: body.days, parent: body.parent, pkg: body.pkg } }; saveKid(u0); return Promise.resolve(u0); }  /* chưa nối Sheet: lưu trên máy */
       return post(body, 15000).then(function (j) {
         if (j && j.ok && j.student) { if (!j.student.age) j.student.age = body.age; saveKid(j.student); if (j.student.pkg) set("lt-pkg:" + j.student.phone, true); return j.student; }
         throw { show: (j && j.error) || "Chưa đăng ký được, bố mẹ thử lại nhé." };
@@ -439,6 +439,32 @@
     var kids = get("lt7-kids", []).filter(function (k) { return k.id !== u.id; });
     kids.unshift(u); set("lt7-kids", kids.slice(0, 8)); set("lt7-user", u);
   }
+  /* Bé vào học lúc web chưa nối Sheet (mã "thu-…"): khi đã có máy chủ, tự tạo/tìm tài khoản thật
+     và chuyển sao, ngày đã xong, nông trại, câu trả lời sang mã mới. Học trước đó không mất. */
+  function migrate() {
+    var u = user(); if (!API || !u || !/^thu-/.test(u.id)) return;
+    try { if (sessionStorage.getItem("lt7-mig") === u.id) return; sessionStorage.setItem("lt7-mig", u.id); } catch (e) {}
+    var full = null; get("lt7-kids", []).forEach(function (k) { if (!full && k.id === u.id) full = k; });
+    var r = (full && full.reg) || u.reg, req;
+    if (r && r.parent) req = { action: "register", name: u.name, phone: u.phone, age: r.age, en: r.en || "", zh: r.zh || "", days: r.days || "", parent: r.parent, pkg: !!r.pkg };
+    else req = { action: "login", name: u.name, phone: u.phone };
+    post(req, 15000).then(function (j) {
+      if (!j || !j.ok || !j.student) return;
+      var old = u.id, nu = j.student, suf = ":" + old, keys = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.slice(-suf.length) === suf) keys.push(k); }
+      keys.forEach(function (k) {
+        var nk = k.slice(0, -suf.length) + ":" + nu.id;
+        if (localStorage.getItem(nk) == null) localStorage.setItem(nk, localStorage.getItem(k));
+        localStorage.removeItem(k);
+      });
+      set("lt7-queue", get("lt7-queue", []).map(function (e) { if (e && e.id === old) { e.id = nu.id; e.name = nu.name; } return e; }));
+      set("lt7-kids", get("lt7-kids", []).filter(function (k) { return k.id !== old; }));
+      if (!nu.age && u.age) nu.age = u.age;
+      if (nu.pkg && nu.phone) set("lt-pkg:" + nu.phone, true);
+      var cur = user(); saveKid(nu); if (cur && cur.id !== old) saveKid(cur);
+      flush(); location.reload();
+    }).catch(function () {});
+  }
   function afterLogin(prev) {
     var u = user();
     if (PAGE === "home" || PAGE === "hub" || PAGE === "farm" || (prev && prev.id !== u.id)) { location.reload(); return; }
@@ -548,7 +574,7 @@
     function reg() {
       var c = card("wide", BACK + X +
         INTRO + '<h3 class="lc-sec">Thông tin của con</h3>' +
-        (API ? "" : '<p class="lc-demo">Web đang chạy bản thử: thông tin chỉ lưu trên máy này, chưa gửi về BTC.</p>') +
+        
         '<label data-f="kid">Tên của con<input name="kid" maxlength="40" autocomplete="off" placeholder="Ví dụ: Minh An"><span class="lc-hint">Dùng để in chứng nhận và để con đăng nhập vào học.</span></label>' +
         '<label data-f="age">Độ tuổi<select name="age">' + opts(AGES, "Chọn tuổi của con") + "</select></label>" +
         '<label data-f="en">Trình độ tiếng Anh của con<select name="en">' + opts(EN_LV, "Chọn trình độ (khung Cambridge)") + "</select></label>" +
@@ -619,6 +645,7 @@
     if (!TOP) { if (PAGE === "lesson" && user()) ev("open", { game: document.title.slice(0, 80) }); return; }
     if (/[?&]dk\b/.test(location.search) && !NOLOGIN) { location.replace(ROOT + "dang-ky/"); return; }
     if (!user()) { if (!NOLOGIN) showLogin(false); return; }
+    migrate();
     if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
     if (PAGE === "lesson") ev("open", { game: document.title.slice(0, 80) });
     flush();

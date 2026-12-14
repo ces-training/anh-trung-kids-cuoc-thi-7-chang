@@ -412,7 +412,7 @@ function paywall(what){
   <p class="pw-free">Lồng tiếng vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
   <a class="bigbtn pw-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>
  <form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
-  <p class="pw-err" aria-live="polite"></p>${demo?'<p class="hint">Bản thử: nhập mã <b>CES49K</b>.</p>':''}</form></div>`;}
+  <p class="pw-err" aria-live="polite"></p></form></div>`;}
 function wirePaywall(X){
  X.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.copy,b));
  const buy=X.querySelector('.pw-buy');if(buy)buy.onclick=()=>{const p=X.querySelector('.pw-pay');p.hidden=false;buy.hidden=true;p.scrollIntoView({behavior:'smooth',block:'start'});};
