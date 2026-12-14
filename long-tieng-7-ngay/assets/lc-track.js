@@ -519,7 +519,7 @@
     '<div class="lc-offer">' +
       '<div class="lc-of pack"><span class="lc-tag">CHỈ 49K</span><b>GÓI HỌC LIỆU CẢ CHẶNG 100 NGÀY</b>' +
         '<p class="lc-deal">Trả <b>một lần 49.000đ</b>, dùng trọn 100 ngày · <b>chưa tới 500đ mỗi ngày</b></p>' +
-        '<ul><li>Flashcard Anh – Trung theo từng video</li><li>Game Đua vịt từ buổi 4 trở đi (3 buổi đầu chơi miễn phí)</li><li>Game Kéo co: kéo quái vật ngã bằng từ con vừa học</li><li>Game quiz vui, tích sao đổi quà</li><li>Audio nghe ngấm: bật loa cho con nghe lúc chơi, lúc ăn</li><li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li><li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul></div>' +
+        '<ul><li>Game Đua vịt từ buổi 4 trở đi (3 buổi đầu chơi miễn phí)</li><li>Game Kéo co: kéo quái vật ngã bằng từ con vừa học</li><li>Game quiz vui, tích sao đổi quà</li><li>Audio nghe ngấm: bật loa cho con nghe lúc chơi, lúc ăn</li><li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li><li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul></div>' +
     '</div>';
   function payBox(ck) {
     return '<div class="lc-pay"><b class="lc-pay-t">Chuyển khoản gói học liệu 100 ngày · 49.000đ</b>' +
