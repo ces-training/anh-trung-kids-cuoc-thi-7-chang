@@ -109,8 +109,17 @@
     if (pool.length < 3) { X.innerHTML = '<p class="note">Bài này chưa đủ từ để chơi. Con xem video và lồng tiếng trước nhé.</p>'; return; }
     X.innerHTML = '<div class="x-head"><p class="hint">Chơi mà học: trả lời đúng các từ và cụm từ của bài hôm nay. Bấm loa để nghe giọng thật trong video.</p></div>' +
       '<div class="gm-menu"><button class="gm-card" data-g="duck" type="button"><img src="' + BASE + 'duck/cape-full.webp" alt=""><span class="gm-t"><b>Đua vịt</b><small>Bơi thật nhanh, gặp đá thì trả lời để nhảy qua.</small><span class="gm-tag free">Miễn phí</span></span></button>' +
-      '<button class="gm-card" data-g="tug" type="button"><img src="' + BASE + 'tug/kid.webp" alt=""><span class="gm-t"><b>Kéo co</b><small>Trả lời đúng để kéo quái vật ngã.</small>' + (paid ? '<span class="gm-tag">Gói 49K</span>' : '<span class="gm-tag lock">' + C.LOCK + " Gói 49K · xem thử 2 câu</span>") + "</span></button></div>";
-    [].forEach.call(X.querySelectorAll(".gm-card"), function (b) { b.onclick = function () { prime(); if (b.dataset.g === "duck") S = duck(); else S = tug(); }; });
+      '<button class="gm-card" data-g="tug" type="button"><img src="' + BASE + 'tug/kid.webp" alt=""><span class="gm-t"><b>Kéo co</b><small>Trả lời đúng để kéo quái vật ngã.</small>' + (paid ? '<span class="gm-tag">Gói 49K</span>' : '<span class="gm-tag lock">' + C.LOCK + " Gói 49K · mở khoá 100 bài học</span>") + "</span></button></div>";
+    [].forEach.call(X.querySelectorAll(".gm-card"), function (b) { b.onclick = function () { prime(); if (b.dataset.g === "duck") S = duck(); else if (!paid) lockedTug(); else S = tug(); }; });
+  }
+  /* chưa có gói: xem được trò Kéo co nhưng không chơi; bấm chơi thì mời mở khoá cho cả 100 bài học */
+  function lockedTug() {
+    var X = C.X;
+    X.innerHTML = backBar() +
+      '<div class="gm-menu"><div class="gm-card" aria-label="Game Kéo co"><img src="' + BASE + 'tug/kid.webp" alt=""><span class="gm-t"><b>Kéo co</b><small>Trả lời đúng để kéo quái vật ngã. Mỗi từ và cụm từ của bài là một lượt kéo.</small><span class="gm-tag lock">' + C.LOCK + " Chơi cần mở khoá</span></span></div></div>" +
+      C.paywall("Game Kéo co", "Mở khoá game Kéo co cho cả 100 bài học, không chỉ buổi này");
+    wireBack(X); C.wirePaywall(X);
+    var p = X.querySelector(".pw"); if (p) { try { p.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
   }
   function stopSession() { if (S) { try { S.stop(); } catch (e) {} S = null; } stopAudio(); }
   function backBar(extra) { return '<div class="gm-bar"><button class="pill" type="button" data-back>‹ Chọn trò khác</button>' + (extra || "") + "</div>"; }

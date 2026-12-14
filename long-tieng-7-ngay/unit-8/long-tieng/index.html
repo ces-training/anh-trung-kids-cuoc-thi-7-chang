@@ -198,7 +198,17 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .na-body{display:grid;gap:10px}.na-t{font-family:var(--f-display);font-size:24px;line-height:1.1}
 .na-ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.na input[type=range]{width:100%;accent-color:var(--accent)}
 .na-tm{display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
-.na.lock{opacity:.5;pointer-events:none}.bigbtn[disabled]{opacity:.5}
+.na.lock{opacity:.75}.bigbtn[disabled]{opacity:.5}
+.pw.flash{animation:pwflash .9s ease}
+@keyframes pwflash{30%{box-shadow:0 0 0 8px rgba(255,200,61,.6)}}
+@media(prefers-reduced-motion:reduce){.pw.flash{animation:none}}
+.qview{display:grid;gap:10px}
+.qv{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:var(--r-md);background:var(--paper);border:4px solid var(--line);box-shadow:0 4px 0 var(--line);cursor:pointer}
+.qv-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-family:var(--f-display);font-weight:800}
+.qv-b{flex:1;display:grid;gap:8px}.qv-b .t{font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2}
+.qv-o{display:flex;gap:8px;flex-wrap:wrap}.qv-o span{padding:4px 14px;border-radius:999px;background:var(--sky);font-weight:800;font-size:15px}
+.qv-o span.zh{font-family:var(--f-zh)}
+.bigbtn.lockbtn{background:#8793A8;box-shadow:0 5px 0 #66728A}.bigbtn.lockbtn .lk,.pill .lk{width:20px;height:20px;fill:currentColor}
 @media(max-width:520px){.na{grid-template-columns:1fr}.na-pic{max-width:160px;margin-inline:auto}}
 </style>
 </head>
@@ -258,7 +268,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 </div>
 
 <script src="../../assets/lich.js"></script>
-<script src="../../assets/games/games.js?v=1"></script>
+<script src="../../assets/games/games.js?v=2"></script>
 <script src="../../data.js"></script>
 <script src="../../bai.js"></script>
 <script>/* buổi 8–100: nạp phụ đề + học liệu từ kho long-tieng-100-buoi; buổi ôn nạp các buổi bài đã học trong chặng */
@@ -457,7 +467,7 @@ function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='�
 function paywall(what,head){
  const demo=!(window.LC&&LC.api),u=window.LC&&LC.user&&LC.user();
  const ck=u&&u.name&&u.age?`${u.name} - ${String(u.age).split(' (')[0]}`:'';
- return `<div class="pw"><div class="pw-h">${LOCK}<div><b>${head?esc(head):'Con vừa học thử '+esc(what)}</b><span>Gói học liệu cả chặng 100 ngày: trả một lần 49.000đ, chưa tới 500đ mỗi ngày.</span></div><span class="pw-price">49K · 100 ngày</span></div>
+ return `<div class="pw"><div class="pw-h">${LOCK}<div><b>${head?esc(head):'Con vừa học thử '+esc(what)}</b><span>Trả một lần 49.000đ, dùng cho tất cả 100 bài học. Chưa tới 500đ mỗi bài.</span></div><span class="pw-price">49K · 100 bài</span></div>
  <ul class="pw-list"><li><b>Flashcard</b> Anh – Trung theo từng video</li><li><b>Game Kéo co</b> kéo quái vật ngã bằng từ con vừa học</li><li><b>Game quiz</b> vui, tích sao đổi quà</li><li><b>Audio nghe ngấm</b> bật loa cho con nghe lúc chơi, lúc ăn</li><li><b>Worksheet bài tập</b> để con ôn tập, ghi nhớ tốt hơn</li><li><b>Buổi Zoom</b> ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul>
  <button class="bigbtn pw-buy" type="button">MUA TRỌN BỘ 49K ▶</button>
  <div class="pw-pay" hidden>
@@ -472,6 +482,7 @@ function paywall(what,head){
  ${demo?'':'<div class="pw-code pw-chk"><label>Đã gửi bill cho CES?</label><div class="row"><button class="bigbtn" type="button" data-chk>Kiểm tra mở gói</button></div><p class="pw-err" aria-live="polite"></p></div>'}
  ${!demo?'':`<form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
   <p class="pw-err" aria-live="polite"></p></form>`}</div>`;}
+function flashPw(X){const p=X.querySelector('.pw');if(!p)return;p.scrollIntoView({behavior:'smooth',block:'start'});p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');}
 function wirePaywall(X){
  X.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.copy,b));
  const buy=X.querySelector('.pw-buy');if(buy)buy.onclick=()=>{const p=X.querySelector('.pw-pay');p.hidden=false;buy.hidden=true;p.scrollIntoView({behavior:'smooth',block:'start'});};
@@ -521,7 +532,13 @@ function xRead(X,D,lang){const P=lang==='en'?D.read_en:D.read_zh;page=Math.min(p
  draw();}
 
 let QS=null,qi=0,qok=0,qdone=false;
-function xQuiz(X,D){QS=shuffle(D.quiz);qi=0;qok=0;qdone=false;qDraw(X);}
+function xQuiz(X,D){if(!PAID()){xQuizView(X,D);return;}QS=shuffle(D.quiz);qi=0;qok=0;qdone=false;qDraw(X);}
+/* chưa có gói: xem được các câu hỏi và đáp án lựa chọn, bấm vào thì mời mở khoá (không chấm, không cho sao) */
+function xQuizView(X,D){const Q=D.quiz||[];
+ X.innerHTML=`<div class="x-head"><p class="hint">Quiz của bài này có ${Q.length} câu, mỗi câu đúng được 1 sao ⭐. Con xem được các câu hỏi. Muốn chơi và tích sao thì mở khoá ở bên dưới.</p></div>
+  <div class="qview">${Q.map((q,i)=>`<div class="qv" data-lock role="button" tabindex="0" aria-label="Câu ${i+1}, mở khoá để chơi"><span class="qv-n">${i+1}</span><div class="qv-b"><div class="t">${esc(q.q)}</div><div class="qv-o">${q.opts.map((o,k)=>q.kind==='zh'?`<span class="zh">${'AB'[k]} · ${esc(o[0])}</span>`:`<span>${'AB'[k]} · ${esc(o)}</span>`).join('')}</div></div></div>`).join('')}</div>`
+  +paywall('Quiz','Mở khoá Quiz cho cả 100 bài học, không chỉ buổi này');
+ wirePaywall(X);X.querySelectorAll('[data-lock]').forEach(el=>{el.onclick=()=>flashPw(X);el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();flashPw(X);}};});}
 function qDraw(X){
  if(!PAID()&&qi>=2){X.innerHTML=paywall('2 câu Quiz');wirePaywall(X);return;}
  if(qi>=QS.length){const n=QS.length;X.innerHTML=`<div class="qend"><h3>Chúc mừng con đã hoàn thành ${qok}/${n} câu!</h3><p class="hint">Mỗi câu đúng được 1 sao ⭐. Lồng tiếng xong là mở ngày tiếp theo.</p><div class="row" style="justify-content:center"><button class="bigbtn" id="qAgain">Làm lại</button><button class="pill" id="qDub">Sang Lồng tiếng ›</button></div></div>`;
@@ -558,7 +575,7 @@ function xAudio(X,D){
   <div class="na-ctl"><button class="bigbtn" id="naPlay" type="button" aria-label="Phát">${PLAYI}<span>Nghe</span></button><label class="switch"><input type="checkbox" id="naLoop" checked> Nghe lặp lại</label></div>
   <input type="range" id="naBar" min="0" max="1000" value="0" aria-label="Tua audio"><div class="na-tm"><span id="naCur">0:00</span><span id="naDur">--:--</span></div><p class="note" id="naMsg" hidden></p></div></div>`;
  const intro='<div class="x-head"><p class="hint">Bố mẹ bật loa cho con nghe lúc con chơi, lúc ăn, lúc đi xe. Con không cần ngồi nhìn màn hình. Nghe nhiều lần, từ và câu của bài hôm nay sẽ <b>ngấm dần</b>.</p></div>';
- if(!PAID()){X.innerHTML=intro+body+paywall('Audio nghe ngấm','Audio nghe ngấm có trong gói 49K');wirePaywall(X);return;}
+ if(!PAID()){X.innerHTML=intro+body+paywall('Audio nghe ngấm','Mở khoá Audio nghe ngấm cho cả 100 bài học, không chỉ buổi này');wirePaywall(X);$('#naBar').disabled=true;$('#naLoop').disabled=true;$('#naPlay').onclick=()=>flashPw(X);return;}
  X.innerHTML=intro+body;
  const a=nn=new Audio(MR(day)+'res/ngay'+day+'/nghe-ngam.mp3'),btn=$('#naPlay'),bar=$('#naBar'),msg=$('#naMsg'),cur=$('#naCur'),dur=$('#naDur');a.preload='metadata';a.loop=true;let t0=0,drag=false;
  const paint=()=>{const on=!a.paused;btn.innerHTML=(on?PAUSEI:PLAYI)+'<span>'+(on?'Dừng':'Nghe')+'</span>';btn.setAttribute('aria-label',on?'Dừng':'Phát');};
@@ -574,7 +591,11 @@ function xAudio(X,D){
  try{if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'Ngày '+day+' · '+(d.title||''),artist:'Anh – Trung Kids · nghe ngấm'});navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());}}catch(e){}}
 
 function xWs(X,D){
- if(!PAID()){X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này (${D.pages.length} trang). Xem thử trang 1.</p></div>${D.pages[0]?`<div class="wsp one"><img src="${MR(day)+D.pages[0]}" alt="Trang 1 của phiếu"></div>`:''}`+paywall('trang 1 của phiếu');wirePaywall(X);return;}
+ if(!PAID()){X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này (${D.pages.length} trang). Con xem được các trang. Muốn tải về và in thì mở khoá ở bên dưới.</p></div>
+  <div class="row" style="margin-bottom:14px"><button class="bigbtn lockbtn" type="button" data-lock>${LOCK}<span>Tải phiếu (PDF)</span></button><button class="pill" type="button" data-lock>${LOCK}Mở để in</button></div>
+  <div class="wsp">${D.pages.map((p,i)=>`<a data-lock><img src="${MR(day)+p}" alt="Trang ${i+1}" draggable="false"><span>Trang ${i+1}</span></a>`).join('')}</div>`
+  +paywall('Phiếu bài tập','Mở khoá phiếu bài tập cho cả 100 bài học, không chỉ buổi này');
+  wirePaywall(X);X.querySelectorAll('[data-lock]').forEach(el=>el.onclick=()=>flashPw(X));return;}
  X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này. Bố mẹ in ra cho con làm sau khi xem video.</p></div>
   <div class="row" style="margin-bottom:14px">${D.pdf?`<a class="bigbtn" href="${MR(day)+D.pdf}" download="Phieu-bai-tap-ngay-${day}.pdf" style="text-decoration:none">Tải phiếu (PDF)</a><a class="pill" href="${MR(day)+D.pdf}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Mở để in</a>`:'<span class="note">Chưa có phiếu.</span>'}</div>
   <div class="wsp">${D.pages.map((p,i)=>`<a href="${MR(day)+D.pdf}" target="_blank" rel="noopener"><img src="${MR(day)+p}" alt="Trang ${i+1}"><span>Trang ${i+1}</span></a>`).join('')}</div>`;}
