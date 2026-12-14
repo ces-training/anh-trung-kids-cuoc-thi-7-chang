@@ -7,6 +7,7 @@
 <link rel="icon" href="../../assets/pixel/sun.png">
 <script src="../../assets/lc-track.js"></script>
 <script src="../../assets/khao-sat.js" defer></script>
+<script src="../../assets/fb-mau.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
@@ -102,6 +103,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .fb textarea{width:100%;min-height:118px;border:2px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;color:var(--ink);background:#fff;resize:vertical}
 .fb a.pill{text-decoration:none;color:inherit}
 .fb .bigbtn{justify-content:center;text-align:center;font-size:20px;width:100%}
+.fb .fbhint{background:#fff;border:2px dashed var(--sun);border-radius:var(--r-sm);padding:10px 14px;font-size:15px}
+.fb .fbhint b{display:block;margin-bottom:4px;font-size:16px}
+.fb .fbhint ul{margin:0;padding-left:20px;display:grid;gap:3px;font-weight:700}
 .bigbtn.ok{background:var(--good);box-shadow:0 5px 0 #17804C}
 .bigbtn.got{background:#9AA7BD;box-shadow:0 5px 0 #7B88A0}
 .review video{width:100%;max-height:70svh;border-radius:var(--r-md);background:#000}
@@ -321,9 +325,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
- d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
+ d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
@@ -495,41 +499,53 @@ function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);const ext=t
  clip={blob,url:URL.createObjectURL(blob),name:`long-tieng-ngay${day}${ISON()?'-video'+vDay():''}.${ext}`,type};
  const r=$('#review');r.hidden=false;
  r.innerHTML=`<h3 style="font-size:22px">Xem lại phần lồng tiếng của con</h3><video id="rv" controls playsinline src="${clip.url}"></video>
-  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi bố mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
+  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi ba mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
  wireFb();
  $('#rPlay').onclick=()=>{const v=$('#rv');v.currentTime=0;v.play().catch(()=>{});};
  $('#rAgain').onclick=()=>{r.hidden=true;begin();};$('#rSave').onclick=saveClip;
  setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 /* ---------- gửi bài lên nhóm Facebook: nội dung đăng sẵn, bố mẹ sao chép; bố mẹ xác nhận đã đăng thì con được +5★ ---------- */
 const FB_URL='https://www.facebook.com/groups/gioitamnguanhviettrung';
-function fbCaption(){const d=DAYS[day-1]||{};const t=ISON()?'buổi ôn Ngày '+day:'bài “'+d.title+'” (Ngày '+day+')';
+/* Lời đăng: 30 mẫu có tên + tuổi của bé (assets/fb-mau.js); ngày chia hết cho 5 (5, 10, 15, 20…) ba mẹ tự viết. Tên, tuổi lấy từ bé đang đăng nhập, chỉ ghép chữ trên máy. */
+let fbShift=0;
+function fbWho(){try{const u=window.LC&&LC.user&&LC.user();if(!u)return{ten:'',tuoi:'',id:''};return{ten:u.name||'',tuoi:window.FBMAU?FBMAU.tuoiTuChuoi(u.age||(u.reg&&u.reg.age)||''):'',id:String(u.id||'')};}catch(e){return{ten:'',tuoi:'',id:''};}}
+function fbTuViet(){return !!(window.FBMAU&&FBMAU.laNgayTuViet(day));}
+function fbCaption(){const d=DAYS[day-1]||{};
+ if(window.FBMAU){const w=fbWho();return FBMAU.taoLoiDangBai({ten:w.ten,tuoi:w.tuoi,bai:d.title||'',ngay:day,taiKhoan:w.id,lanDoi:fbShift,buoiOn:!!ISON()});}
+ const t=ISON()?'buổi ôn Ngày '+day:'bài “'+d.title+'” (Ngày '+day+')';
  return 'Bé nhà mình vừa lồng tiếng Anh – Trung '+t+' trên web Lồng tiếng Anh – Trung Kids của CES. Mỗi ngày 15 phút, học 1 được 2 ngôn ngữ! Cả nhà xem và cổ vũ bé nhé 🎬\n#LongTiengAnhTrung #AnhTrungKids #CES';}
 function fbGot(){try{return !!(window.LC&&(LC.get(LC.doneKey(day),{})||{}).fb);}catch(e){return false;}}
-function fbHTML(){const got=fbGot();
+function fbHTML(){const got=fbGot(),tv=fbTuViet(),gy=tv?FBMAU.taoGoiYTuViet({ten:fbWho().ten,ngay:day}):null;
  return `<div class="fb" id="fb"><h3>Gửi bài lên nhóm Facebook <span class="star">+5★ thưởng thêm</span></h3>
-  <ol><li>Bố mẹ bấm <b>Lưu / Gửi bố mẹ</b> ở trên để tải video của con về máy.</li><li>Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (bố mẹ sửa lại nếu muốn).</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Bố mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
-  <textarea id="fbText" aria-label="Nội dung đăng bài, bố mẹ có thể sửa">${esc(fbCaption())}</textarea>
-  <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button><a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
-  <button class="bigbtn ${got?'got':'ok'}" id="fbDone" type="button"${got?' disabled':''}>${got?'Con đã nhận +5★ cho bài này':'Bố mẹ đã đăng bài · con nhận +5★'}</button>
+  <ol><li>Ba mẹ bấm <b>Lưu / Gửi ba mẹ</b> ở trên để tải video của con về máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
+  ${tv?`<div class="fbhint"><b>${esc(gy.tieuDe)}</b><ul>${gy.goiY.map(g=>'<li>'+esc(g)+'</li>').join('')}</ul></div>`:''}
+  <textarea id="fbText" aria-label="Nội dung đăng bài, ba mẹ có thể sửa">${esc(fbCaption())}</textarea>
+  <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button>${tv||!window.FBMAU?'':'<button class="pill" id="fbNext" type="button">🔄 Chọn mẫu khác</button>'}<a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
+  <button class="bigbtn ${got?'got':'ok'}" id="fbDone" type="button"${got?' disabled':''}>${got?'Con đã nhận +5★ cho bài này':'Ba mẹ đã đăng bài · con nhận +5★'}</button>
   <p class="note" id="fbMsg" hidden></p>
   ${ISON()?'':`<a class="pill" href="../../hoat-dong/?ngay=${day}" style="align-self:flex-start">Làm thêm hoạt động bổ trợ ›</a>`}</div>`;}
 function wireFb(){const say=t=>{const m=$('#fbMsg');m.hidden=!t;m.textContent=t||'';};
- $('#fbCopy').onclick=async()=>{const ta=$('#fbText'),ok='Đã sao chép. Bố mẹ dán vào bài đăng trong nhóm nhé.';
+ {const ta0=$('#fbText'),nx=$('#fbNext');
+  if(fbTuViet()){ta0.placeholder=FBMAU.taoGoiYTuViet({ten:fbWho().ten,ngay:day}).placeholder;ta0.style.minHeight='150px';}
+  let made=ta0.value;
+  if(nx)nx.onclick=()=>{if(ta0.value.trim()&&ta0.value!==made&&!confirm('Đổi mẫu sẽ thay phần ba mẹ vừa sửa. Ba mẹ muốn đổi không?'))return;fbShift++;made=fbCaption();ta0.value=made;say('');};}
+ $('#fbCopy').onclick=async()=>{const ta=$('#fbText'),ok='Đã sao chép. Ba mẹ dán vào bài đăng trong nhóm nhé.';
+  if(fbTuViet()){if(!FBMAU.capMeVietDuDai(ta.value)){say('Ba mẹ viết vài dòng chia sẻ của riêng mình vào khung nhé, rồi hãy sao chép.');ta.focus();return;}ta.value=FBMAU.ghepHashtag(ta.value,{taiKhoan:fbWho().id,ngay:day});}
   try{await navigator.clipboard.writeText(ta.value);say(ok);return;}catch(e){}
   try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);if(document.execCommand('copy')){say(ok);return;}}catch(e){}
-  say('Chưa tự sao chép được. Bố mẹ bấm giữ vào khung chữ rồi chọn Sao chép.');};
+  say('Chưa tự sao chép được. Ba mẹ bấm giữ vào khung chữ rồi chọn Sao chép.');};
  $('#fbDone').onclick=()=>{try{
   if(!(window.LC&&LC.user&&LC.user())){say('Con đăng nhập trước thì mới nhận được sao nhé.');return;}
   const k=LC.doneKey(day),d=LC.get(k,{})||{};if(d.fb){return;}
   d.fb=true;LC.set(k,d);LC.score('Gửi nhóm Facebook',5,5,'Gửi nhóm Facebook ngày '+day+(ISON()?' · video ngày '+vDay():''));
-  const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn bố mẹ! Con được thưởng thêm 5 sao. 太棒了！');
- }catch(e){say('Chưa ghi được sao, bố mẹ thử lại giúp con nhé.');}};}
+  const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn ba mẹ! Con được thưởng thêm 5 sao. 太棒了！');
+ }catch(e){say('Chưa ghi được sao, ba mẹ thử lại giúp con nhé.');}};}
 async function saveClip(){const say=t=>{const m=$('#rMsg');m.hidden=false;m.textContent=t;};
  const file=new File([clip.blob],clip.name,{type:clip.type.split(';')[0]});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
  const a=document.createElement('a');a.href=clip.url;a.download=clip.name;document.body.appendChild(a);a.click();a.remove();
- say(clip.name.endsWith('.webm')?'Video đã tải về (đuôi .webm). Nếu Zalo không gửi được, bố mẹ mở bằng Chrome rồi chia sẻ.':'Video đã tải về thư mục Tải xuống.');}
+ say(clip.name.endsWith('.webm')?'Video đã tải về (đuôi .webm). Nếu Zalo không gửi được, ba mẹ mở bằng Chrome rồi chia sẻ.':'Video đã tải về thư mục Tải xuống.');}
 
 $('#tVideo').onclick=()=>{if(mode==='rec')return;stopAll();stopAud();tab='video';history.replaceState(null,'','#video');renderPanel();seek();};
 $('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null,'','#dub');renderPanel();seek();};
