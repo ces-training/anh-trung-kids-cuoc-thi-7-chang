@@ -316,9 +316,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> thì con nói câu trên thẻ trắng. Thẻ xanh là tiếng Anh, thẻ hồng là tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
- d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn thẻ trắng và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
+ d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
@@ -345,7 +345,7 @@ function renderPanel(){
  const isX=XT.includes(tab);$('#mp').hidden=isX;$('#xp').hidden=!isX;if(isX){renderX();return;}
  const d7=ISON(),isDub=tab==='dub';
  $('#pTitle').textContent=isDub?(d7?'Lồng tiếng tự do':'Lồng tiếng cùng video'):'Video mẫu';
- $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát chậm, tiếng gốc nhỏ. Mặt con hiện ở khung camera bên cạnh (điện thoại: vòng tròn ở góc video). Bản chép lời cho con biết từ nào, câu nào sắp tới. Khi micro vàng nhấp nháy, con nói câu trên thẻ. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
+ $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát chậm, tiếng gốc nhỏ. Mặt con hiện ở khung camera bên cạnh (điện thoại: vòng tròn ở góc video). Bản chép lời cho con biết từ nào, câu nào cần đọc. Khi micro vàng nhấp nháy, con nói theo bản chép lời. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
  $('#help').hidden=true;
  $('#parts').innerHTML=PARTS.map(([k,l])=>`<button class="lang-btn" data-k="${k}" aria-pressed="${String(k)===String(part)}">${l}</button>`).join('');
  $('#parts').querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{if(mode==='rec')return;part=b.dataset.k==='all'?'all':+b.dataset.k;stopAll();renderPanel();seek();});
@@ -389,22 +389,11 @@ function draw(){
  if(vid.videoWidth){const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;cx.drawImage(vid,(W-w)/2,(H-h)/2,w,h);}
  const t=vid.currentTime,D=data(),L=D&&mode!=='idle'?D.lines.find(l=>t>=l.t0-.35&&t<=l.t1+.6):null;
  try{trUpdate(L,D,t);}catch(e){}
- if(L){const zh=L.l==='zh',col=zh?'#EE4E8A':'#2A78F0';cx.save();cx.textBaseline='middle';
-  const R=zh?ruby(L):null;cx.font=zh?`700 50px ${ZHF}`:'800 44px "Baloo 2",Nunito,sans-serif';
-  const mw=zh?R.reduce((a,[c])=>a+cx.measureText(c).width,0):cx.measureText(L.en).width;
-  cx.font='700 22px Nunito,sans-serif';const vw=cx.measureText(L.vi).width;
-  const bw=Math.min(W-24,Math.max(mw,vw)+130),bh=zh?168:136,x=(W-bw)/2,y=H-bh-12;
-  cx.fillStyle='#fff';rr(x,y,bw,bh,26);cx.fill();cx.lineWidth=6;cx.strokeStyle=col;rr(x,y,bw,bh,26);cx.stroke();
-  cx.fillStyle=col;cx.font=`800 18px Nunito,${ZHF}`;cx.textAlign='left';cx.fillText(zh?'中文':'ENGLISH',x+24,y+24);
-  const sc=Math.min(1,(bw-120)/mw);cx.save();cx.translate(x+24,y+(zh?96:68));cx.scale(sc,sc);
-  if(!zh){cx.font='800 44px "Baloo 2",Nunito,sans-serif';cx.fillStyle=col;cx.fillText(L.en,0,0);}
-  else{let px=0;for(const[c,p]of R){cx.font=`700 50px ${ZHF}`;cx.fillStyle=col;cx.textAlign='left';const w=cx.measureText(c).width;cx.fillText(c,px,0);
-   if(p){cx.font='800 19px Nunito,sans-serif';cx.fillStyle='#5A6882';cx.textAlign='center';cx.fillText(p,px+w/2,-40);}px+=w;}}
-  cx.restore();cx.textAlign='left';cx.font='700 22px Nunito,sans-serif';cx.fillStyle='#5A6882';cx.fillText(L.vi,x+24,y+bh-26);
-  const mx=x+bw-46,my=y+bh/2,pu=1+.12*Math.sin(performance.now()/110);
-  cx.fillStyle='#FFC83D';cx.beginPath();cx.arc(mx,my,28*pu,0,7);cx.fill();
-  cx.fillStyle='#1F2D45';rr(mx-7,my-17,14,22,7);cx.fill();cx.fillRect(mx-2,my+8,4,8);
-  cx.lineWidth=3;cx.strokeStyle='#1F2D45';cx.beginPath();cx.arc(mx,my-3,12,.15*Math.PI,.85*Math.PI);cx.stroke();cx.restore();}
+ /* chị Duyên 14/12 23:03: bỏ thẻ chữ vì video đã có chữ, chỉ giữ ký hiệu micro ghi âm (chữ cần đọc xem ở Bản chép lời bên cạnh) */
+ if(L){cx.save();const mx=W-58,my=H-58,pu=1+.12*Math.sin(performance.now()/110);
+  cx.fillStyle='#FFC83D';cx.beginPath();cx.arc(mx,my,36*pu,0,7);cx.fill();cx.lineWidth=5;cx.strokeStyle='#fff';cx.stroke();
+  cx.fillStyle='#1F2D45';rr(mx-9,my-22,18,28,9);cx.fill();cx.fillRect(mx-2.5,my+10,5,10);
+  cx.lineWidth=4;cx.strokeStyle='#1F2D45';cx.beginPath();cx.arc(mx,my-4,15,.15*Math.PI,.85*Math.PI);cx.stroke();cx.restore();}
  if(!sideCam&&camV&&camV.videoWidth){const r=82,ccx=W-r-16,ccy=r+66;cx.save();cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.closePath();cx.fillStyle='#fff';cx.fill();cx.clip();
   const s=Math.max(2*r/camV.videoWidth,2*r/camV.videoHeight);cx.translate(ccx,ccy);cx.scale(-1,1);cx.drawImage(camV,-camV.videoWidth*s/2,-camV.videoHeight*s/2,camV.videoWidth*s,camV.videoHeight*s);cx.restore();
   cx.lineWidth=8;cx.strokeStyle='#FFC83D';cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.stroke();}
