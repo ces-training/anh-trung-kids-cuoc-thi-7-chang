@@ -64,7 +64,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .ibtn svg{width:26px;height:26px}
 .dub{display:grid;gap:18px;align-items:start}
 @media(min-width:820px){.dub{grid-template-columns:auto minmax(0,1fr)}}
-.stage{position:relative;aspect-ratio:9/16;height:min(76svh,740px);max-width:100%;margin-inline:auto;border-radius:var(--r-md);overflow:hidden;background:#FFF4DB}
+.stage{position:relative;aspect-ratio:9/16;height:min(76vh,740px);height:min(76svh,740px);max-width:100%;margin-inline:auto;border-radius:var(--r-md);overflow:hidden;background:#FFF4DB}
 @media(max-width:819px){.stage{height:min(62svh,640px)}}/* 14/12: thấp hơn 70svh để bản chép lời ngay dưới video vừa trong một màn hình điện thoại */
 .stage canvas,.stage video{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage video{object-fit:contain;background:#000}
@@ -248,6 +248,59 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .qv-o span.zh{font-family:var(--f-zh)}
 .bigbtn.lockbtn{background:#8793A8;box-shadow:0 5px 0 #66728A}.bigbtn.lockbtn .lk,.pill .lk{width:20px;height:20px;fill:currentColor}
 @media(max-width:520px){.na{grid-template-columns:1fr}.na-pic{max-width:160px;margin-inline:auto}}
+
+/* ===== iPad / máy tính bảng (chị Duyên 15/12/2026): chạm to hơn, chế độ tập trung khi quay, camera không đè bản chép lời, màn xem lại có nút Lưu ngay cạnh video ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+button,.pill,.tab,.lang-btn,.switch,.pick button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage,.tr-l,.camframe,.big-play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wrap{padding-bottom:max(48px,calc(env(safe-area-inset-bottom,0px) + 24px))}
+.fb textarea{font-size:16px}/* dưới 16px thì iPad tự phóng to khi chạm vào ô chữ */
+.ctrl .stopbtn{background:var(--bad);box-shadow:0 5px 0 #A92E32;padding:12px 22px;font-size:20px}
+.ctrl .stopbtn.arm{background:#F5A623;box-shadow:0 5px 0 #B87408;color:#3A2600}.ctrl .stopbtn.arm svg{fill:#3A2600}
+.mic{display:inline-flex;align-items:center;gap:3px;padding:6px 10px;border-radius:999px;background:var(--sky);color:var(--muted)}
+.mic svg{width:18px;height:18px;margin-right:3px}
+.mic i{width:6px;height:16px;border-radius:3px;background:#C9D6EA;transition:background .08s}
+.mic i.on{background:var(--good)}.mic i.hot{background:var(--sun)}
+.recover{background:#FFF8E1;border:3px solid var(--sun);color:var(--ink);font-size:15px;margin-bottom:12px}
+.review{display:grid;gap:14px;margin-top:14px}
+.rv-grid{display:grid;gap:14px;align-items:start}
+.rv-act{display:flex;flex-direction:column;gap:12px}
+.rv-act .hint{margin:0}
+.savebtn{background:var(--good);box-shadow:0 5px 0 #17804C;justify-content:center;width:100%;font-size:22px}
+/* nút "Ba mẹ đã đăng bài" mang class .ok (chấm tròn dấu tích, position:absolute) nên bị kéo lên đầu trang và làm trang lắc ngang trên iPad */
+.fb .bigbtn.ok{position:static;top:auto;right:auto;height:auto}
+@media(min-width:820px){.rv-grid{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr)}.review video{max-height:min(74vh,760px);max-height:min(74svh,760px)}}
+@media(max-width:819px){.review video{max-height:min(54svh,520px)}}
+/* chế độ tập trung: đang đếm 3-2-1, đang quay hoặc đang tập thì ẩn đầu trang, hàng tab, tiêu đề, công tắc để video + bản chép lời + nút Dừng vừa một màn hình iPad */
+body.focus .top,body.focus .tabs,body.focus .dub-top,body.focus #help,body.focus #sets,body.focus .langs,body.focus #gset,body.focus #pickWrap,body.focus #permTip,body.focus #recover{display:none}
+body.focus .wrap{padding-top:10px;padding-bottom:14px;gap:10px}
+body.focus .panel{padding:12px}
+body.focus .dub{gap:12px}
+body.focus .ctrl{order:-3}
+@media(min-width:820px){
+ body.focus .stage{height:min(calc(100vh - 44px),780px);height:min(calc(100svh - 44px),780px)}
+ body.focus .tr{max-height:max(240px,calc(100vh - 130px));max-height:max(240px,calc(100svh - 130px))}
+}
+/* iPad đứng (820–1099px): cột bên chỉ rộng 320–500px nên camera xếp TRÊN bản chép lời thay vì cạnh nhau (trước đây bản chép lời bị ép còn 0px) */
+@media(min-width:820px) and (max-width:1099px){
+ .under.cam{grid-template-columns:minmax(0,1fr)}
+ .under.cam .camframe{order:-1;width:min(100%,200px);margin-inline:auto}
+ body.focus .tr{max-height:max(240px,calc(100vh - 470px));max-height:max(240px,calc(100svh - 470px))}
+}
+/* màn hình cảm ứng: nút, công tắc, thanh trượt đủ to cho ngón tay (tối thiểu 48px) */
+@media(pointer:coarse){
+ .pill,.lang-btn{min-height:48px}.tab{min-height:52px}.ibtn{width:56px;height:56px}
+ .switch{min-height:48px}.switch input{width:28px;height:28px}
+ .gs-row{min-height:48px}.setbox input[type=range]{width:220px}
+ .helpbox .x{width:44px;height:44px;top:4px;right:4px}
+ input[type=range]{-webkit-appearance:none;appearance:none;height:36px;background:transparent}
+ input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:#C9D6EA}
+ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 6px rgba(31,45,69,.35)}
+ input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:#C9D6EA}
+ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:4px solid #fff}
+ input[type=range]:disabled::-webkit-slider-thumb{background:#9AA7BD}
+}
 </style>
 </head>
 <body>
@@ -282,6 +335,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
     <div class="note setbox" id="sets" hidden style="margin-bottom:12px"><b>Tốc độ video</b><input type="range" id="speed" min="0.6" max="1" step="0.05" value="0.8"><span id="speedV">0,8×</span><span>Chậm hơn giúp bé kịp nói theo.</span></div>
     <div class="langs" id="parts"></div>
 
+    <div class="note recover" id="recover" hidden></div>
     <div class="dub">
       <div class="stage" id="stage">
         <canvas id="cv" width="540" height="960" aria-label="Khung lồng tiếng"></canvas>
@@ -296,10 +350,12 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
           <label class="gs-row" id="volRow"><span>Âm lượng tiếng gốc</span><input type="range" id="dvol" min="0" max="100" step="5" value="35"><output id="dvolV">35%</output></label>
           <label class="gs-row" id="spdRow"><span>Tốc độ video</span><input type="range" id="dspeed" min="0.5" max="1" step="0.05" value="0.65"><output id="dspeedV">0,65×</output></label>
         </div>
+        <p class="note" id="permTip" hidden>Lần đầu, máy sẽ hỏi quyền dùng <b>camera</b> và <b>micro</b>. Ba mẹ bấm <b>Cho phép</b> giúp con nhé.</p>
         <div class="ctrl" id="ctrl">
           <button class="bigbtn" id="go"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg><span id="goTxt">Bật camera &amp; bắt đầu</span></button>
-          <button class="ibtn" id="stop" hidden aria-label="Dừng"><svg class="i" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+          <button class="bigbtn stopbtn" id="stop" hidden type="button" aria-label="Dừng quay"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg><span id="stopTxt">Dừng</span></button>
           <span class="time" id="tm"></span>
+          <span class="mic" id="mic" hidden role="img" aria-label="Thanh micro: nhảy lên là máy đang nghe thấy giọng con"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="under" id="under">
           <div class="tr" id="tr" hidden aria-label="Bản chép lời">
@@ -309,9 +365,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
           <div class="camframe" id="camframe" hidden aria-label="Camera của con"></div>
         </div>
         <p class="note" id="msg" hidden></p>
-        <div class="review" id="review" hidden></div>
       </div>
     </div>
+    <div class="review" id="review" hidden></div>
   </section>
   <section class="panel" id="xp" hidden></section>
 </div>
@@ -326,7 +382,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>. Lần đầu máy sẽ hỏi quyền dùng camera và micro: ba mẹ bấm <b>Cho phép</b>. Lỡ bấm Không cho phép thì mở lại ở nút <b>aA</b> trên thanh địa chỉ Safari › Cài đặt trang web.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Khi đang quay, <b>thanh micro</b> bên cạnh nút Dừng nhảy lên là máy đang nghe thấy giọng con. Dùng tai nghe thì tiếng gốc không lọt vào micro.','Muốn dừng sớm: bấm <b>Dừng</b> hai lần (lần đầu chỉ để hỏi lại, tránh bấm nhầm).','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>. Trên iPad chọn <b>Lưu video</b> để lưu vào Ảnh, hoặc <b>Lưu vào Tệp</b>, hoặc chọn Zalo để gửi. Chưa kịp lưu thì lần sau vào trang này vẫn thấy lại video vừa quay.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
  d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>.']};
 const $=s=>document.querySelector(s);
@@ -362,11 +418,12 @@ function renderPanel(){
  $('#parts').hidden=!isDub&&false;
  $('#cv').hidden=!isDub;$('#bp').hidden=!isDub||mode!=='idle';mv.hidden=isDub;
  $('#gset').hidden=!isDub;$('#guideWrap').hidden=!isDub||d7;$('#bgmWrap').hidden=!isDub;$('#volRow').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
+ $('#permTip').hidden=!permTipOn()||mode!=='idle';
  $('#bGear').hidden=isDub;if(isDub)$('#sets').hidden=true;/* tab lồng tiếng có thanh tốc độ riêng ở cột bên */
  if(isDub)trBuild();else{$('#tr').hidden=true;TR=null;}
  if(d7){$('#pick').innerHTML=PICKS().map(x=>`<button data-p="${x.n}" aria-pressed="${x.n===pickDay}"><img src="${MR(x.n)}video/ngay${x.n}.jpg" alt=""><span>${x.title}</span></button>`).join('');
   $('#pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='rec')return;pickDay=+b.dataset.p;stopAll();load();});}}
-function load(){const src=`${MR(vDay())}video/ngay${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;
+function load(){const src=`${MR(vDay())}video/ngay${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;recoverCheck();
  msg(data()?'':'Video này đang được chuẩn bị phụ đề và mốc giờ. Con vẫn xem được ở tab Video mẫu.');seek();}
 function seek(){[vid,mv].forEach(v=>{const go=()=>{v.currentTime=range(v)[0]+.05};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true});});}
 function applySpeed(){mv.playbackRate=mv.defaultPlaybackRate=speed;mv.preservesPitch=true;vid.playbackRate=vid.defaultPlaybackRate=dspeed;vid.preservesPitch=true;
@@ -399,6 +456,7 @@ function draw(){
  if(vid.videoWidth){const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;cx.drawImage(vid,(W-w)/2,(H-h)/2,w,h);}
  const t=vid.currentTime,D=data(),L=D&&mode!=='idle'?D.lines.find(l=>t>=l.t0-.35&&t<=l.t1+.6):null;
  try{trUpdate(L,D,t);}catch(e){}
+ try{micTick();}catch(e){}
  /* chị Duyên 14/12 23:03: bỏ thẻ chữ vì video đã có chữ, chỉ giữ ký hiệu micro ghi âm (chữ cần đọc xem ở Bản chép lời bên cạnh) */
  if(L){cx.save();const mx=W-58,my=H-58,pu=1+.12*Math.sin(performance.now()/110);
   cx.fillStyle='#FFC83D';cx.beginPath();cx.arc(mx,my,36*pu,0,7);cx.fill();cx.lineWidth=5;cx.strokeStyle='#fff';cx.stroke();
@@ -474,50 +532,109 @@ function bgmStart(dest,secs){bgmStop(true);if(!bgmBuf||!dest||!$('#bgm').checked
  src.connect(env);env.connect(g);g.connect(dest);src.start(t);BG={src,g};}catch(e){BG=null;}}
 function bgmStop(now){if(!BG)return;const b=BG;BG=null;try{if(now){b.src.stop();}else{const t=actx.currentTime;b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+.25);b.src.stop(t+.3);}}catch(e){}}
 function pickMime(){if(!window.MediaRecorder)return'';return['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';}
-function setBusy(b){$('#bp').hidden=b||tab!=='dub';$('#go').hidden=b;$('#stop').hidden=!b;$('#guide').disabled=b;$('#bgm').disabled=b;$('#dspeed').disabled=b;if(!b)$('#tm').textContent='';}
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let an=null,abuf=null,micN=-1,micVoice=0,micOK=false,micT0=0,micHinted=false,wl=null,recWarn='',camFail='',stopArm=0;
+/* giữ màn hình sáng khi đang quay (iPad tự khoá sau 2–5 phút) */
+async function wlOn(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){wl=null;}}
+function wlOff(){try{if(wl)wl.release();}catch(e){}wl=null;}
+function permTipOn(){return tab==='dub'&&!LS('lt7_camok',false);}
+/* thanh micro: 8 vạch, nhảy theo tiếng con; đếm số khung có tiếng để báo khi video không thu được giọng */
+function micUI(n){const m=$('#mic');if(!m||n===micN)return;micN=n;[...m.querySelectorAll('i')].forEach((el,k)=>{el.className=k<n?(k>=6?'hot':'on'):'';});}
+function micTick(){if(!an||mode==='idle')return;an.getByteTimeDomainData(abuf);let q=0;for(let i=0;i<abuf.length;i++){const v=(abuf[i]-128)/128;q+=v*v;}const lv=Math.sqrt(q/abuf.length);
+ if(lv>.012)micVoice++;micUI(Math.max(0,Math.min(8,Math.round((20*Math.log10(lv+1e-5)+50)/38*8))));
+ if(micOK&&mode==='rec'&&micT0&&!micHinted&&micVoice===0&&performance.now()-micT0>12000){micHinted=true;msg('Chưa nghe thấy tiếng con. Con nói to hơn một chút, hoặc đưa máy lại gần hơn nhé.',true);}}
+function camErr(e){const n=e&&e.name;
+ if(n==='NoMedia')return'Trang này chưa dùng được camera. Ba mẹ mở trang bằng Safari hoặc Chrome (địa chỉ bắt đầu bằng https) giúp con nhé.';
+ if(n==='NotAllowedError'||n==='SecurityError')return IOS?'iPad chưa cho trang dùng camera và micro. Ba mẹ bấm nút aA ở thanh địa chỉ Safari › Cài đặt trang web › Camera và Micrô chọn Cho phép, rồi tải lại trang. (Hoặc vào Cài đặt › Safari › Camera, Micrô.)':'Trang chưa được cho phép dùng camera và micro. Ba mẹ bấm biểu tượng ổ khoá hoặc camera cạnh thanh địa chỉ, chọn Cho phép, rồi tải lại trang.';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return'Máy không tìm thấy camera hoặc micro.';
+ if(n==='NotReadableError'||n==='AbortError')return'Camera hoặc micro đang được ứng dụng khác dùng (FaceTime, Zoom, Zalo…). Ba mẹ tắt ứng dụng đó rồi thử lại.';
+ return'Chưa mở được camera và micro.';}
+function setBusy(b){$('#bp').hidden=b||tab!=='dub';$('#go').hidden=b;$('#stop').hidden=!b;$('#guide').disabled=b;$('#bgm').disabled=b;$('#dspeed').disabled=b;if(!b){$('#tm').textContent='';$('#mic').hidden=true;stopArmReset();}
+ document.body.classList.toggle('focus',b);if(b){try{window.scrollTo(0,0);}catch(e){}}
+ $('#permTip').hidden=b||!permTipOn();}
+function stopArmReset(){stopArm=0;const b=$('#stop');if(!b)return;b.classList.remove('arm');$('#stopTxt').textContent='Dừng';}
 async function begin(){
- if(mode!=='idle')return;$('#review').hidden=true;msg('');
- try{actx=actx||new AudioContext();await actx.resume();}catch(e){}
+ if(mode!=='idle')return;$('#review').hidden=true;$('#recover').hidden=true;msg('');camFail='';recWarn='';
+ try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();await actx.resume();}catch(e){}
  const bgP=$('#bgm').checked?bgmLoad():null;
- try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
- catch(e){cam=null;msg('Trang chưa mở được camera và micro (máy chưa cho phép, hoặc đang xem trong khung thử). Con vẫn tập lồng tiếng được, chỉ là không quay video. Mở trang trên web thật bằng Chrome hoặc Safari để quay.',true);return run(false);}
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoMedia'};cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
+ catch(e){cam=null;camFail=camErr(e)+' Con vẫn tập lồng tiếng được, chỉ là không quay video.';msg(camFail,true);return run(false);}
+ SS('lt7_camok',true);
  camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.srcObject=cam;
  sideCam=window.matchMedia('(min-width:820px)').matches;
  if(sideCam){rc=document.createElement('canvas');rc.width=W+720;rc.height=H;rx=rc.getContext('2d');const f=$('#camframe');f.appendChild(camV);f.hidden=false;$('#under').classList.add('cam');}
  await camV.play().catch(()=>{});
  const src=rc||cv,mime=pickMime(),vs=src.captureStream?src.captureStream(30):null;
- if(!vs||!window.MediaRecorder){msg('Trình duyệt này chưa ghi được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.',true);stopCam();return run(false);}
- const dest=actx.createMediaStreamDestination(),g=actx.createGain();g.gain.value=1.4;actx.createMediaStreamSource(cam).connect(g).connect(dest);BGD=dest;if(bgP)await bgP;
- const chunks=[];rec=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]),mime?{mimeType:mime,videoBitsPerSecond:sideCam?3000000:2000000}:undefined);
+ if(!vs||!window.MediaRecorder){camFail=(IOS?'iPad này chưa quay được video trong trang web (cần iPadOS 14.5 trở lên: Cài đặt › Cài đặt chung › Cập nhật phần mềm).':'Trình duyệt này chưa ghi được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.')+' Con vẫn tập lồng tiếng được.';msg(camFail,true);stopCam();return run(false);}
+ /* iPad hay làm AudioContext tạm dừng sau khi bật micro: nếu không chạy thì ghi thẳng tiếng micro (không nhạc nền) để video không bị câm */
+ try{await Promise.race([actx.resume(),wait(1200)]);}catch(e){}
+ let atr;
+ if(actx.state==='running'){const dest=actx.createMediaStreamDestination(),g=actx.createGain();g.gain.value=1.4;const ms=actx.createMediaStreamSource(cam);ms.connect(g).connect(dest);an=actx.createAnalyser();an.fftSize=512;abuf=new Uint8Array(an.fftSize);ms.connect(an);BGD=dest;micOK=true;atr=dest.stream.getAudioTracks();if(bgP)await bgP;}
+ else{BGD=null;an=null;micOK=false;atr=cam.getAudioTracks();}
+ const chunks=[];rec=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...atr]),mime?{mimeType:mime,videoBitsPerSecond:sideCam?3000000:2000000}:undefined);
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
- rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';rec=null;stopCam();const b=new Blob(chunks,{type});if(b.size)showReview(b,type);};
+ rec.onerror=()=>interrupt('Việc quay video bị lỗi giữa chừng. Con quay lại giúp ba mẹ nhé.');
+ rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';rec=null;stopCam();const b=new Blob(chunks,{type}),w=recWarn;recWarn='';if(b.size)showReview(b,type,{warn:w});else if(w)msg(w,true);};
+ cam.getTracks().forEach(t=>t.addEventListener('ended',()=>interrupt('Camera hoặc micro đã bị ngắt (có thể ứng dụng khác đang dùng). Con quay lại giúp ba mẹ nhé.')));
+ micVoice=0;micHinted=false;micN=-1;micT0=0;$('#mic').hidden=!an;micUI(0);
+ wlOn();
  run(true);}
 async function run(recording){mode=recording?"rec":"practice";setBusy(true);vid.pause();vid.currentTime=range(vid)[0];
  vid.muted=ISON()||!$('#guide').checked;applyVol();applySpeed();
+ if(!recording)wlOn();
  await countdown();if(mode==='idle')return;
- if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);{const [a,b]=range(vid);bgmStart(BGD,(b-a)/(vid.playbackRate||1));}}
+ if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);micT0=performance.now();{const [a,b]=range(vid);bgmStart(BGD,(b-a)/(vid.playbackRate||1));}}
  vid.play().catch(()=>{});}
-function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();bgmStop();$('#recdot')?.remove();setBusy(false);
+function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();bgmStop();$('#recdot')?.remove();setBusy(false);wlOff();
  done.add(day);SS('lt7_done',[...done]);renderShelf();
+ if(m==='rec'&&micOK&&micVoice<6)recWarn='Video này gần như chưa thu được tiếng của con. Con thử lồng tiếng lại: nói to hơn một chút, đưa máy lại gần hơn, và xem micro chưa bị tắt.';
  if(m==='rec'&&rec&&rec.state!=='inactive')setTimeout(()=>{try{rec.stop()}catch(e){}},300);
  dubDone(m==='rec'?'Quay video':'Tập không quay');
- if(m==='practice')msg('Con giỏi quá! Con đã lồng tiếng xong.');}
-function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const f=$('#camframe');if(camV&&camV.parentNode===f)f.removeChild(camV);f.hidden=true;$('#under').classList.remove('cam');camV=null;sideCam=false;rc=null;rx=null;}
-function stopAll(){bgmStop(true);if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);}
+ if(m==='practice')msg((camFail?camFail+' ':'')+'Con giỏi quá! Con đã lồng tiếng xong.');}
+/* bị ngắt giữa chừng (chuyển ứng dụng, cuộc gọi, camera bị ứng dụng khác lấy): dừng, giữ phần đã quay, không cộng sao */
+function interrupt(why){if(mode==='idle')return;const m=mode;mode='idle';try{vid.pause();}catch(e){}bgmStop(true);$('#recdot')?.remove();setBusy(false);wlOff();
+ if(m==='rec'&&rec&&rec.state!=='inactive'){recWarn=why;try{rec.stop();}catch(e){rec=null;stopCam();msg(why,true);}}else{stopAll();msg(why,true);}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode!=='idle')interrupt('Con vừa chuyển sang ứng dụng khác nên mình dừng quay. Con quay lại từ đầu nhé.');});
+function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const f=$('#camframe');if(camV&&camV.parentNode===f)f.removeChild(camV);f.hidden=true;$('#under').classList.remove('cam');camV=null;sideCam=false;rc=null;rx=null;an=null;abuf=null;$('#mic').hidden=true;}
+function stopAll(){bgmStop(true);if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);wlOff();recWarn='';}
 vid.addEventListener('ended',finish);
 
+const fmtMB=n=>(n/1048576).toFixed(1).replace('.',',');
+/* ---------- giữ bản sao video chưa lưu trong IndexedDB: iPad hay tải lại trang khi ba mẹ chuyển sang Zalo; vào lại trang thì thấy video và lưu tiếp ---------- */
+const IDB={open(){return new Promise((ok,no)=>{try{const q=indexedDB.open('lt7-clips',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);}catch(e){no(e);}});},
+ async run(m,fn){try{const d=await this.open();const v=await new Promise((ok,no)=>{const t=d.transaction('c',m),rq=fn(t.objectStore('c'));t.oncomplete=()=>ok(rq&&rq.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});d.close();return v;}catch(e){return null;}}};
+const idbPut=v=>IDB.run('readwrite',s=>s.put(v,'last')),idbGet=()=>IDB.run('readonly',s=>s.get('last')),idbDel=()=>IDB.run('readwrite',s=>s.delete('last'));
+function me(){try{const u=window.LC&&LC.user&&LC.user();return u?String(u.id):'';}catch(e){return'';}}
+function stash(blob,type,name){if(blob.size>2e8)return;idbPut({blob,type,name,uid:me(),ts:Date.now(),label:'Ngày '+day+(ISON()?' (ôn)':'')});}
+function clipSaved(){if(clip)clip.saved=true;idbDel();}
+async function recoverCheck(){const box=$('#recover');if(tab!=='dub'||mode!=='idle'||!box)return;const r=await idbGet();
+ if(!r||!r.blob||(r.uid&&r.uid!==me())||Date.now()-r.ts>72*3600*1e3){if(r&&r.ts&&Date.now()-r.ts>72*3600*1e3)idbDel();box.hidden=true;return;}
+ if(mode!=='idle'||(clip&&!$('#review').hidden))return;
+ const t=new Date(r.ts),hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+ box.hidden=false;box.innerHTML=`<b>Con có 1 video quay xong nhưng chưa lưu</b> (${esc(r.label)}, lúc ${hh}, ${fmtMB(r.blob.size)} MB). <span class="row" style="margin-top:8px"><button class="pill" id="recOpen" type="button">Xem và lưu</button><button class="pill" id="recDrop" type="button">Bỏ video này</button></span>`;
+ $('#recOpen').onclick=()=>{box.hidden=true;showReview(r.blob,r.type,{name:r.name,recovered:true,title:'Video con quay lúc '+hh+' ('+r.label+')'});};
+ $('#recDrop').onclick=()=>{if(confirm('Bỏ video này? Video sẽ bị xoá khỏi máy.')){idbDel();box.hidden=true;}};}
 /* Tên tệp video lưu về máy: ngày quay + tên bé (không dấu) + bài, ví dụ 2026-12-14_Minh-An_ngay3.mp4 */
 function clipSlug(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);}
 function clipName(type){const d=new Date(),p=n=>String(n).padStart(2,'0');let u=null;try{u=window.LC&&LC.user&&LC.user();}catch(e){}
  return [d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),clipSlug(u&&u.name),'ngay'+day+(ISON()?'-video'+vDay():'')].filter(Boolean).join('_')+'.'+(String(type||'').includes('mp4')?'mp4':'webm');}
-function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);
- clip={blob,url:URL.createObjectURL(blob),name:clipName(type),type};
+function showReview(blob,type,o){o=o||{};if(clip)URL.revokeObjectURL(clip.url);const ext=type.includes('mp4')?'mp4':'webm';
+ clip={blob,url:URL.createObjectURL(blob),name:o.name||clipName(type),type,saved:false,recovered:!!o.recovered};
+ if(!o.recovered)stash(blob,type,clip.name);
  const r=$('#review');r.hidden=false;
- r.innerHTML=`<h3 style="font-size:22px">Xem lại phần lồng tiếng của con</h3><video id="rv" controls playsinline src="${clip.url}"></video>
-  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi ba mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
- wireFb();
+ r.innerHTML=`<h3 style="font-size:22px">${esc(o.title||'Xem lại phần lồng tiếng của con')}</h3>
+  <div class="rv-grid"><video id="rv" controls playsinline src="${clip.url}"></video>
+  <div class="rv-act">${o.warn?`<p class="note warn">${esc(o.warn)}</p>`:''}
+   <button class="bigbtn savebtn" id="rSave" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>Lưu / Gửi ba mẹ</button>
+   <div class="row"><button class="pill" id="rDown" type="button">Tải về máy</button><button class="pill" id="rPlay" type="button">Xem lại</button>${o.recovered?'<button class="pill" id="rDrop" type="button">Bỏ video này</button>':'<button class="pill" id="rAgain" type="button">Lồng tiếng lại</button>'}</div>
+   <p class="note" id="rMsg">${IOS?'Bấm <b>Lưu / Gửi ba mẹ</b>, rồi chọn <b>Lưu video</b> (vào Ảnh), <b>Lưu vào Tệp</b>, hoặc chọn Zalo để gửi.':'Bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'}</p>
+   <p class="hint" id="rInfo">${fmtMB(blob.size)} MB · .${ext}</p>
+   ${o.recovered?'':fbHTML()}</div></div>`;
+ if(!o.recovered)wireFb();
  $('#rPlay').onclick=()=>{const v=$('#rv');v.currentTime=0;v.play().catch(()=>{});};
- $('#rAgain').onclick=()=>{r.hidden=true;begin();};$('#rSave').onclick=saveClip;
+ if(o.recovered)$('#rDrop').onclick=()=>{if(confirm('Bỏ video này? Video sẽ bị xoá khỏi máy.')){idbDel();r.hidden=true;}};
+ else $('#rAgain').onclick=()=>{r.hidden=true;begin();};
+ $('#rSave').onclick=()=>saveClip();$('#rDown').onclick=()=>saveClip('down');
  setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 /* ---------- gửi bài lên nhóm Facebook: nội dung đăng sẵn, bố mẹ sao chép; bố mẹ xác nhận đã đăng thì con được +5★ ---------- */
 const FB_URL='https://www.facebook.com/groups/gioitamnguanhviettrung';
@@ -532,7 +649,7 @@ function fbCaption(){const d=DAYS[day-1]||{};
 function fbGot(){try{return !!(window.LC&&(LC.get(LC.doneKey(day),{})||{}).fb);}catch(e){return false;}}
 function fbHTML(){const got=fbGot(),tv=fbTuViet(),gy=tv?FBMAU.taoGoiYTuViet({ten:fbWho().ten,ngay:day}):null;
  return `<div class="fb" id="fb"><h3>Gửi bài lên nhóm Facebook <span class="star">+5★ thưởng thêm</span></h3>
-  <ol><li>Ba mẹ bấm <b>Lưu / Gửi ba mẹ</b> ở trên để tải video của con về máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
+  <ol><li>Ba mẹ bấm <b>Lưu / Gửi ba mẹ</b> ở trên để lưu video của con vào máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
   ${tv?`<div class="fbhint"><b>${esc(gy.tieuDe)}</b><ul>${gy.goiY.map(g=>'<li>'+esc(g)+'</li>').join('')}</ul></div>`:''}
   <textarea id="fbText" aria-label="Nội dung đăng bài, ba mẹ có thể sửa">${esc(fbCaption())}</textarea>
   <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button>${tv||!window.FBMAU?'':'<button class="pill" id="fbNext" type="button">🔄 Chọn mẫu khác</button>'}<a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
@@ -555,17 +672,20 @@ function wireFb(){const say=t=>{const m=$('#fbMsg');m.hidden=!t;m.textContent=t|
   d.fb=true;LC.set(k,d);LC.score('Gửi nhóm Facebook',5,5,'Gửi nhóm Facebook ngày '+day+(ISON()?' · video ngày '+vDay():''));
   const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn ba mẹ! Con được thưởng thêm 5 sao. 太棒了！');
  }catch(e){say('Chưa ghi được sao, ba mẹ thử lại giúp con nhé.');}};}
-async function saveClip(){const say=t=>{const m=$('#rMsg');m.hidden=false;m.textContent=t;};
- clip.name=clipName(clip.type);
+async function saveClip(how){const say=(t,w)=>{const m=$('#rMsg');if(!m)return;m.hidden=false;m.className='note'+(w?' warn':'');m.innerHTML=t;};
+ if(!clip.recovered)clip.name=clipName(clip.type);/* tên theo ngày lưu và tên bé; video khôi phục giữ tên ngày quay */
  const file=new File([clip.blob],clip.name,{type:clip.type.split(';')[0]});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
- try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
- const a=document.createElement('a');a.href=clip.url;a.download=clip.name;document.body.appendChild(a);a.click();a.remove();
- say(clip.name.endsWith('.webm')?'Video đã tải về (đuôi .webm). Nếu Zalo không gửi được, ba mẹ mở bằng Chrome rồi chia sẻ.':'Video đã tải về thư mục Tải xuống.');}
+ if(how!=='down'){
+  /* iPad: bảng chia sẻ của hệ thống có sẵn "Lưu video" (vào Ảnh), "Lưu vào Tệp", AirDrop, Zalo */
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});clipSaved();say('Xong bước lưu / gửi rồi. Ba mẹ kiểm tra trong '+(IOS?'<b>Ảnh</b> hoặc <b>Tệp</b>':'thư mục Tải xuống')+' hoặc cuộc trò chuyện vừa gửi nhé.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});clipSaved();say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
+ }
+ const a=document.createElement('a');a.href=clip.url;a.download=clip.name;document.body.appendChild(a);a.click();a.remove();clipSaved();
+ say(IOS?'Video đã tải về. Ba mẹ mở <b>Tệp › Tải xuống</b> (hoặc biểu tượng mũi tên ở thanh địa chỉ Safari) để xem. Muốn lưu vào Ảnh thì mở video, bấm nút chia sẻ rồi chọn <b>Lưu video</b>.':(clip.name.endsWith('.webm')?'Video đã tải về (đuôi .webm). Nếu Zalo không gửi được, ba mẹ mở bằng Chrome rồi chia sẻ.':'Video đã tải về thư mục Tải xuống.'));}
 
 $('#tVideo').onclick=()=>{if(mode==='rec')return;stopAll();stopAud();tab='video';history.replaceState(null,'','#video');renderPanel();seek();};
-$('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null,'','#dub');renderPanel();seek();};
-$('#go').onclick=begin;$('#bp').onclick=begin;$('#stop').onclick=()=>{if(mode==='rec')finish();else{stopAll();}};
+$('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null,'','#dub');renderPanel();seek();recoverCheck();};
+$('#go').onclick=begin;$('#bp').onclick=begin;$('#stop').onclick=()=>{if(mode==='rec'&&rec&&rec.state!=='inactive'){if(!stopArm){stopArm=1;const b=$('#stop');b.classList.add('arm');$('#stopTxt').textContent='Bấm lần nữa để dừng';setTimeout(()=>{if(mode!=='idle')stopArmReset();},3000);return;}finish();}else stopAll();};
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>{if(mode==='rec')return;stopAll();tab=b.dataset.t;history.replaceState(null,'','#'+tab);renderPanel();});
 $('#guide').onchange=e=>{SS('lt7_guide',e.target.checked);paintVol();};
 $('#bgm').onchange=e=>SS('lt7_bgm',e.target.checked);
