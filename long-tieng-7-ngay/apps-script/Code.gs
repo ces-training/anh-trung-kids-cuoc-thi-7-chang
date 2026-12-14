@@ -140,7 +140,7 @@ function students_() {
   var list = vals.map(function (r, i) {
     var ph = phone_(r[2]);
     if (!r[0] && r[1] && ph) { r[0] = ph + '-' + slug_(r[1]); fixed = true; }
-    return { row: i + 2, id: String(r[0]), name: String(r[1]), phone: ph, lop: String(r[3]), first: r[4], last: r[5], note: String(r[6]) };
+    return { row: i + 2, id: String(r[0]), name: String(r[1]), phone: ph, lop: String(r[3]), first: r[4], last: r[5], note: String(r[6]), age: String(r[7] || '') };
   });
   if (fixed) sh.getRange(2, 1, n, 1).setValues(vals.map(function (r) { return [r[0]]; }));
   return { sh: sh, list: list };
@@ -154,6 +154,7 @@ function doGet(e) {
     if (p.action === 'progress') return json_({ ok: true, progress: progress_(p.id) });
     if (p.action === 'kid') return json_(kid_(p.id));
     if (p.action === 'farm') return json_(farm_(p.id));
+    if (p.action === 'ks') return json_({ ok: true, done: ksDone_(p.id) });
     if (p.action === 'pkg') return json_({ ok: true, pkg: pkg_(String(p.id || '').split('-')[0]) });
     if (p.action === 'data') { checkKey_(p.key); return json_(data_(p.days)); }
     return json_({ ok: true, app: 'lingocub-little-seed', time: new Date().toISOString() });
@@ -176,6 +177,7 @@ function doPost(e) {
       try { return json_({ ok: true, student: register_(b) }); }
       catch (re) { return json_({ ok: false, error: String(re.message || re) }); }
     }
+    if (b.action === 'ks') { try { return json_({ ok: true, done: ksSave_(b.id, b.ans || {}) }); } catch (ke) { return json_({ ok: false, error: String(ke.message || ke) }); } }
     if (b.action === 'log') return json_({ ok: true, n: log_(b.events || []) });
     if (b.action === 'setClass') { checkKey_(b.key); return json_({ ok: true, student: setClass_(b.id, b.lop) }); }
     if (b.action === 'gift') { checkKey_(b.key); return json_({ ok: true, gifts: gift_(b.ids, b.n, b.why) }); }
@@ -201,7 +203,7 @@ function login_(name, phone) {
   if (!hit) st.list.forEach(function (k) { if (!hit && flat_(k.id) === flat_(id)) hit = k; });
   if (!hit) throw new Error('Tên của con hoặc số điện thoại chưa đúng, hoặc bé chưa đăng ký. Bố mẹ bấm "Đăng ký tham gia" nhé.');
   st.sh.getRange(hit.row, 6).setValue(now);
-  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop, pkg: pkg_(phone) };
+  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop, age: hit.age || '', pkg: pkg_(phone) };
 }
 
 /* Thêm một tài khoản mới (từ Google Form). Trả về 'moi' | 'trung' | 'loi' */
@@ -238,7 +240,7 @@ function register_(b) {
     hit = { id: id, name: name, lop: '' };
     ghiMua3_(now, name, age, parent, phone, !!b.pkg);   /* chỉ lượt đăng ký mới, đăng ký lại không ghi trùng */
   }
-  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', pkg: pkg_(phone) };
+  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', age: age, pkg: pkg_(phone) };
 }
 
 /* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé. */
@@ -253,6 +255,56 @@ function ghiMua3_(when, name, age, parent, phone, pkg) {
     return true;
   } catch (e) { Logger.log('Ghi file Mùa 3 lỗi: ' + e); return false; }
 }
+/* ---------- Câu hỏi nhanh cho bố mẹ (hỏi dần ở ngày 2–4, mỗi ngày 2–3 câu) ----------
+   Trả lời ghi vào đúng dòng của bé trong trang thử thách file Mùa 3 (tìm theo SĐT cột E + tên bé cột B),
+   đúng cột của form: H Trình độ Anh · I Trình độ Trung · J Mong muốn · K Dùng video · L Lead Mom;
+   2 cột mới: O Khu vực sinh sống · P Mẹ biết thử thách qua đâu. Câu nào ô đã có chữ (mẹ trả lời trong form) thì web không hỏi lại. */
+var KS_COL = { en: 8, zh: 9, wish: 10, video: 11, lead: 12, area: 15, src: 16 };
+var KS_HEAD = { 15: 'Khu vực sinh sống', 16: 'Mẹ biết thử thách qua đâu' };
+function mua3Sheet_() {
+  var sh = null;
+  SpreadsheetApp.openById(MUA3_ID).getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
+  if (!sh) throw new Error('Không thấy trang thử thách trong file Mùa 3');
+  return sh;
+}
+/* tìm dòng của bé: cùng SĐT và cùng tên (bỏ dấu, bỏ cách); nếu SĐT chỉ có 1 dòng thì lấy dòng đó */
+function mua3Row_(sh, id) {
+  id = String(id || ''); var phone = phone_(id.split('-')[0]), name = '';
+  students_().list.forEach(function (k) { if (k.id === id) name = k.name; });
+  var n = sh.getLastRow() - 1; if (n < 1 || !phone) return { row: 0, name: name, phone: phone };
+  var v = sh.getRange(2, 2, n, 4).getDisplayValues(), same = [], want = flat_(slug_(name));
+  for (var i = 0; i < n; i++) if (phone_(v[i][3]) === phone) {
+    if (want && flat_(slug_(v[i][0])) === want) return { row: i + 2, name: name, phone: phone };
+    same.push(i + 2);
+  }
+  return { row: same.length === 1 ? same[0] : 0, name: name, phone: phone };
+}
+function ksDone_(id) {
+  try {
+    var sh = mua3Sheet_(), r = mua3Row_(sh, id), out = [];
+    if (!r.row) return out;
+    var v = sh.getRange(r.row, 1, 1, 16).getDisplayValues()[0];
+    Object.keys(KS_COL).forEach(function (k) { if (String(v[KS_COL[k] - 1]).trim()) out.push(k); });
+    return out;
+  } catch (e) { return []; }
+}
+function ksSave_(id, ans) {
+  if (!isReg_(id)) throw new Error('Bé chưa có tài khoản');
+  var sh = mua3Sheet_(), r = mua3Row_(sh, id);
+  Object.keys(KS_HEAD).forEach(function (c) { if (!sh.getRange(1, +c).getValue()) sh.getRange(1, +c).setValue(KS_HEAD[c]).setFontWeight('bold'); });
+  if (!r.row) {   /* chưa có dòng (ví dụ bé đăng ký trước khi nối file Mùa 3): thêm dòng mới */
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 14).setValues([[new Date(), r.name, '', '', "'" + r.phone, '', '', '', '', '', '', '', '', 'Web lồng tiếng']]);
+    r.row = sh.getLastRow();
+  }
+  Object.keys(ans).forEach(function (k) {
+    if (!KS_COL[k]) return;
+    var val = Array.isArray(ans[k]) ? ans[k].join(', ') : String(ans[k] || '');
+    val = val.slice(0, 300).trim();
+    if (val) sh.getRange(r.row, KS_COL[k]).setValue(val);
+  });
+  return ksDone_(id);
+}
+
 /* Chạy tay một lần sau khi cài: cấp quyền mở file Mùa 3 và ghi 1 dòng thử (xoá dòng đó sau khi thấy) */
 function thuGhiMua3() {
   Logger.log(ghiMua3_(new Date(), 'Bé thử (xoá dòng này)', '5 tuổi (2021)', 'Thử', '0900000000', false) ? 'Đã ghi 1 dòng thử vào file Mùa 3.' : 'Chưa ghi được, xem lỗi ở trên.');

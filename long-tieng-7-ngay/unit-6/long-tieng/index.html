@@ -6,6 +6,7 @@
 <title>Bài lồng tiếng · Little Seed</title>
 <link rel="icon" href="../../assets/pixel/sun.png">
 <script src="../../assets/lc-track.js"></script>
+<script src="../../assets/khao-sat.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
@@ -167,6 +168,14 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .pw-code input{font:inherit;font-size:20px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:10px 14px;border:3px solid var(--line);border-radius:16px;min-width:0;width:min(260px,100%);background:#fff}
 .pw-code input:focus{outline:none;border-color:var(--good)}.pw-code .bigbtn{padding:10px 24px;font-size:20px}.pw-code .bigbtn[disabled]{opacity:.6}
 .pw-err{margin:0;color:#B42318;font-weight:800;min-height:1em}
+.pw-buy{justify-self:center;font-size:24px;padding:16px 34px;animation:pwb 1.6s ease-in-out infinite}
+@keyframes pwb{50%{transform:scale(1.04)}}
+.pw-grid{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:start}
+.pw-qr{display:grid;gap:4px;justify-items:center}.pw-qr img{width:180px;height:180px;image-rendering:pixelated;border-radius:8px;box-shadow:0 0 0 3px var(--line)}.pw-qr small{color:var(--muted);font-weight:700}
+.pw-steps{margin:12px 0;padding-left:22px;font-weight:700}.pw-steps li{margin-bottom:4px}
+.pw-zalo{display:flex;justify-content:center;text-decoration:none;color:#fff!important;background:#0068FF;box-shadow:0 5px 0 #0047B3;font-size:19px;text-align:center}
+@media(max-width:560px){.pw-grid{grid-template-columns:1fr;justify-items:center}.pw-grid dl{width:100%}}
+@media(prefers-reduced-motion:reduce){.pw-buy{animation:none}}
 .wsp.one{grid-template-columns:minmax(0,320px)}.wsp.one img{width:100%;border-radius:10px;box-shadow:var(--shadow)}
 @media(prefers-reduced-motion:reduce){.fc-in{transition:none}.spk.playing{animation:none}}
 </style>
@@ -387,20 +396,24 @@ const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1
 function paintLocks(){const paid=PAID();document.querySelectorAll('.tab[data-t]').forEach(b=>{b.classList.toggle('locked',!paid);if(!paid&&!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend',LOCK);if(paid)b.querySelector('.lk')?.remove();});}
 function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Đã chép';setTimeout(()=>btn.textContent=o,1500);};try{navigator.clipboard.writeText(t).then(ok,()=>{btn.textContent='Bấm giữ số để chép';});}catch(e){btn.textContent='Bấm giữ số để chép';}}
 function paywall(what){
- const demo=!(window.LC&&LC.api);
- return `<div class="pw"><div class="pw-h">${LOCK}<div><b>Gói học liệu bổ trợ</b><span>Con vừa xem thử ${esc(what)}. Mở gói để học trọn bộ cả 7 ngày.</span></div><span class="pw-price">49.000đ</span></div>
+ const demo=!(window.LC&&LC.api),u=window.LC&&LC.user&&LC.user();
+ const ck=u&&u.name&&u.age?`${u.name} - ${String(u.age).split(' (')[0]}`:'';
+ return `<div class="pw"><div class="pw-h">${LOCK}<div><b>Con vừa học thử ${esc(what)}</b><span>Mua trọn bộ để con học hết Flashcard, Quiz, Worksheet của cả 7 ngày.</span></div><span class="pw-price">49.000đ</span></div>
  <ul class="pw-list"><li><b>Flashcard</b> Anh – Trung theo từng video</li><li><b>Game quiz</b> vui, tích sao cho Nông trại</li><li><b>Worksheet bài tập</b> để con ôn tập, ghi nhớ tốt hơn</li><li><b>Buổi Zoom</b> ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul>
- <div class="pw-pay"><p class="pw-t">Dành cho ba mẹ đăng ký gói học liệu bổ trợ:</p>
+ <button class="bigbtn pw-buy" type="button">MUA TRỌN BỘ 49K ▶</button>
+ <div class="pw-pay" hidden>
+  <div class="pw-grid"><div class="pw-qr"><img src="${RT}assets/qr-chuyen-khoan.png" alt="Mã QR chuyển khoản Agribank 2119205154020, BUI THI ANG" width="180" height="180"><small>Quét bằng app ngân hàng</small></div>
   <dl><dt>Ngân hàng</dt><dd>Agribank – Chi nhánh Đại Hợp – TP Hải Phòng</dd>
   <dt>Số tài khoản</dt><dd><b class="num">2119205154020</b> <button class="pill sm" data-copy="2119205154020">Chép số</button></dd>
-  <dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd><dt>Số tiền</dt><dd><b>49.000đ</b></dd>
-  <dt>Nội dung chuyển khoản</dt><dd>Tên con - Tuổi <small>(ví dụ: Bé Bơ - 6 tuổi)</small></dd></dl>
-  <p>Sau khi chuyển khoản thành công, ba mẹ chụp màn hình gửi vào <b>Nhóm Zalo thử thách</b> để BTC xác nhận và gửi <b>mã mở khoá</b>.</p>
-  <p>Zalo CES: <a href="https://zalo.me/0974840845" target="_blank" rel="noopener"><b>0974.840.845</b></a></p></div>
+  <dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd><dt>Số tiền</dt><dd><b>49.000đ</b> <button class="pill sm" data-copy="49000">Chép</button></dd>
+  <dt>Nội dung</dt><dd>${ck?`<b>${esc(ck)}</b> <button class="pill sm" data-copy="${esc(ck)}">Chép</button>`:'Tên con - Tuổi <small>(ví dụ: Bé Bơ - 6 tuổi)</small>'}</dd></dl></div>
+  <ol class="pw-steps"><li>Quét mã QR, chuyển <b>49.000đ</b> với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua <b>Zalo CES</b>. CES gửi lại <b>mã mở khoá</b>, mẹ nhập vào ô bên dưới.</li></ol>
+  <a class="bigbtn pw-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>
  <form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
   <p class="pw-err" aria-live="polite"></p>${demo?'<p class="hint">Bản thử: nhập mã <b>CES49K</b>.</p>':''}</form></div>`;}
 function wirePaywall(X){
  X.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.copy,b));
+ const buy=X.querySelector('.pw-buy');if(buy)buy.onclick=()=>{const p=X.querySelector('.pw-pay');p.hidden=false;buy.hidden=true;p.scrollIntoView({behavior:'smooth',block:'start'});};
  const f=X.querySelector('.pw-code');if(!f)return;
  f.onsubmit=e=>{e.preventDefault();const err=f.querySelector('.pw-err'),btn=f.querySelector('button');btn.disabled=true;err.textContent='';
   (window.LC&&LC.unlock?LC.unlock(f.querySelector('input').value):Promise.reject({show:'Bố mẹ đăng nhập cho bé trước nhé.'}))

@@ -259,9 +259,9 @@
       if (!String(f.parent || "").trim()) return Promise.reject({ show: "Bố mẹ điền tên phụ huynh nhé.", field: "parent" });
       if (p.length !== 10 || p.charAt(0) !== "0") return Promise.reject({ show: "Số điện thoại gồm 10 số, bắt đầu bằng số 0. Bố mẹ kiểm tra lại nhé.", field: "phone" });
       var body = { action: "register", name: n, age: String(f.age), parent: String(f.parent).replace(/\s+/g, " ").trim(), phone: p, pkg: !!f.pkg };
-      if (!API) { var u0 = { id: "thu-" + p + "-" + slug(n), name: n, phone: p, thu: true }; saveKid(u0); return Promise.resolve(u0); }  /* chưa nối Sheet: lưu trên máy */
+      if (!API) { var u0 = { id: "thu-" + p + "-" + slug(n), name: n, phone: p, age: body.age, thu: true }; saveKid(u0); return Promise.resolve(u0); }  /* chưa nối Sheet: lưu trên máy */
       return post(body, 15000).then(function (j) {
-        if (j && j.ok && j.student) { saveKid(j.student); if (j.student.pkg) set("lt-pkg:" + j.student.phone, true); return j.student; }
+        if (j && j.ok && j.student) { if (!j.student.age) j.student.age = body.age; saveKid(j.student); if (j.student.pkg) set("lt-pkg:" + j.student.phone, true); return j.student; }
         throw { show: (j && j.error) || "Chưa đăng ký được, bố mẹ thử lại nhé." };
       }, function () { throw { show: "Chưa kết nối được mạng, bố mẹ kiểm tra rồi thử lại nhé." }; });
     }
