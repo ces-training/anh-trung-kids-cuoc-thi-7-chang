@@ -120,18 +120,22 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .tr-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .tr-h b{font-family:var(--f-display);font-size:19px}.tr-h span{font-size:12px;font-weight:700;color:var(--muted)}
 .tr-l{list-style:none;margin:0;padding:0;position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
-@media(max-width:819px){.tr-l{max-height:168px}.tr{padding:10px;gap:6px}.tr-h b{font-size:16px}#pickWrap{order:-2}.under{order:-1}}
+@media(max-width:819px){.tr-l{max-height:196px}.tr{padding:10px;gap:6px}.tr-h b{font-size:16px}#pickWrap{order:-2}.under{order:-1}}
 .tr-l li{background:#fff;border:3px solid transparent;border-radius:14px;padding:5px 12px 6px;display:grid;gap:1px;transition:opacity .2s}
 .tr-l li.sec{background:none;padding:6px 4px 0;font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
-.tr-l li.past{opacity:.4}
-.tr-l li.next{border-color:var(--sun);background:#FFF8E1}
-.tr-l li.now{border-color:var(--accent);box-shadow:0 3px 0 rgba(228,71,59,.25)}
+.tr-l li{position:relative}
+.tr-l li.past{opacity:.35}
+.tr-l li.next{border:3px dashed #E3A912;background:#FFFBEA;margin-top:12px}
+.tr-l li.now{border-color:var(--accent);background:#FFF1F0;box-shadow:0 4px 0 rgba(228,71,59,.3);margin-top:12px;padding-top:9px}
+.tr-l li.now,.tr-l li.next{padding-top:16px}
+.tr-l li.now .t-en:not(.on),.tr-l li.now .t-zh:not(.on){opacity:.4}
+.tg{position:absolute;top:-11px;left:12px;font-family:var(--f-display);font-weight:800;font-size:13px;line-height:1;letter-spacing:.3px;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.tg.t-en2{background:var(--boy)}.tg.t-zh2{background:var(--girl)}.tg.t-nx{background:#E3A912}
 .t-line{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:14px;row-gap:2px;min-height:44px}
-.t-en{font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.15;color:var(--boy);border-radius:10px;padding:0 6px;margin-inline:-6px}
+.t-en{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.15;color:var(--boy);border-radius:10px;padding:0 6px;margin-inline:-6px}
 .t-zh{display:inline-flex;font-family:var(--f-zh);font-size:28px;line-height:1;color:var(--girl);border-radius:10px;padding:0 6px;margin-inline:-6px}
 .t-zh .rb{line-height:1}.t-zh .rb i{font-size:14px;min-height:0;line-height:1.1;margin-bottom:1px}
 .t-en.on{background:var(--boy);color:#fff}.t-zh.on{background:var(--girl);color:#fff}.t-zh.on .rb i{color:#fff}
-.t-en.up,.t-zh.up{box-shadow:0 0 0 3px var(--sun)}
 .t-vi{font-size:14px;font-weight:700;color:var(--muted)}.t-line .t-vi{margin-left:auto;align-self:center;text-align:right}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.rec-dot::before{animation:none}}
@@ -290,7 +294,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
         </div>
         <div class="under" id="under">
           <div class="tr" id="tr" hidden aria-label="Bản chép lời">
-            <div class="tr-h"><b>Bản chép lời</b><span>Viền đỏ: đang đọc · viền vàng: sắp tới</span></div>
+            <div class="tr-h"><b>Bản chép lời</b><span>Đọc theo dòng có nhãn ĐỌC</span></div>
             <ol class="tr-l" id="trl"></ol>
           </div>
           <div class="camframe" id="camframe" hidden aria-label="Camera của con"></div>
@@ -425,12 +429,12 @@ function trBuild(){
   if(part==='all'&&g.p!==lp){html+=`<li class="sec">${names[g.p]||''}</li>`;lp=g.p;}
   const en=(g.p<3||g.l==='en')?`<span class="t-en">${esc(g.en)}</span>`:'';
   const zh=g.zh!==undefined?`<span class="t-zh">${rubyZH(g.zh,g.py)}</span>`:'';
-  const vi=`<span class="t-vi">${esc(g.vi||'')}</span>`;html+=g.p<3?`<li data-k="${k}"><div class="t-line">${en}${zh}${vi}</div></li>`:`<li data-k="${k}"><div class="t-line">${en}${zh}</div>${vi}</li>`;});
+  const vi=`<span class="t-vi">${esc(g.vi||'')}</span>`;const tg='<span class="tg" hidden></span>';html+=g.p<3?`<li data-k="${k}">${tg}<div class="t-line">${en}${zh}${vi}</div></li>`:`<li data-k="${k}">${tg}<div class="t-line">${en}${zh}</div>${vi}</li>`;});
  ol.innerHTML=html;box.hidden=!gs.length;
  TR={gs,lineG,ol,lis:[...ol.querySelectorAll('li[data-k]')],key:'',at:-2};}
 function trUpdate(L,D,t){
  if(!TR)return;
- if(mode==='idle'){if(TR.key!==''){TR.key='';TR.at=-2;TR.lis.forEach(li=>{li.className='';li.querySelector('.t-en')?.classList.remove('on','up');li.querySelector('.t-zh')?.classList.remove('on','up');});TR.ol.scrollTo({top:0});}return;}
+ if(mode==='idle'){if(TR.key!==''){TR.key='';TR.at=-2;TR.lis.forEach(li=>{li.className='';li.querySelector('.tg').hidden=true;li.querySelector('.t-en')?.classList.remove('on');li.querySelector('.t-zh')?.classList.remove('on');});TR.ol.scrollTo({top:0});}return;}
  const act=L?D.lines.indexOf(L):-1;
  let nl=-1;for(let j=act>=0?act+1:0;j<D.lines.length;j++){if(TR.lineG[j]!==undefined&&(act>=0||D.lines[j].t0>t)){nl=j;break;}}
  const key=act+'|'+nl;if(key===TR.key)return;TR.key=key;
@@ -439,9 +443,13 @@ function trUpdate(L,D,t){
  TR.lis.forEach((li,k)=>{
   li.className=k===cg?'now':(k===nk?'next':(k<base?'past':''));
   const e=li.querySelector('.t-en'),z=li.querySelector('.t-zh');
-  [[e,'en'],[z,'zh']].forEach(([el,lg])=>{if(!el)return;el.classList.toggle('on',k===cg&&cl===lg);el.classList.toggle('up',k===ug&&ul===lg&&!(k===cg&&cl===lg));});});
+  [[e,'en'],[z,'zh']].forEach(([el,lg])=>{if(el)el.classList.toggle('on',k===cg&&cl===lg);});
+  const c=li.querySelector('.tg'),LN={en:'TIẾNG ANH',zh:'TIẾNG TRUNG'};
+  if(k===cg){c.hidden=false;c.className='tg t-'+cl+'2';c.textContent='ĐỌC '+LN[cl];}
+  else if(k===nk){const nl2=k===ug?ul:TR.gs[k].l;c.hidden=false;c.className='tg t-nx';c.textContent='TIẾP THEO · '+(LN[nl2]||'');}
+  else c.hidden=true;});
  const tg=cg>=0?cg:ug;
- if(tg>=0&&tg!==TR.at){TR.at=tg;const row=TR.lis[tg];if(row)TR.ol.scrollTo({top:Math.max(0,row.offsetTop-Math.min(76,TR.ol.clientHeight*.3))});}}
+ if(tg>=0&&tg!==TR.at){TR.at=tg;const row=TR.lis[tg];if(row){const off=matchMedia('(max-width:819px)').matches?16:Math.min(76,TR.ol.clientHeight*.3);TR.ol.scrollTo({top:Math.max(0,row.offsetTop-off)});}}}
 
 /* ---------- lồng tiếng ---------- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
