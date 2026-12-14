@@ -436,6 +436,13 @@
     ".lc-pay ol{margin:0;padding-left:20px;width:100%;font-weight:700;font-size:14px}" +
     ".lc-cp{font:inherit;font-size:12px;font-weight:800;border:2px solid #EAD7B8;background:#fff;border-radius:999px;padding:2px 10px;margin-left:4px;cursor:pointer;min-height:30px}" +
     ".lc-zalo{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;color:#fff;background:#0068FF;box-shadow:0 5px 0 #0047B3;border-radius:999px;padding:14px;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;font-size:19px}" +
+    /* hộp chào mừng nổi trên nền bản đồ hành trình (sau khi đăng ký) */
+    ".lc-ov.lc-pop{background:rgba(46,34,56,.58);overscroll-behavior:contain;padding:64px 16px 24px}" +   /* không dùng backdrop-filter: nó làm nút ✕ (position:fixed) trôi theo khi cuộn */
+    "@media (prefers-color-scheme:dark){.lc-ov.lc-pop{background:rgba(20,15,28,.66)}}" +
+    ".lc-pop-x{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:0 16px;border:3px solid #EAD7B8;border-radius:999px;background:#fff;color:#3D2F24;box-shadow:0 4px 0 #EAD7B8;cursor:pointer}" +
+    ".lc-pop-x:active{transform:translateY(2px);box-shadow:0 2px 0 #EAD7B8}" +
+    ".lc-opt{margin:0!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#FFF6DA;border:3px solid #FFC94A;border-radius:16px;padding:10px 12px;font-weight:800!important;font-size:14px!important;color:#3A2A00!important;text-align:left!important;justify-self:stretch!important}" +
+    ".lc-opt b{background:#4F9A55;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;letter-spacing:.03em;white-space:nowrap}" +
     "[hidden]{display:none!important}";
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -646,6 +653,54 @@
     go(step || "start");
   }
 
+  /* Hộp chào mừng sau khi đăng ký (chị Duyên chốt 14/12/2026 tối): nền là bản đồ Hành trình, ưu đãi 49K chỉ là phần thêm,
+     bố mẹ bấm "Bỏ qua" (hoặc ✕, Esc, chạm ra ngoài) là vào học luôn. Trang Đăng ký chuyển sang hoc/?chao. */
+  function welcome() {
+    var u = user(); if (!u || LC.hasPkg()) return;   /* bé đã có gói thì không mời mua nữa */
+    if (document.querySelector(".lc-ov")) return;
+    style();
+    var name = String(u.name || "").trim(), ph = phone(u.phone || String(u.id || "").replace(/^thu-/, "").split("-")[0]);
+    var age = String(u.age || (u.reg && u.reg.age) || ""), ck = name + (age ? " - " + age.split(" (")[0] : "");
+    var ov = el("div", "lc-ov lc-pop");
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Chào mừng bé đến với Lồng tiếng Anh – Trung");
+    ov.innerHTML =
+      '<button type="button" class="lc-pop-x" data-skip aria-label="Bỏ qua, vào học luôn">Bỏ qua ✕</button>' +
+      '<div class="lc-card wide">' +
+        '<img src="' + ROOT + 'assets/nv/huou_huou2_a.webp" alt="" style="width:84px">' +
+        "<h2>Chào mừng " + esc(name) + "!</h2>" +
+        "<p>Con đã sẵn sàng lồng tiếng. Máy này đã nhớ con, lần sau bấm <b>Vào học</b> là được.</p>" +
+        '<p style="margin:0;font-weight:800;color:#3D2F24;text-align:left;justify-self:start">Vào học trên máy khác thì nhập:</p>' +
+        '<dl class="lc-acct"><dt>Tên của con</dt><dd>' + esc(name) + "</dd>" + (ph ? "<dt>Mật khẩu</dt><dd>số điện thoại " + esc(ph) + "</dd>" : "") + "</dl>" +
+        '<h3 class="lc-sec">Ưu đãi cho bố mẹ muốn con học sâu hơn</h3>' +
+        '<p class="lc-opt"><b>PHẦN THÊM</b> Không bắt buộc, bố mẹ bỏ qua được.</p>' +
+        OFFER +
+        '<button class="lc-buy" type="button" data-buy>MUA TRỌN BỘ 49K ▶</button>' +
+        '<div data-pay hidden>' + payBox(ck) + "</div>" +
+        '<button class="lc-go" type="button" data-skip>Bỏ qua, vào học ngay ▶</button>' +
+        '<p class="lc-note">Chưa cần mua cũng được: con vẫn lồng tiếng miễn phí cả hành trình.</p>' +
+        '<p class="lc-reg"><a href="#" data-sib>Đăng ký thêm cho anh chị em của con</a></p>' +
+      "</div>";
+    document.body.appendChild(ov);
+    var pay = ov.querySelector("[data-pay]");
+    function onKey(e) { if (e.key === "Escape") close(); }
+    function close() { document.removeEventListener("keydown", onKey); ov.remove(); }
+    document.addEventListener("keydown", onKey);
+    ov.addEventListener("click", function (e) {
+      if (e.target === ov) { if (pay.hidden) close(); return; }   /* chạm ra ngoài = bỏ qua; đang xem mã QR thì không tự đóng */
+      var cp = e.target.closest("[data-copy]"); if (cp) { copyBtn(cp); return; }
+      if (e.target.closest("[data-skip]")) { close(); return; }
+      if (e.target.closest("[data-sib]")) { e.preventDefault(); location.href = ROOT + "dang-ky/?them"; return; }
+      var b = e.target.closest("[data-buy]");
+      if (b) {
+        b.hidden = true; pay.hidden = false; pay.scrollIntoView({ behavior: "smooth", block: "start" });
+        /* ghi nhận mẹ quan tâm gói 49K (cột "Đăng ký gói học liệu" trong file Mùa 3); bản thử chưa nối Sheet thì nhớ để ghi khi nối */
+        if (/^thu-/.test(u.id)) { var kk = get("lt7-kids", []); kk.forEach(function (k) { if (k.id === u.id && k.reg) k.reg.pkg = true; }); set("lt7-kids", kk); }
+        else if (API) post({ action: "ks", id: u.id, ans: { pkg: "Có, mình đăng ký gói học liệu bổ trợ" } }, 12000).catch(function () {});
+      }
+    });
+    try { cheer(); } catch (x) {}
+  }
+
   function chip() {
     var u = user(); if (!u) return;
     style();
@@ -665,6 +720,11 @@
     if (!user()) { if (!NOLOGIN) showLogin(false); return; }
     migrate();
     if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
+    /* vừa đăng ký xong (dang-ky/ chuyển sang hoc/?chao): hiện hộp chào mừng trên nền bản đồ, một lần */
+    if (PAGE === "home" && /[?&]chao\b/.test(location.search)) {
+      try { var q = new URLSearchParams(location.search); q.delete("chao"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash); } catch (e) {}
+      welcome();
+    }
     if (PAGE === "lesson") ev("open", { game: document.title.slice(0, 80) });
     flush();
   }
