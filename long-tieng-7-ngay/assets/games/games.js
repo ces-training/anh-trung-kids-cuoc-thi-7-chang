@@ -72,9 +72,9 @@
 
   /* hiện một câu hỏi vào hộp box; cb(ok) khi bé chọn; nút tiếp theo do bên gọi đặt chữ */
   function ask(box, q, o) {
-    var w = q.w, en2zh = q.dir === "en2zh", SPK = C.SPK, L = "ABC";
+    var w = q.w, en2zh = q.dir === "en2zh", SPK = C.SPK, L = "ABC", cp = !!o.compact, au = !!o.autoMs;   /* cp: khung gọn đè lên cảnh chơi (iPad, máy tính); au: chọn xong tự đi tiếp, không có nút (Đua vịt) */
     box.hidden = false;
-    box.innerHTML = '<div class="qcard gm-qc"><div class="qtext"><button class="spk big' + (en2zh ? "" : " zh") + '" data-say aria-label="Nghe câu hỏi">' + SPK + '</button><div><div class="gm-dir">' + (en2zh ? "English → 中文" : "中文 → English") + '</div>' +
+    box.innerHTML = '<div class="qcard gm-qc' + (cp ? " gm-cp" : "") + '"><div class="qtext"><button class="spk big' + (en2zh ? "" : " zh") + '" data-say aria-label="Nghe câu hỏi">' + SPK + '</button><div><div class="gm-dir">' + (en2zh ? "English → 中文" : "中文 → English") + '</div>' +
       (en2zh ? '<div class="t">' + C.esc(w.en) + "</div>" : '<div class="t zh">' + C.rubyZH(w.zh, w.py) + "</div>") + '</div></div>' +
       '<div class="aopts">' + q.opts.map(function (x, i) {
         return '<div class="aopt" data-i="' + i + '" role="button" tabindex="0"><span class="L">' + L[i] + '</span>' + (en2zh ? '<span class="ot zh">' + C.rubyZH(x.zh, x.py) + "</span>" : '<span class="ot">' + C.esc(x.en) + "</span>") +
@@ -91,6 +91,15 @@
         var r = box.querySelector(".qres"); r.hidden = false;
         r.innerHTML = '<img src="' + C.MR(C.day) + w.img + '" alt=""><div><b class="' + (ok ? "g" : "b") + '">' + (ok ? "Đúng rồi! 太棒了！" : "Chưa đúng, con xem đáp án nhé.") + "</b><p>" + C.esc(w.en) + " · " + C.esc(w.zh) + " (" + C.esc(w.py) + ") · " + C.esc(w.vi) + "</p></div>";
         setTimeout(function () { say(en2zh ? w.azh : w.aen); }, ok ? 450 : 800);
+        if (cp) {
+          box.querySelector(".qtext").hidden = true;   /* kết quả thay chỗ câu hỏi để khung không cao thêm */
+          box.querySelector(".gm-qc").classList.add(ok ? "is-ok" : "is-bad");
+        } else if (au) { try { r.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
+        if (au) {
+          o.onAnswer(ok);
+          setTimeout(function () { o.onNext(ok); }, o.autoMs(ok));
+          return;
+        }
         var nx = box.querySelector(".gm-nx"), b = nx.querySelector("[data-next]"); nx.hidden = false; b.textContent = o.nextLabel(ok); b.onclick = function () { o.onNext(ok); };
         try { r.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
         o.onAnswer(ok);
@@ -99,7 +108,7 @@
       el.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
     });
     setTimeout(sayQ, 150);
-    try { box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    if (!cp) try { box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
   }
   var HEART = function (full) { return '<svg viewBox="0 0 24 24" class="' + (full ? "" : "lost") + '"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 5.3 3 1.7-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.2C19.5 16.4 12 21 12 21z" fill="' + (full ? "#E4473B" : "#D5E2F3") + '"/></svg>'; };
   var hearts = function (n, total) { var h = ""; for (var i = 0; i < total; i++) h += HEART(i < n); return h; };
@@ -143,9 +152,9 @@
     var river = img(BASE + "duck/river.jpg"), rock = img(BASE + "duck/rock.webp"), ROCKW = 258, ROCKH = 260;
     X.innerHTML = backBar('<span class="gm-hearts" data-hearts hidden></span><span class="gm-chip" data-num hidden></span><span class="gm-chip" data-rank hidden></span>') +
       '<div data-pick><h3 class="x-h">Chọn vịt của em</h3><p class="hint">Con chọn một bạn vịt để cùng đua nhé.</p><div class="dk-ducks">' + DK.map(function (d, k) { return '<button class="dk-duck" type="button" data-k="' + k + '"><img src="' + BASE + "duck/" + d.k + '-full.webp" alt=""><b>' + d.name + "</b></button>"; }).join("") + "</div></div>" +
-      '<div data-play hidden><div class="dk-wrap"><canvas class="dk-cv" aria-label="Đường đua trên sông"></canvas><div class="gm-over" data-goov><button class="bigbtn" type="button" data-go>Sẵn sàng · Bắt đầu!</button></div></div>' +
+      '<div data-play hidden><div class="dk-wrap"><canvas class="dk-cv" aria-label="Đường đua trên sông"></canvas><div class="gm-qbox" data-qbox-in hidden></div><div class="gm-over" data-goov><button class="bigbtn" type="button" data-go>Sẵn sàng · Bắt đầu!</button></div></div>' +
       '<div class="row gm-swimrow"><button class="bigbtn dk-swim" type="button" data-swim hidden>🦆 Bơi! Bấm thật nhanh</button></div>' +
-      '<div class="gm-qbox" data-qbox hidden></div><div class="qend gm-end" data-end hidden></div></div>';
+      '<div class="gm-qbox" data-qbox-out hidden></div><div class="qend gm-end" data-end hidden></div></div>';
     wireBack(X);
     var $ = function (s) { return X.querySelector(s); };
     var cv = $(".dk-cv"), ctx = cv.getContext("2d");
@@ -173,7 +182,7 @@
         { d: DK[others[1]], lane: 1, x: 0, v: 0, base: 165 + Math.random() * 15, ph: Math.random() * 6, hop: 0, me: false, fin: 0 },
         { d: DK[me], lane: 2, x: 0, v: 0, me: true, stun: 0, hop: 0, hopFrom: 0, hopTo: 0, passed: 0, fin: 0, after: "" }
       ];
-      $("[data-qbox]").hidden = true; $("[data-swim]").hidden = true; $("[data-end]").hidden = true; status();
+      $("[data-qbox-in]").hidden = true; $("[data-qbox-out]").hidden = true; $("[data-swim]").hidden = true; $("[data-end]").hidden = true; status();
     }
     function pick(k) {
       me = k; $("[data-pick]").hidden = true; $("[data-play]").hidden = false;
@@ -194,14 +203,18 @@
     function askQ() {
       state = "ask"; var p = P(); p.v = 0; q = qs[qi];
       $("[data-swim]").hidden = true;
-      ask($("[data-qbox]"), q, {
+      var inl = window.matchMedia("(min-width:700px)").matches, qb = $(inl ? "[data-qbox-in]" : "[data-qbox-out]");   /* iPad, máy tính: câu hỏi hiện ngay trên cảnh ao; điện thoại dọc: để bên dưới như cũ */
+      ask(qb, q, {
+        compact: inl,
+        autoMs: function (ok) { return ok ? 1600 : 2600; },   /* chọn xong tự đi tiếp, không có nút */
         onAnswer: function (ok) {
           if (ok) { right++; ding(); p.after = "hop"; } else { lives--; $("[data-hearts]").innerHTML = hearts(lives, LIVES); buzz(); dizzy(); p.after = "stun"; }
           p.passed = qi + 1; qi++; if (lives <= 0) p.after = "out";
         },
         nextLabel: function (ok) { return lives <= 0 ? "Xem kết quả ›" : ok ? "Nhảy qua đá! ›" : "Bơi tiếp! ›"; },
         onNext: function () {
-          stopAudio(); $("[data-qbox]").hidden = true; $("[data-swim]").hidden = false;
+          if (!alive || state !== "ask") return;   /* bé đã thoát trò trong lúc chờ tự đi tiếp */
+          qb.hidden = true; $("[data-swim]").hidden = false;   /* không dừng tiếng: giọng đáp án đọc nốt khi vịt nhảy */
           if (p.after === "out") { finish(false); return; }
           var rx = FIRST + (qi - 1) * GAP;
           if (p.after === "hop") { p.hop = 0.6; p.hopFrom = p.x; p.hopTo = rx + 70; } else { p.stun = 2.4; }
@@ -210,7 +223,7 @@
       });
     }
     function finish(won) {
-      state = "over"; cancelAnimationFrame(raf); raf = 0; $("[data-swim]").hidden = true; $("[data-qbox]").hidden = true; draw(performance.now());
+      state = "over"; cancelAnimationFrame(raf); raf = 0; $("[data-swim]").hidden = true; $("[data-qbox-in]").hidden = true; $("[data-qbox-out]").hidden = true; draw(performance.now());
       var order = racers.slice().sort(function (a, b) { return (b.fin ? 1e9 - b.fin : b.x) - (a.fin ? 1e9 - a.fin : a.x); }), place = order.indexOf(P()) + 1;
       report("Đua vịt", right, NQ, won ? "Hạng " + place : "Vịt bị choáng", won);
       var end = $("[data-end]"); end.hidden = false;
@@ -397,6 +410,21 @@
     ".aopt:nth-child(3) .L{background:var(--good)}.gm-nx{justify-content:center}",
     ".gm-end{margin-top:14px;background:var(--sky);border-radius:var(--r-md);padding:18px 12px}.gm-end h3{font-size:28px;margin-bottom:6px}",
     ".gm-swimrow{justify-content:center;margin-top:12px}",
+    /* đua vịt: khung câu hỏi gọn nằm đè lên cảnh ao (nửa trên là trời và cỏ, vịt của bé ở làn dưới vẫn thấy) */
+    ".dk-wrap .gm-qbox{position:absolute;z-index:4;left:2.5%;right:2.5%;top:9%;margin:0}",
+    ".dk-wrap .gm-qc{gap:6px;padding:8px 10px 10px;border-radius:var(--r-md);background:rgba(255,255,255,.96);box-shadow:0 5px 0 rgba(31,45,69,.14),0 0 0 3px var(--line);animation:gmQIn .22s ease-out}",
+    "@keyframes gmQIn{from{opacity:0;transform:translateY(-8px)}}",
+    ".dk-wrap .qtext{gap:8px;min-height:40px}.dk-wrap .qtext .spk.big{width:40px;height:40px}.dk-wrap .qtext .spk svg{width:20px;height:20px}",
+    ".dk-wrap .qtext .t{font-size:clamp(20px,5.4vw,30px);line-height:1.1}.dk-wrap .gm-qc .t.zh{font-size:clamp(24px,6vw,36px)}.dk-wrap .gm-qc .gm-dir{font-size:12px;line-height:1.1;margin-bottom:3px}",
+    ".dk-wrap .aopts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}",
+    ".dk-wrap .aopt{position:relative;flex-direction:column;justify-content:center;text-align:center;min-height:0;padding:26px 4px 6px;gap:2px;border-width:3px;box-shadow:0 3px 0 var(--line)}",
+    ".dk-wrap .aopt .L{position:absolute;left:5px;top:4px;width:20px;height:20px;font-size:12px}",
+    ".dk-wrap .aopt .spk{position:absolute;right:5px;top:3px;width:24px;height:24px;box-shadow:0 2px 0 #17804C}.dk-wrap .aopt .spk.zh{box-shadow:0 2px 0 #b8336a}.dk-wrap .aopt .spk svg{width:13px;height:13px}",
+    ".dk-wrap .aopt .ot{flex:none;font-size:clamp(14px,3.6vw,22px);line-height:1.1;overflow-wrap:anywhere}.dk-wrap .aopt .ot.zh{font-size:clamp(20px,5vw,30px);justify-content:center}",
+    ".dk-wrap .gm-cp .qres{order:-1;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:4px 8px;min-height:46px}",
+    ".dk-wrap .qres img{width:40px;height:40px;object-fit:cover;border-radius:10px}.dk-wrap .qres .g,.dk-wrap .qres .b{font-size:clamp(13px,3.4vw,18px);line-height:1.15}",
+    ".dk-wrap .qres p{margin:1px 0 0;font-size:clamp(11px,2.8vw,13px);line-height:1.2}",
+    ".dk-wrap .aopt.bad{animation:gmShake .4s}@keyframes gmShake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}",
     /* đua vịt */
     ".dk-ducks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}",
     ".dk-duck{display:grid;gap:6px;justify-items:center;padding:10px 6px 12px;border-radius:var(--r-md);background:#fff;border:4px solid var(--line);box-shadow:0 4px 0 var(--line);font-family:var(--f-display);font-size:18px}",
@@ -424,7 +452,7 @@
     ".pow-t{font-family:'Baloo 2','Noto Sans SC',sans-serif;font-weight:800;font-size:36px;text-anchor:middle;opacity:0;transform-box:fill-box;transform-origin:center;paint-order:stroke;stroke:#fff;stroke-width:6px}.pow-t.you{fill:var(--good)}.pow-t.mon{fill:#7E4FD0}",
     ".pow-t.show{animation:powT .95s}@keyframes powT{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-12px)}}",
     ".ko-stars path{fill:#FFD84A;stroke:#B07A00;stroke-width:3}.ko-stars{transform-box:fill-box;transform-origin:center;animation:koSpin 1.4s linear infinite}@keyframes koSpin{to{transform:rotate(360deg)}}",
-    "@media(prefers-reduced-motion:reduce){.gm-hearts .lost,.dk-duck.chosen,.ko-stars,#tgKid.jump,#tgMon.jump,.tug-scene.shake{animation:none}}"
+    "@media(prefers-reduced-motion:reduce){.gm-hearts .lost,.dk-duck.chosen,.ko-stars,#tgKid.jump,#tgMon.jump,.tug-scene.shake,.dk-wrap .gm-qc,.dk-wrap .aopt.bad{animation:none}}"
   ].join("\n");
   document.head.appendChild(css);
 
