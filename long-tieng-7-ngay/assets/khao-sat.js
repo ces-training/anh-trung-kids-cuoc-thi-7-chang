@@ -11,7 +11,8 @@
   "use strict";
   var GAIN = ["Mạnh dạn, tự tin nói hơn", "Nhớ thêm từ / câu tiếng Anh – tiếng Trung", "Hứng thú học hơn", "Biết cách dùng tài liệu ở nhà tốt hơn"];
   var CHANGE = ["Thích học tiếng Anh – tiếng Trung hơn", "Tự nói từ / câu ở nhà mà không cần nhắc", "Nhớ được từ, câu bằng cả hai ngôn ngữ", "Phát âm, thanh điệu tiếng Trung tốt hơn", "Tự giác mở bài học mỗi ngày"];
-  var USEFUL = ["Video lồng tiếng", "Thẻ từ vựng", "Đọc tiếng Anh, đọc tiếng Trung", "Trò chơi (Đua vịt, Kéo co)", "Quiz", "Audio nghe ngấm", "Phiếu bài tập", "Sao thưởng, Nông trại", "Nhóm Zalo phụ huynh"];
+  /* 11 hoạt động của mỗi buổi học, đúng tên và thứ tự ở trang /hoat-dong/ (chị Duyên chốt 14/12/2026 21:45) */
+  var USEFUL = ["Video", "Từ vựng", "Đọc tiếng Anh", "Đọc tiếng Trung", "Đua vịt", "Lồng tiếng", "Game Kéo co", "Quiz", "Audio nghe ngấm", "Phiếu bài tập", "Buổi Zoom"];
   var WORRY = ["Thời gian của con và bố mẹ", "Chi phí", "Sợ con quá tải khi học hai ngôn ngữ", "Chưa biết lộ trình nào phù hợp với con", "Không có băn khoăn gì"];
 
   var SETS = {
