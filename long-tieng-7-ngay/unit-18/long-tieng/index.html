@@ -95,6 +95,15 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .pick span{display:block;padding:6px 4px 8px}
 .pick button[aria-pressed=true]{border-color:var(--accent)}
 .review{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.fb{margin-top:6px;padding:16px;border-radius:var(--r-md);background:#FFF8E1;border:3px solid var(--sun);display:flex;flex-direction:column;gap:12px}
+.fb h3{font-size:21px}
+.fb h3 .star{display:inline-block;background:var(--sun);color:#5A3B00;border-radius:999px;padding:2px 10px;font-size:.8em;white-space:nowrap}
+.fb ol{margin:0;padding-left:22px;display:grid;gap:4px;font-weight:700;font-size:15px}
+.fb textarea{width:100%;min-height:118px;border:2px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;color:var(--ink);background:#fff;resize:vertical}
+.fb a.pill{text-decoration:none;color:inherit}
+.fb .bigbtn{justify-content:center;text-align:center;font-size:20px;width:100%}
+.bigbtn.ok{background:var(--good);box-shadow:0 5px 0 #17804C}
+.bigbtn.got{background:#9AA7BD;box-shadow:0 5px 0 #7B88A0}
 .review video{width:100%;max-height:70svh;border-radius:var(--r-md);background:#000}
 .camframe{position:relative;width:min(100%,calc((min(76svh,740px) - 128px)*3/4));aspect-ratio:3/4;margin-inline:auto;border-radius:var(--r-md);border:6px solid var(--sun);background:#FFF4DB;overflow:hidden;box-shadow:var(--shadow)}
 .camframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
@@ -383,10 +392,35 @@ function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);const ext=t
  clip={blob,url:URL.createObjectURL(blob),name:`long-tieng-ngay${day}${ISON()?'-video'+vDay():''}.${ext}`,type};
  const r=$('#review');r.hidden=false;
  r.innerHTML=`<h3 style="font-size:22px">Xem lại phần lồng tiếng của con</h3><video id="rv" controls playsinline src="${clip.url}"></video>
-  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi bố mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>`;
+  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi bố mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
+ wireFb();
  $('#rPlay').onclick=()=>{const v=$('#rv');v.currentTime=0;v.play().catch(()=>{});};
  $('#rAgain').onclick=()=>{r.hidden=true;begin();};$('#rSave').onclick=saveClip;
  setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60);}
+/* ---------- gửi bài lên nhóm Facebook: nội dung đăng sẵn, bố mẹ sao chép; bố mẹ xác nhận đã đăng thì con được +5★ ---------- */
+const FB_URL='https://www.facebook.com/groups/gioitamnguanhviettrung';
+function fbCaption(){const d=DAYS[day-1]||{};const t=ISON()?'buổi ôn Ngày '+day:'bài “'+d.title+'” (Ngày '+day+')';
+ return 'Bé nhà mình vừa lồng tiếng Anh – Trung '+t+' trên web Lồng tiếng Anh – Trung Kids của CES. Mỗi ngày 15 phút, học 1 được 2 ngôn ngữ! Cả nhà xem và cổ vũ bé nhé 🎬\n#LongTiengAnhTrung #AnhTrungKids #CES';}
+function fbGot(){try{return !!(window.LC&&(LC.get(LC.doneKey(day),{})||{}).fb);}catch(e){return false;}}
+function fbHTML(){const got=fbGot();
+ return `<div class="fb" id="fb"><h3>Gửi bài lên nhóm Facebook <span class="star">+5★ thưởng thêm</span></h3>
+  <ol><li>Bố mẹ bấm <b>Lưu / Gửi bố mẹ</b> ở trên để tải video của con về máy.</li><li>Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (bố mẹ sửa lại nếu muốn).</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Bố mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
+  <textarea id="fbText" aria-label="Nội dung đăng bài, bố mẹ có thể sửa">${esc(fbCaption())}</textarea>
+  <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button><a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
+  <button class="bigbtn ${got?'got':'ok'}" id="fbDone" type="button"${got?' disabled':''}>${got?'Con đã nhận +5★ cho bài này':'Bố mẹ đã đăng bài · con nhận +5★'}</button>
+  <p class="note" id="fbMsg" hidden></p>
+  ${ISON()?'':`<a class="pill" href="../../hoat-dong/?ngay=${day}" style="align-self:flex-start">Làm thêm hoạt động bổ trợ ›</a>`}</div>`;}
+function wireFb(){const say=t=>{const m=$('#fbMsg');m.hidden=!t;m.textContent=t||'';};
+ $('#fbCopy').onclick=async()=>{const ta=$('#fbText'),ok='Đã sao chép. Bố mẹ dán vào bài đăng trong nhóm nhé.';
+  try{await navigator.clipboard.writeText(ta.value);say(ok);return;}catch(e){}
+  try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);if(document.execCommand('copy')){say(ok);return;}}catch(e){}
+  say('Chưa tự sao chép được. Bố mẹ bấm giữ vào khung chữ rồi chọn Sao chép.');};
+ $('#fbDone').onclick=()=>{try{
+  if(!(window.LC&&LC.user&&LC.user())){say('Con đăng nhập trước thì mới nhận được sao nhé.');return;}
+  const k=LC.doneKey(day),d=LC.get(k,{})||{};if(d.fb){return;}
+  d.fb=true;LC.set(k,d);LC.score('Gửi nhóm Facebook',5,5,'Gửi nhóm Facebook ngày '+day+(ISON()?' · video ngày '+vDay():''));
+  const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn bố mẹ! Con được thưởng thêm 5 sao. 太棒了！');
+ }catch(e){say('Chưa ghi được sao, bố mẹ thử lại giúp con nhé.');}};}
 async function saveClip(){const say=t=>{const m=$('#rMsg');m.hidden=false;m.textContent=t;};
  const file=new File([clip.blob],clip.name,{type:clip.type.split(';')[0]});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
