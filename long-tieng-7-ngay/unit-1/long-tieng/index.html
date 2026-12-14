@@ -233,33 +233,29 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
   <section class="panel" id="xp" hidden></section>
 </div>
 
+<script src="../../assets/lich.js"></script>
 <script src="../../data.js"></script>
 <script src="../../bai.js"></script>
-<script>
+<script>/* buổi 8–100: nạp phụ đề + học liệu từ kho long-tieng-100-buoi; buổi ôn nạp các buổi bài đã học trong chặng */
+(function(){var n=+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get("ngay"))||1,L=window.LICH||[],d=L[n-1];if(!d||n<8)return;var need=d.kind==="on"?L.filter(function(x){return x.kind==="bai"&&x.stage===d.stage&&x.n<n&&x.ready}).map(function(x){return x.n}):[n];need.forEach(function(k){if(k>=8)document.write('<script src="/long-tieng-100-buoi/res/ngay'+k+'/bai.js"><\/script>')});})();</script>
+<script>/*LT100*/
 {
-const DAYS=[
- {n:1,topic:'Gia đình',title:'Bố, mẹ',lvl:'AB',bk:'#2FA7C9'},
- {n:2,topic:'Gia đình',title:'Chị gái và em gái',lvl:'B',bk:'#E8963A'},
- {n:3,topic:'Gia đình',title:'Nhà có mấy người',lvl:'AB',bk:'#22A565'},
- {n:4,topic:'Con vật',title:'Con vật',lvl:'AB',bk:'#8A5CF6'},
- {n:5,topic:'Con vật',title:'Động vật trong sở thú',lvl:'B',bk:'#EE4E8A'},
- {n:6,topic:'Con vật, số đếm',title:'Đếm từ 1 tới 10',lvl:'AB',bk:'#2A78F0'},
- {n:7,topic:'Lồng tiếng tự do',title:'Con chọn video',lvl:'',bk:'#E4473B'}];
+const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
 const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy không tiếng. Mặt con hiện trong vòng tròn vàng ở góc.','Thấy <b>micro vàng nhấp nháy</b> thì con nói câu trên thẻ trắng. Thẻ xanh là tiếng Anh, thẻ hồng là tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
- d7:['Ngày 7: con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn thẻ trắng và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
+ d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn thẻ trắng và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
 const vid=document.createElement("video");vid.playsInline=true;vid.preload='auto';vid.muted=true;
-let day=Math.min(7,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','quiz','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null;
+let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','quiz','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null;
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const done=new Set(LS('lt7_done',[]));
 let speed=LS('lt7_speed',.8);
 $('#guide').checked=LS('lt7_guide',true);
-const vDay=()=>day===7?pickDay:day,data=()=>LINES[vDay()];
+const ISON=()=>(DAYS[day-1]||{}).kind==='on',PICKS=()=>{const d=DAYS[day-1];return DAYS.filter(x=>x.kind==='bai'&&x.stage===d.stage&&x.n<day&&x.ready);},MR=n=>(window.LT_MEDIA&&LT_MEDIA(n))||RT,vDay=()=>ISON()?pickDay:day,data=()=>LINES[vDay()];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function range(v){const D=data(),dur=v.duration||1e9;if(!D||part==='all')return[0,dur];return[Math.max(0,D.parts[part-1]-.2),(D.parts[part]??dur)-.3];}
 function msg(t,warn){const m=$('#msg');m.hidden=!t;m.textContent=t||'';m.className='note'+(warn?' warn':'');}
@@ -268,10 +264,10 @@ const ic={cam:'<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 
 function renderShelf(){const d=DAYS[day-1];$('#hTitle').textContent='Ngày '+d.n+' · '+d.title;$('#hSub').textContent=d.topic+(d.lvl?' · Trình độ '+d.lvl:'')+' · Lồng tiếng Anh – Trung';document.title='Ngày '+d.n+' · Lồng tiếng';$('#toMap').hidden=(()=>{try{return window.top!==window}catch(e){return true}})();return;$('#shelf').innerHTML=DAYS.map(d=>`<button class="book" style="--bk:${d.bk}" data-d="${d.n}" aria-pressed="${d.n===day}"><span class="th">${d.n<7?`<img src="video/ngay${d.n}.jpg" alt="">`:`<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>`}</span><span><span class="t-no">Ngày ${d.n}${d.lvl?' · '+d.lvl:''}</span><span class="t-ti" style="display:block">${d.title}</span><span class="t-su">${d.topic}</span></span>${done.has(d.n)?'<span class="ok">✓</span>':''}</button>`).join('');
  $('#shelf').querySelectorAll('.book').forEach(b=>b.onclick=()=>{if(mode==='rec')return;day=+b.dataset.d;stopAll();load();});}
 function renderPanel(){
- if(day===7)tab='dub';
- document.querySelectorAll('.tabs .tab').forEach(b=>{b.setAttribute('aria-selected',(b.dataset.t||(b.id==='tDub'?'dub':'video'))===tab);b.hidden=day===7&&b.id!=='tDub';});
+ if(ISON())tab='dub';
+ document.querySelectorAll('.tabs .tab').forEach(b=>{b.setAttribute('aria-selected',(b.dataset.t||(b.id==='tDub'?'dub':'video'))===tab);b.hidden=ISON()&&b.id!=='tDub';});
  const isX=XT.includes(tab);$('#mp').hidden=isX;$('#xp').hidden=!isX;if(isX){renderX();return;}
- const d7=day===7,isDub=tab==='dub';
+ const d7=ISON(),isDub=tab==='dub';
  $('#pTitle').textContent=isDub?(d7?'Lồng tiếng tự do':'Lồng tiếng cùng video'):'Video mẫu';
  $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát không tiếng, camera ở góc. Khi micro vàng nhấp nháy, con nói câu trên thẻ. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
  $('#help').hidden=true;
@@ -280,9 +276,9 @@ function renderPanel(){
  $('#parts').hidden=!isDub&&false;
  $('#cv').hidden=!isDub;$('#bp').hidden=!isDub||mode!=='idle';mv.hidden=isDub;
  $('#guideWrap').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
- if(d7){$('#pick').innerHTML=DAYS.slice(0,6).map(x=>`<button data-p="${x.n}" aria-pressed="${x.n===pickDay}"><img src="../../video/ngay${x.n}.jpg" alt=""><span>${x.title}</span></button>`).join('');
+ if(d7){$('#pick').innerHTML=PICKS().map(x=>`<button data-p="${x.n}" aria-pressed="${x.n===pickDay}"><img src="${MR(x.n)}video/ngay${x.n}.jpg" alt=""><span>${x.title}</span></button>`).join('');
   $('#pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='rec')return;pickDay=+b.dataset.p;stopAll();load();});}}
-function load(){const src=`../../video/ngay${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;
+function load(){const src=`${MR(vDay())}video/ngay${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;
  msg(data()?'':'Video này đang được chuẩn bị phụ đề và mốc giờ. Con vẫn xem được ở tab Video mẫu.');seek();}
 function seek(){[vid,mv].forEach(v=>{const go=()=>{v.currentTime=range(v)[0]+.05};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true});});}
 function applySpeed(){[vid,mv].forEach(v=>{v.playbackRate=v.defaultPlaybackRate=speed;v.preservesPitch=true;});$('#speed').value=speed;$('#speedV').textContent=String(speed).replace('.',',')+'×';}
@@ -290,7 +286,7 @@ mv.addEventListener('timeupdate',()=>{if(part!=='all'&&mv.currentTime>=range(mv)
 mv.addEventListener('ended',watched);
 /* sao: xem mẫu hết = 1 sao, lồng tiếng xong = 5 sao (mỗi ngày học tính 1 lần, sổ sao giữ lượt cao nhất trong ngày) */
 function watched(){if(window.LC&&LC.score)LC.score('Xem mẫu',1,1,'Ngày '+day);}
-function dubDone(how){try{if(window.LC){const k=LC.doneKey(day),d=LC.get(k,{})||{};d['long-tieng']=true;LC.set(k,d);LC.score('Lồng tiếng',5,5,how+(day===7?' · video ngày '+vDay():''));}}catch(e){}}
+function dubDone(how){try{if(window.LC){const k=LC.doneKey(day),d=LC.get(k,{})||{};d['long-tieng']=true;LC.set(k,d);LC.score('Lồng tiếng',5,5,how+(ISON()?' · video ngày '+vDay():''));}}catch(e){}}
 
 /* ---------- canvas, giống drawDub của Little Seed ---------- */
 const ZHF='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
@@ -342,7 +338,7 @@ async function begin(){
  rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';rec=null;stopCam();const b=new Blob(chunks,{type});if(b.size)showReview(b,type);};
  run(true);}
 async function run(recording){mode=recording?"rec":"practice";setBusy(true);vid.pause();vid.currentTime=range(vid)[0];
- vid.muted=day===7||!$('#guide').checked;vid.volume=.25;applySpeed();
+ vid.muted=ISON()||!$('#guide').checked;vid.volume=.25;applySpeed();
  await countdown();if(mode==='idle')return;
  if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);}
  vid.play().catch(()=>{});}
@@ -356,7 +352,7 @@ function stopAll(){if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop(
 vid.addEventListener('ended',finish);
 
 function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);const ext=type.includes('mp4')?'mp4':'webm';
- clip={blob,url:URL.createObjectURL(blob),name:`long-tieng-ngay${day}${day===7?'-video'+vDay():''}.${ext}`,type};
+ clip={blob,url:URL.createObjectURL(blob),name:`long-tieng-ngay${day}${ISON()?'-video'+vDay():''}.${ext}`,type};
  const r=$('#review');r.hidden=false;
  r.innerHTML=`<h3 style="font-size:22px">Xem lại phần lồng tiếng của con</h3><video id="rv" controls playsinline src="${clip.url}"></video>
   <div class="row"><button class="pill save" id="rSave">Lưu / Gửi bố mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>`;
@@ -375,7 +371,7 @@ $('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null
 $('#go').onclick=begin;$('#bp').onclick=begin;$('#stop').onclick=()=>{if(mode==='rec')finish();else{stopAll();}};
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>{if(mode==='rec')return;stopAll();tab=b.dataset.t;history.replaceState(null,'','#'+tab);renderPanel();});
 $('#guide').onchange=e=>SS('lt7_guide',e.target.checked);
-$('#bHelp').onclick=()=>{const h=$('#help');if(!h.hidden){h.hidden=true;return;}const L=day===7?HELP.d7:HELP[tab];h.innerHTML=`<b>Hướng dẫn</b><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol><button class="x" aria-label="Đóng">✕</button>`;h.hidden=false;h.querySelector('.x').onclick=()=>h.hidden=true;};
+$('#bHelp').onclick=()=>{const h=$('#help');if(!h.hidden){h.hidden=true;return;}const L=ISON()?HELP.d7:HELP[tab];h.innerHTML=`<b>Hướng dẫn</b><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol><button class="x" aria-label="Đóng">✕</button>`;h.hidden=false;h.querySelector('.x').onclick=()=>h.hidden=true;};
 $('#bGear').onclick=()=>{$('#sets').hidden=!$('#sets').hidden;};
 $('#speed').oninput=e=>{speed=+e.target.value;SS('lt7_speed',speed);applySpeed();};
 
@@ -384,7 +380,7 @@ const XT=['words','en','zh','quiz','ws'], RT='../../';
 const B=()=>(window.BAI||{})[day];
 const au=new Audio();let auBtn=null,readAll=false;
 function stopAud(){au.pause();readAll=false;if(auBtn)auBtn.classList.remove('playing');auBtn=null;}
-function playA(src,btn,onend){stopAud();if(!src)return;au.src=RT+src;au.playbackRate=speed;au.preservesPitch=true;auBtn=btn||null;if(btn)btn.classList.add('playing');
+function playA(src,btn,onend){stopAud();if(!src)return;au.src=MR(day)+src;au.playbackRate=speed;au.preservesPitch=true;auBtn=btn||null;if(btn)btn.classList.add('playing');
  au.onended=()=>{if(auBtn)auBtn.classList.remove('playing');auBtn=null;onend&&onend();};au.play().catch(()=>{if(btn)btn.classList.remove('playing');});}
 function sayEN(t,btn){stopAud();try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8*speed/.8;if(btn){btn.classList.add('playing');u.onend=()=>btn.classList.remove('playing');}speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const SPK='<svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -426,7 +422,7 @@ function wirePaywall(X){
   (window.LC&&LC.unlock?LC.unlock(f.querySelector('input').value):Promise.reject({show:'Bố mẹ đăng nhập cho bé trước nhé.'}))
    .then(()=>{paintLocks();try{LC.cheer();}catch(x){}renderX();})
    .catch(x=>{err.textContent=(x&&x.show)||'Chưa mở được, bố mẹ thử lại nhé.';btn.disabled=false;});};}
-function lockedTile(w){return `<div class="fc lockd" aria-hidden="true"><div class="fc-f"><img src="${RT+w.img}" alt=""><span class="lk-c">${LOCK}</span></div></div>`;}
+function lockedTile(w){return `<div class="fc lockd" aria-hidden="true"><div class="fc-f"><img src="${MR(day)+w.img}" alt=""><span class="lk-c">${LOCK}</span></div></div>`;}
 function markDone(k){try{if(window.LC){const key=LC.doneKey(day),d=LC.get(key,{})||{};d[k]=true;LC.set(key,d);}}catch(e){}}
 
 /* CES tick "Kích hoạt học liệu" trong file Mùa 3 → mở bài là tự hỏi lại máy chủ */
@@ -437,7 +433,7 @@ function renderX(){const X=$('#xp'),D=B();stopAud();paintLocks();
 
 function card(w,kind){const zh=`<div class="fc-zh">${rubyZH(w.zh,w.py)}</div>`;
  return `<div class="fc ${kind}" tabindex="0" role="button" aria-label="${esc(w.en)}"><div class="fc-in">
-  <div class="fc-f"><span class="fc-tag">${kind==='w'?'Từ trong bài':'Cụm từ'}</span><img src="${RT+w.img}" alt=""><b class="fc-en">${esc(w.en)}</b>
+  <div class="fc-f"><span class="fc-tag">${kind==='w'?'Từ trong bài':'Cụm từ'}</span><img src="${MR(day)+w.img}" alt=""><b class="fc-en">${esc(w.en)}</b>
    <button class="spk" data-a="${w.aen}" aria-label="Nghe tiếng Anh">${SPK}</button><small>Bấm thẻ để xem tiếng Trung</small></div>
   <div class="fc-b"><span class="fc-tag">中文</span>${zh}<button class="spk zh" data-a="${w.azh}" aria-label="Nghe tiếng Trung">${SPK}</button><small class="fc-vi">${esc(w.vi)}</small><small>Bấm thẻ để quay lại</small></div>
  </div></div>`;}
@@ -452,7 +448,7 @@ let page=0;
 function xRead(X,D,lang){const P=lang==='en'?D.read_en:D.read_zh;page=Math.min(page,P.length-1);
  const draw=()=>{if(!PAID()&&page>0){stopAud();X.innerHTML=paywall('trang đầu');wirePaywall(X);return;}const p=P[page];
   X.innerHTML=`<div class="x-head"><p class="hint">${lang==='en'?'Đọc tiếng Anh':'Đọc tiếng Trung'}: bấm loa nghe từng câu, hoặc "Đọc cả bài". Giọng thật cắt từ video.</p></div>
-  <div class="rd"><div class="rd-pic"><img src="${RT+p.img}" alt=""><span class="rd-no">${page+1}/${P.length}</span></div>
+  <div class="rd"><div class="rd-pic"><img src="${MR(day)+p.img}" alt=""><span class="rd-no">${page+1}/${P.length}</span></div>
    <div class="rd-txt ${lang}"><div class="rd-line">${lang==='en'?`<b>${esc(p.text)}</b>`:rubyZH(p.zh,p.py)}</div><p class="rd-vi">${esc(p.vi)}</p>
     <div class="row"><button class="ibtn" id="rPrev" aria-label="Trang trước"${page?'':' disabled'}>‹</button><button class="spk big ${lang}" id="rSay" aria-label="Nghe">${SPK}</button><button class="ibtn" id="rNext" aria-label="Trang sau"${page<P.length-1?'':' disabled'}>${!PAID()&&page===0?LOCK:'›'}</button>
     <button class="pill" id="rAll">${readAll?'■ Dừng':'▶ Đọc cả bài'}</button></div></div></div>`;
@@ -480,19 +476,20 @@ function qDraw(X){
  X.querySelectorAll('.aopt').forEach(el=>{const pick=()=>{if(answered)return;answered=true;const i=+el.dataset.i,ok=i===q.ans;if(ok)qok++;tone(ok);
    X.querySelectorAll('.aopt').forEach(o=>{o.classList.add(+o.dataset.i===q.ans?'good':(o===el?'bad':'dim'));});
    $('#qVi').hidden=false;const r=$('#qRes');r.hidden=false;
-   r.innerHTML=`<img src="${RT}res/ngay${day}/${q.img}.webp" alt=""><div><b class="${ok?'g':'b'}">${ok?'Đúng rồi! 太棒了！':'Chưa đúng, con xem đáp án nhé.'}</b><p>${zh?'Câu đúng: '+esc(q.opts[q.ans][0])+' · '+esc(q.vi):'Đáp án: '+esc(q.opts[q.ans])+' · '+esc(q.vi)}</p><button class="bigbtn" id="qNext">${!PAID()&&qi>=1?'Tiếp ›':qi<QS.length-1?'Câu tiếp ›':'Xem kết quả ›'}</button></div>`;
+   r.innerHTML=`<img src="${MR(day)}res/ngay${day}/${q.img}.webp" alt=""><div><b class="${ok?'g':'b'}">${ok?'Đúng rồi! 太棒了！':'Chưa đúng, con xem đáp án nhé.'}</b><p>${zh?'Câu đúng: '+esc(q.opts[q.ans][0])+' · '+esc(q.vi):'Đáp án: '+esc(q.opts[q.ans])+' · '+esc(q.vi)}</p><button class="bigbtn" id="qNext">${!PAID()&&qi>=1?'Tiếp ›':qi<QS.length-1?'Câu tiếp ›':'Xem kết quả ›'}</button></div>`;
    setTimeout(()=>playA(zh?'res/ngay'+day+'/'+q.opts[q.ans][2]+'.mp3':'res/ngay'+day+'/'+q.say+'.mp3',null),ok?650:900);
    $('#qNext').onclick=()=>{qi++;qDraw(X);};};
   el.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();s.dataset.a?playA('res/ngay'+day+'/'+s.dataset.a+'.mp3',s):sayEN(s.dataset.t,s);return;}pick();};
   el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pick();}};});}
 
 function xWs(X,D){
- if(!PAID()){X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này (${D.pages.length} trang). Xem thử trang 1.</p></div>${D.pages[0]?`<div class="wsp one"><img src="${RT+D.pages[0]}" alt="Trang 1 của phiếu"></div>`:''}`+paywall('trang 1 của phiếu');wirePaywall(X);return;}
+ if(!PAID()){X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này (${D.pages.length} trang). Xem thử trang 1.</p></div>${D.pages[0]?`<div class="wsp one"><img src="${MR(day)+D.pages[0]}" alt="Trang 1 của phiếu"></div>`:''}`+paywall('trang 1 của phiếu');wirePaywall(X);return;}
  X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này. Bố mẹ in ra cho con làm sau khi xem video.</p></div>
-  <div class="row" style="margin-bottom:14px">${D.pdf?`<a class="bigbtn" href="${RT+D.pdf}" download="Phieu-bai-tap-ngay-${day}.pdf" style="text-decoration:none">Tải phiếu (PDF)</a><a class="pill" href="${RT+D.pdf}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Mở để in</a>`:'<span class="note">Chưa có phiếu.</span>'}</div>
-  <div class="wsp">${D.pages.map((p,i)=>`<a href="${RT+D.pdf}" target="_blank" rel="noopener"><img src="${RT+p}" alt="Trang ${i+1}"><span>Trang ${i+1}</span></a>`).join('')}</div>`;}
+  <div class="row" style="margin-bottom:14px">${D.pdf?`<a class="bigbtn" href="${MR(day)+D.pdf}" download="Phieu-bai-tap-ngay-${day}.pdf" style="text-decoration:none">Tải phiếu (PDF)</a><a class="pill" href="${MR(day)+D.pdf}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Mở để in</a>`:'<span class="note">Chưa có phiếu.</span>'}</div>
+  <div class="wsp">${D.pages.map((p,i)=>`<a href="${MR(day)+D.pdf}" target="_blank" rel="noopener"><img src="${MR(day)+p}" alt="Trang ${i+1}"><span>Trang ${i+1}</span></a>`).join('')}</div>`;}
 
 paintLocks();
+if(ISON()&&PICKS().length&&!PICKS().some(x=>x.n===pickDay))pickDay=PICKS()[0].n;
 load();requestAnimationFrame(draw);
 }
 </script>

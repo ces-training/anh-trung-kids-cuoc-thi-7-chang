@@ -183,20 +183,17 @@ img{-webkit-user-drag:none;user-select:none}
 <div class="toast pxf" id="toast" hidden role="status"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<script src="../assets/lich.js"></script>
 <script src="../nong-trai/data.js"></script>
 <script src="../nong-trai/farm-core.js"></script>
 <script>
 (function(){
 "use strict";
 const A = window.FARM_ATLAS, $ = id => document.getElementById(id);
-const DAYS = [
-  {n:1, tag:"Bố, mẹ",     title:"Bố, mẹ",                topic:"Gia đình",        lvl:"AB"},
-  {n:2, tag:"Chị em gái", title:"Chị gái và em gái",     topic:"Gia đình",        lvl:"B"},
-  {n:3, tag:"Nhà mình",   title:"Nhà có mấy người",      topic:"Gia đình",        lvl:"AB"},
-  {n:4, tag:"Con vật",    title:"Con vật",               topic:"Con vật",         lvl:"AB"},
-  {n:5, tag:"Sở thú",     title:"Động vật trong sở thú", topic:"Con vật",         lvl:"B"},
-  {n:6, tag:"Đếm 1–10",   title:"Đếm từ 1 tới 10",       topic:"Con vật, số đếm", lvl:"AB"},
-  {n:7, tag:"Tự do",      title:"Lồng tiếng tự do",      topic:"Con chọn video con thích", lvl:""}];
+/*LT100*/ const ALL = window.LICH || [], DAYS = [];
+for(const d of ALL){ if(!d.ready) break; DAYS.push({n: d.n, tag: d.tag, title: d.mt || d.title, topic: d.topic, lvl: d.lvl, kind: d.kind, stage: d.stage}); }
+const CH = window.CHANG || [{s:1,a:1,b:7}];
+/* khúc bản đồ: mỗi chặng chia khúc 7 trạm */ const CHUNKS = []; for(let i = 0; i < DAYS.length; ){ let j = i; while(j < DAYS.length && j - i < 7 && DAYS[j].stage === DAYS[i].stage) j++; CHUNKS.push([i, j]); i = j; }
 /* nhân vật Anh – Trung – Kids (CES) đứng cạnh từng chặng */
 const WHO = ["kids_bong_a","kids_anna_a","kids_xiaomei_a","pets_cun_dung_a","huou_tho_a","kids_leo_a","huou_huou3_a"];
 const NS = DAYS.length, H = 372, YS = [346,298,250,202,154,106,58];
@@ -271,11 +268,11 @@ function sides(c, h, seed){
       if(!free(x - 16, y - 34, x + 16, y + 4)) continue; put(c, n, s, x, y); busy.push([x - 16, y - 34, x + 16, y + 4]); placed++; }
   });
 }
-function drawUnit(cv){
+function drawUnit(cv, si){ si = si | 0;
   const W = L.W, c = ctx(cv, W, H), P = L.pts, mid = L.mid;
-  grass(c, W, H, 977);
+  grass(c, W, H, 977 + si * 31);
   road(c, [[mid,H+24],[mid,H],...P,[mid,0],[mid,-24]], 1);
-  if(W > 160) sides(c, H, 36);
+  if(W > 160) sides(c, H, 36 + si * 17);
   else [[P[0][0]+86,360,"cow",24],[P[2][0]-38,262,"rabbit",24],[P[3][0]+40,216,"tree",32],[P[4][0]-36,168,"chicken",24],[P[5][0]+40,120,"tree",32],[P[6][0]-36,72,"tree",32]].forEach(([x,y,n,s]) => put(c, n, s, x, y));
 }
 function drawCap(cv, top){
@@ -296,36 +293,42 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 function build(){
   L = layout(); map.innerHTML = ""; map.style.setProperty("--s", L.s.toFixed(3));
   const top = document.createElement("section"); top.className = "cap"; top.id = "finish";
-  top.innerHTML = '<canvas class="scene"></canvas><div class="trophy" style="top:42%">' + icon("trophy", 32, 3) + '</div><div class="sign" style="top:8%"><b>VỀ ĐÍCH</b><small>Xong 7 ngày lồng tiếng!</small></div>';
+  top.innerHTML = '<canvas class="scene"></canvas><div class="trophy" style="top:42%">' + icon("trophy", 32, 3) + '</div><div class="sign" style="top:8%"><b>VỀ ĐÍCH</b><small>' + (NS === 100 ? 'Xong 100 buổi lồng tiếng!' : NS === 7 ? 'Xong 7 ngày lồng tiếng!' : 'Xong ' + NS + ' buổi · sắp mở tiếp') + '</small></div>';
   map.appendChild(top);
-  const sec = document.createElement("section"); sec.className = "unit c0"; sec.id = "unit";
-  let h = '<canvas class="scene"></canvas><div class="ubar pxf"><span class="un">CHẶNG<b>1</b></span><span class="ut"><b>Lồng tiếng 7 ngày</b><small>Gia đình · Con vật · Anh – Trung</small></span><span class="up" id="up"></span></div>';
-  DAYS.forEach((d, i) => {
-    h += '<img class="who" src="../assets/nv/' + WHO[i] + '.webp" alt="" style="' + pct(L.whox[i], L.pts[i][1]) + '" data-who="' + i + '">';
-    h += '<div class="stop' + (i === 6 ? ' w' : '') + '" style="' + pct(L.pts[i][0], L.pts[i][1]) + '" data-stop="' + i + '"><button class="node" type="button" aria-label="Ngày ' + d.n + ' · ' + esc(d.title) + '"><span class="f"></span></button><span class="tag">Ngày ' + d.n + ' · ' + esc(d.tag) + '</span></div>';
-  });
-  sec.innerHTML = h; map.appendChild(sec); drawUnit(sec.querySelector("canvas"));
-  DAYS.forEach((d, i) => { NODES[i] = sec.querySelector('[data-stop="' + i + '"]'); WHOS[i] = sec.querySelector('[data-who="' + i + '"]'); NODES[i].querySelector(".node").addEventListener("click", () => tap(i)); });
+  for(let si = CHUNKS.length - 1; si >= 0; si--){
+    const [i0, i1] = CHUNKS[si], st = DAYS[i0].stage, ch = CH.find(c => c.s === st) || {s: st};
+    const sec = document.createElement("section"); sec.className = "unit c" + ((st - 1) % 4); sec.id = "unit" + si;
+    let h = '<canvas class="scene"></canvas><div class="ubar pxf"><span class="un">CHẶNG<b>' + st + '</b></span><span class="ut">' +
+      (si === 0 ? '<b>Lồng tiếng 7 ngày</b><small>Gia đình · Con vật · Anh – Trung</small>' : '<b>Buổi ' + DAYS[i0].n + '–' + DAYS[i1 - 1].n + '</b><small>' + esc(ch.name || ("Chặng " + st)) + '</small>') +
+      '</span><span class="up" id="up' + si + '"></span></div>';
+    for(let i = i0; i < i1; i++){ const d = DAYS[i], k = i - i0;
+      h += '<img class="who" src="../assets/nv/' + WHO[i % 7] + '.webp" alt="" style="' + pct(L.whox[k], L.pts[k][1]) + '" data-who="' + i + '">';
+      h += '<div class="stop' + (d.kind === "on" ? ' w' : '') + '" style="' + pct(L.pts[k][0], L.pts[k][1]) + '" data-stop="' + i + '"><button class="node" type="button" aria-label="Ngày ' + d.n + ' · ' + esc(d.title) + '"><span class="f"></span></button><span class="tag">Ngày ' + d.n + ' · ' + esc(d.tag) + '</span></div>';
+    }
+    sec.innerHTML = h; map.appendChild(sec); drawUnit(sec.querySelector("canvas"), si);
+    for(let i = i0; i < i1; i++){ NODES[i] = sec.querySelector('[data-stop="' + i + '"]'); WHOS[i] = sec.querySelector('[data-who="' + i + '"]'); NODES[i].querySelector(".node").addEventListener("click", () => tap(i)); }
+  }
   const bot = document.createElement("section"); bot.className = "cap"; bot.id = "start";
   bot.innerHTML = '<canvas class="scene"></canvas><div class="sign" style="top:70%;background:var(--green-d);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),0 8px 0 rgba(46,34,56,.3),inset 0 -5px 0 #1f6b2c"><b>XUẤT PHÁT</b></div>';
   map.appendChild(bot); drawCaps();
 }
 function drawCaps(){ drawCap($("finish").querySelector("canvas"), true); drawCap($("start").querySelector("canvas"), false); }
-function redrawAll(){ drawUnit($("unit").querySelector("canvas")); drawCaps(); $("finish").querySelector(".trophy").innerHTML = icon("trophy", 32, 3); }
+function redrawAll(){ for(let si = 0; $("unit" + si); si++) drawUnit($("unit" + si).querySelector("canvas"), si); drawCaps(); $("finish").querySelector(".trophy").innerHTML = icon("trophy", 32, 3); }
 
 let S = null;
 function paint(){
   S = status();
   S.st.forEach((st, i) => {
     const el = NODES[i], cur = S.cur === i && !S.all;
-    el.className = "stop " + (i === 6 ? "w " : "") + (!st.open ? "locked" : st.done ? "done" : cur ? "cur" : "open");
-    el.querySelector(".f").innerHTML = !st.open ? icon("locked", 24, 1.4) : st.done ? icon("star", 24, 1.5) + '<span class="mini">' + (i + 1) + '</span>' : i === 6 ? MIC : '<span class="num">' + (i + 1) + '</span>';
+    el.className = "stop " + (DAYS[i].kind === "on" ? "w " : "") + (!st.open ? "locked" : st.done ? "done" : cur ? "cur" : "open");
+    el.querySelector(".f").innerHTML = !st.open ? icon("locked", 24, 1.4) : st.done ? icon("star", 24, 1.5) + '<span class="mini">' + (i + 1) + '</span>' : DAYS[i].kind === "on" ? MIC : '<span class="num">' + (i + 1) + '</span>';
     let b = el.querySelector(".bub"); if(cur && !b){ b = document.createElement("span"); b.className = "bub"; b.textContent = "BẮT ĐẦU"; el.prepend(b); } if(!cur && b) b.remove();
     WHOS[i].classList.toggle("off", !st.open); WHOS[i].classList.toggle("hop", cur);
   });
-  $("up").innerHTML = S.all ? icon("trophy", 24, 1) : icon("star", 24, 1) + S.n + "/7";
-  $("barFill").style.width = (S.n / 7 * 100) + "%"; $("barTxt").textContent = "Chặng 1 · " + S.n + "/7 ngày";
-  $("goTxt").textContent = S.all ? "Xong cả 7 ngày!" : "Ngày " + (S.cur + 1) + " · " + DAYS[S.cur].tag;
+  for(let si = 0; $("up" + si); si++){ const [a, b] = CHUNKS[si], k = S.st.slice(a, b).filter(x => x.done).length; $("up" + si).innerHTML = (k === b - a ? icon("trophy", 24, 1) : icon("star", 24, 1)) + k + "/" + (b - a); }
+  const cs = (DAYS[S.cur] || DAYS[0]).stage, cc = CH.find(c => c.s === cs) || {a: 1, b: 7}, ca = cc.a, cb = Math.min(cc.b, NS), cn = S.st.slice(ca - 1, cb).filter(x => x.done).length;
+  $("barFill").style.width = (cn / (cc.b - ca + 1) * 100) + "%"; $("barTxt").textContent = "Chặng " + cs + " · " + cn + "/" + (cc.b - ca + 1) + (cs === 1 ? " ngày" : " buổi");
+  $("goTxt").textContent = S.all ? (NS === 7 ? "Xong cả 7 ngày!" : "Xong cả " + NS + " buổi!") : "Ngày " + (S.cur + 1) + " · " + DAYS[S.cur].tag;
   $("tmode").hidden = !TEACH;
   try{ $("starTxt").textContent = me ? FarmCore.stars().balance + " sao trong ví" : "Đăng nhập để tích sao"; }catch(e){}
 }
@@ -338,15 +341,15 @@ function tap(i){
 }
 function openSheet(i){
   const d = DAYS[i], ok = S.st[i].done;
-  let h = '<div class="sh-h"><img src="../assets/nv/' + WHO[i] + '.webp" alt=""><div><span class="chip">NGÀY ' + d.n + (d.lvl ? ' · ' + d.lvl : '') + '</span><h3>' + esc(d.title) + '<small>' + esc(d.topic) + '</small></h3><p>' + (i === 6 ? "Con chọn video con thích. Video không có tiếng, con tự lồng tiếng." : "Xem video mẫu, rồi con tự lồng tiếng Anh – Trung.") + '</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div><div class="items">';
+  let h = '<div class="sh-h"><img src="../assets/nv/' + WHO[i % 7] + '.webp" alt=""><div><span class="chip">NGÀY ' + d.n + (d.lvl ? ' · ' + d.lvl : '') + '</span><h3>' + esc(d.title) + '<small>' + esc(d.topic) + '</small></h3><p>' + (d.kind === "on" ? "Con chọn video con thích. Video không có tiếng, con tự lồng tiếng." : "Xem video mẫu, rồi con tự lồng tiếng Anh – Trung.") + '</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div><div class="items">';
   let Lg = { d: {} }; try{ Lg = me ? FarmCore.ledger() : Lg; }catch(e){}
   const qz = did(i + 1, Lg, "Quiz", "quiz"), db = did(i + 1, Lg, "Lồng tiếng", "long-tieng"), paid = !!(window.LC && LC.hasPkg && LC.hasPkg());
-  if(i < 6){
+  if(d.kind === "bai"){
     h += '<button class="btn item" type="button" data-go="video" style="background:var(--blue)">' + icon("books", 24, 1.5) + '<span class="t">Học bài<small>' + (paid ? "Video · Từ vựng · Đọc Anh, Trung · Phiếu" : "Video · xem thử học liệu") + '</small></span><span class="st">▶</span></button>';
     h += '<button class="btn item' + (qz ? " ok" : "") + '" type="button" data-go="quiz">' + icon("star", 24, 1.5) + '<span class="t">Quiz<small>' + (qz ? "Đã xong · làm lại" : paid ? "Mỗi câu đúng được 1 sao" : "Gói học liệu 49k · xem thử 2 câu") + '</small></span><span class="st">' + (qz ? "✓" : paid ? "▶" : "🔒") + '</span></button>';
   }
   h += '<button class="btn item' + (db ? " ok" : "") + '" type="button" data-go="dub">' + icon("sparkles", 24, 1.5) + '<span class="t">Lồng tiếng<small>' + (db ? "Đã xong · làm lại" : "Lồng tiếng xong được 5 sao") + '</small></span><span class="st">' + (db ? "✓" : "▶") + '</span></button></div>';
-  h += '<p class="note">' + (i < 6 ? "Lồng tiếng xong thì mở Ngày " + (d.n + 1) + "." : "Ngày cuối của chặng 1!") + ' Sao mỗi ngày tính một lần, dùng ở Nông trại.</p>';
+  h += '<p class="note">' + (i < NS - 1 ? "Lồng tiếng xong thì mở Ngày " + (d.n + 1) + "." : d.n === 100 ? "Buổi cuối cùng của hành trình!" : "Buổi tiếp theo sắp mở!") + ' Sao mỗi ngày tính một lần, dùng ở Nông trại.</p>';
   const sh = $("sheet"); sh.innerHTML = h;
   sh.onclick = e => { if(e.target.closest("[data-x]")) return closeSheet(); const g = e.target.closest("[data-go]"); if(g){ closeSheet(); go(i + 1, g.dataset.go); } };
   $("ov").hidden = false;
@@ -359,8 +362,8 @@ const viewer = $("viewer"), frame = $("frame");
 function go(n, k){ location.hash = "ngay" + n + "/" + k; }
 let before = null;
 function route(){
-  const m = location.hash.match(/^#ngay(\d)\/(video|dub|quiz)$/), n = m ? +m[1] : 0;
-  if(m && n >= 1 && n <= 7 && S.st[n - 1].open){
+  const m = location.hash.match(/^#ngay(\d+)\/(video|dub|quiz)$/), n = m ? +m[1] : 0;
+  if(m && n >= 1 && n <= NS && S.st[n - 1].open){
     const url = "../unit-" + n + "/long-tieng/#" + m[2], key = n + "/" + m[2];
     if(frame.dataset.k !== key){ frame.src = url; frame.dataset.k = key; }
     $("vtitle").textContent = "Ngày " + n + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng"}[m[2]]);
@@ -374,7 +377,7 @@ function route(){
     if(window.LCMUSIC) LCMUSIC.hold(false);
     if(frame.dataset.k){ frame.src = "about:blank"; frame.dataset.k = ""; }
     if(before !== null){ const b = before; before = null; try{ FarmCore.refresh(); }catch(e){} paint();
-      if(S.n > b){ confetti(); toast(S.all ? "🏆 Con xong cả 7 ngày! 太棒了！" : "🎉 Giỏi quá! Đã mở Ngày " + (S.cur + 1) + "! 太棒了！", true); const el = NODES[S.cur]; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 900); setTimeout(() => scrollToCur(true), 400); } }
+      if(S.n > b){ confetti(); toast(S.all ? "🏆 Con xong cả " + NS + (NS === 7 ? " ngày" : " buổi") + "! 太棒了！" : "🎉 Giỏi quá! Đã mở Ngày " + (S.cur + 1) + "! 太棒了！", true); const el = NODES[S.cur]; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 900); setTimeout(() => scrollToCur(true), 400); } }
   }
 }
 function closeViewer(){ history.replaceState(null, "", location.pathname + location.search); route(); }
