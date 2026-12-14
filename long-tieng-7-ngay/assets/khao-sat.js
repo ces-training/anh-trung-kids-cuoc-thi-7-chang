@@ -86,8 +86,7 @@
     var box = document.createElement("form");
     box.className = "ks"; box.setAttribute("novalidate", ""); box.setAttribute("tabindex", "-1");
     box.innerHTML =
-      '<div class="ks-h"><b>Mẹ ơi, trả lời nhanh ' + due.length + ' câu nhé</b><span class="ks-n">30 giây</span>' +
-      '<small>Giúp cô hiểu con hơn để đồng hành tốt hơn.</small></div>' +
+      '<div class="ks-h"><b>Mẹ ơi, mẹ giúp cô trả lời nhanh vài thông tin để cô hỗ trợ bé tốt hơn nhé</b><span class="ks-n">30 giây</span></div>' +
       due.map(function (q) {
         var head = '<legend>' + esc(q.t) + '</legend>' + (q.s ? '<p class="ks-s">' + esc(q.s) + '</p>' : "");
         if (q.type === "text") return '<fieldset data-k="' + q.k + '">' + head + '<input type="text" name="' + q.k + '" maxlength="80" placeholder="' + esc(q.ph || "") + '" autocomplete="address-level1"></fieldset>';
