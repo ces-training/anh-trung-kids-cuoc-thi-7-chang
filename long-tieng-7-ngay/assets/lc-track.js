@@ -501,7 +501,7 @@
       '<span class="lc-stage">Chặng 1 · 14/12 – 20/12/2026</span>' +
       '<p class="lc-kick">Chuỗi thử thách</p><h2 class="lc-big">LỒNG TIẾNG<br><span>ANH – TRUNG KIDS</span></h2>' +
       '<div class="lc-badges"><span class="lc-h12">HỌC 1 <em>ĐƯỢC 2</em></span><span class="lc-freeb">MIỄN PHÍ THAM GIA</span></div>' +
-      '<p class="lc-lead">Lồng tiếng <b>miễn phí 7 – 21 – 50 – 100 ngày</b>: video hoạt hình Anh – Trung, con lồng tiếng trực tiếp trên website.</p>' +
+      '<p class="lc-lead"><b>Miễn phí 7 – 21 – 50 – 100 ngày</b>: video hoạt hình Anh – Trung, con lồng tiếng trực tiếp trên website, đọc tiếng Anh, đọc tiếng Trung và game Đua vịt.</p>' +
       '<div class="lc-pil"><div class="r"><i>💬</i><b>1 bối cảnh – 2 ngôn ngữ</b><span>Anh – Trung trong cùng một video hoạt hình</span></div>' +
         '<div class="t"><i>🪜</i><b>Thẩm thấu tự nhiên</b><span>Từ đơn → Cụm từ → Câu hoàn chỉnh</span></div>' +
         '<div class="o"><i>⏱️</i><b>15 phút/ngày</b><span>Tăng vốn từ, tự tin nói, rèn đọc song ngữ</span></div></div>' +
@@ -512,7 +512,7 @@
     '<div class="lc-offer">' +
       '<div class="lc-of pack"><span class="lc-tag">CHỈ 49K</span><b>GÓI HỌC LIỆU CẢ CHẶNG 100 NGÀY</b>' +
         '<p class="lc-deal">Trả <b>một lần 49.000đ</b>, dùng trọn 100 ngày · <b>chưa tới 500đ mỗi ngày</b></p>' +
-        '<ul><li>Flashcard Anh – Trung theo từng video</li><li>Game quiz vui, tích sao đổi quà</li><li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li><li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul></div>' +
+        '<ul><li>Flashcard Anh – Trung theo từng video</li><li>Game Kéo co: kéo quái vật ngã bằng từ con vừa học</li><li>Game quiz vui, tích sao đổi quà</li><li>Audio nghe ngấm: bật loa cho con nghe lúc chơi, lúc ăn</li><li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li><li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul></div>' +
     '</div>';
   function payBox(ck) {
     return '<div class="lc-pay"><b class="lc-pay-t">Chuyển khoản gói học liệu 100 ngày · 49.000đ</b>' +

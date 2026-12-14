@@ -181,6 +181,14 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 @media(prefers-reduced-motion:reduce){.pw-buy{animation:none}}
 .wsp.one{grid-template-columns:minmax(0,320px)}.wsp.one img{width:100%;border-radius:10px;box-shadow:var(--shadow)}
 @media(prefers-reduced-motion:reduce){.fc-in{transition:none}.spk.playing{animation:none}}
+/* audio nghe ngấm */
+.na{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center;background:var(--sky);border-radius:var(--r-lg);padding:16px}
+.na-pic{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-md);background:#fff}
+.na-body{display:grid;gap:10px}.na-t{font-family:var(--f-display);font-size:24px;line-height:1.1}
+.na-ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.na input[type=range]{width:100%;accent-color:var(--accent)}
+.na-tm{display:flex;justify-content:space-between;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+.na.lock{opacity:.5;pointer-events:none}.bigbtn[disabled]{opacity:.5}
+@media(max-width:520px){.na{grid-template-columns:1fr}.na-pic{max-width:160px;margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -196,7 +204,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
     <button class="tab" role="tab" id="tWords" data-t="words" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4zM19 7h1a1 1 0 0 1 1 1v11a3 3 0 0 1-3 3H8v-1h10a2 2 0 0 0 2-2V8h-1z"/></svg>Từ vựng</button>
     <button class="tab" role="tab" id="tEn" data-t="en" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 5c2.5-1 5.5-1 8 .5V20c-2.5-1.5-5.5-1.5-8-.5zM13 5.5c2.5-1.5 5.5-1.5 8-.5v14.5c-2.5-1-5.5-1-8 .5z"/></svg>Đọc tiếng Anh</button>
     <button class="tab" role="tab" id="tZh" data-t="zh" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M3 5c2.5-1 5.5-1 8 .5V20c-2.5-1.5-5.5-1.5-8-.5zM13 5.5c2.5-1.5 5.5-1.5 8-.5v14.5c-2.5-1-5.5-1-8 .5z"/></svg>Đọc tiếng Trung</button>
+    <button class="tab" role="tab" id="tGames" data-t="games" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 7h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7.2 2.4l-.8-.9h-4l-.8.9A4 4 0 0 1 2 13v-1a5 5 0 0 1 5-5zm.5 2.5V11H6v1.5h1.5V14H9v-1.5h1.5V11H9V9.5zM16 10.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm2.4 1.8a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/></svg>Trò chơi</button>
     <button class="tab" role="tab" id="tQuiz" data-t="quiz" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>Quiz</button>
+    <button class="tab" role="tab" id="tAudio" data-t="audio" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8v6a3 3 0 0 0 3 3h1v-7H6v-1a6 6 0 0 1 12 0v1h-2v7h1a3 3 0 0 0 3-3v-6a8 8 0 0 0-8-8z"/></svg>Audio nghe ngấm</button>
     <button class="tab" role="tab" id="tDub" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>Lồng tiếng</button>
     <button class="tab" role="tab" id="tWs" data-t="ws" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zm8 1.5V8h4.5M9 12h8v1.5H9zm0 4h8v1.5H9z"/></svg>Phiếu bài tập</button>
   </div>
@@ -237,6 +247,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 </div>
 
 <script src="../../assets/lich.js"></script>
+<script src="../../assets/games/games.js?v=1"></script>
 <script src="../../data.js"></script>
 <script src="../../bai.js"></script>
 <script>/* buổi 8–100: nạp phụ đề + học liệu từ kho long-tieng-100-buoi; buổi ôn nạp các buổi bài đã học trong chặng */
@@ -252,7 +263,7 @@ const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
 const vid=document.createElement("video");vid.playsInline=true;vid.preload='auto';vid.muted=true;
-let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','quiz','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null,sideCam=false,rc=null,rx=null;
+let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','games','quiz','audio','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null,sideCam=false,rc=null,rx=null;
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const done=new Set(LS('lt7_done',[]));
@@ -391,10 +402,10 @@ $('#bGear').onclick=()=>{$('#sets').hidden=!$('#sets').hidden;};
 $('#speed').oninput=e=>{speed=+e.target.value;SS('lt7_speed',speed);applySpeed();};
 
 /* ---------- các tab như trang Truyện Little Seed: Từ vựng, Đọc tiếng Anh, Đọc tiếng Trung, Quiz, Phiếu bài tập ---------- */
-const XT=['words','en','zh','quiz','ws'], RT='../../';
+const XT=['words','en','zh','games','quiz','audio','ws'], RT='../../', LOCKED=['words','quiz','audio','ws'];
 const B=()=>(window.BAI||{})[day];
-const au=new Audio();let auBtn=null,readAll=false;
-function stopAud(){au.pause();readAll=false;if(auBtn)auBtn.classList.remove('playing');auBtn=null;}
+const au=new Audio();let auBtn=null,readAll=false,nn=null;
+function stopAud(){au.pause();if(nn)nn.pause();readAll=false;try{window.LTGAMES&&LTGAMES.stop();}catch(e){}if(auBtn)auBtn.classList.remove('playing');auBtn=null;}
 function playA(src,btn,onend){stopAud();if(!src)return;au.src=MR(day)+src;au.playbackRate=speed;au.preservesPitch=true;auBtn=btn||null;if(btn)btn.classList.add('playing');
  au.onended=()=>{if(auBtn)auBtn.classList.remove('playing');auBtn=null;onend&&onend();};au.play().catch(()=>{if(btn)btn.classList.remove('playing');});}
 function sayEN(t,btn){stopAud();try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8*speed/.8;if(btn){btn.classList.add('playing');u.onend=()=>btn.classList.remove('playing');}speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
@@ -405,13 +416,13 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.rando
 /* ---------- gói học liệu 49k: chưa mua thì xem thử một phần ---------- */
 const PAID=()=>{try{return !!(window.LC&&LC.hasPkg&&LC.hasPkg());}catch(e){return false;}};
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
-function paintLocks(){const paid=PAID();document.querySelectorAll('.tab[data-t]').forEach(b=>{b.classList.toggle('locked',!paid);if(!paid&&!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend',LOCK);if(paid)b.querySelector('.lk')?.remove();});}
+function paintLocks(){const paid=PAID();document.querySelectorAll('.tab[data-t]').forEach(b=>{const lk=!paid&&LOCKED.includes(b.dataset.t);b.classList.toggle('locked',lk);if(lk&&!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend',LOCK);if(!lk)b.querySelector('.lk')?.remove();});}
 function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Đã chép';setTimeout(()=>btn.textContent=o,1500);};try{navigator.clipboard.writeText(t).then(ok,()=>{btn.textContent='Bấm giữ số để chép';});}catch(e){btn.textContent='Bấm giữ số để chép';}}
-function paywall(what){
+function paywall(what,head){
  const demo=!(window.LC&&LC.api),u=window.LC&&LC.user&&LC.user();
  const ck=u&&u.name&&u.age?`${u.name} - ${String(u.age).split(' (')[0]}`:'';
- return `<div class="pw"><div class="pw-h">${LOCK}<div><b>Con vừa học thử ${esc(what)}</b><span>Gói học liệu cả chặng 100 ngày: trả một lần 49.000đ, chưa tới 500đ mỗi ngày.</span></div><span class="pw-price">49K · 100 ngày</span></div>
- <ul class="pw-list"><li><b>Flashcard</b> Anh – Trung theo từng video</li><li><b>Game quiz</b> vui, tích sao đổi quà</li><li><b>Worksheet bài tập</b> để con ôn tập, ghi nhớ tốt hơn</li><li><b>Buổi Zoom</b> ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul>
+ return `<div class="pw"><div class="pw-h">${LOCK}<div><b>${head?esc(head):'Con vừa học thử '+esc(what)}</b><span>Gói học liệu cả chặng 100 ngày: trả một lần 49.000đ, chưa tới 500đ mỗi ngày.</span></div><span class="pw-price">49K · 100 ngày</span></div>
+ <ul class="pw-list"><li><b>Flashcard</b> Anh – Trung theo từng video</li><li><b>Game Kéo co</b> kéo quái vật ngã bằng từ con vừa học</li><li><b>Game quiz</b> vui, tích sao đổi quà</li><li><b>Audio nghe ngấm</b> bật loa cho con nghe lúc chơi, lúc ăn</li><li><b>Worksheet bài tập</b> để con ôn tập, ghi nhớ tốt hơn</li><li><b>Buổi Zoom</b> ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul>
  <button class="bigbtn pw-buy" type="button">MUA TRỌN BỘ 49K ▶</button>
  <div class="pw-pay" hidden>
   <div class="pw-grid"><div class="pw-qr"><img src="${RT}assets/qr-chuyen-khoan.png" alt="Mã QR chuyển khoản Techcombank 19032599708014, PHAM DUC ANH" width="180" height="180"><small>Quét bằng app ngân hàng</small></div>
@@ -420,7 +431,7 @@ function paywall(what){
   <dt>Chủ tài khoản</dt><dd>PHAM DUC ANH</dd><dt>Số tiền</dt><dd><b>49.000đ</b> <button class="pill sm" data-copy="49000">Chép</button></dd>
   <dt>Nội dung</dt><dd>${ck?`<b>${esc(ck)}</b> <button class="pill sm" data-copy="${esc(ck)}">Chép</button>`:'Tên con - Tuổi <small>(ví dụ: Bé Bơ - 6 tuổi)</small>'}</dd></dl></div>
   <ol class="pw-steps"><li>Quét mã QR, chuyển <b>49.000đ</b> với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua <b>Zalo CES</b>. ${demo?'CES gửi lại <b>mã mở khoá</b>, mẹ nhập vào ô bên dưới.':'CES xác nhận và <b>mở gói cho con</b> theo số điện thoại đăng ký. Mẹ bấm <b>Kiểm tra mở gói</b> bên dưới là con học được ngay.'}</li></ol>
-  <p class="pw-free">Lồng tiếng vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
+  <p class="pw-free">Video, lồng tiếng, đọc tiếng Anh, đọc tiếng Trung và game Đua vịt vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
   <a class="bigbtn pw-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>
  ${demo?'':'<div class="pw-code pw-chk"><label>Đã gửi bill cho CES?</label><div class="row"><button class="bigbtn" type="button" data-chk>Kiểm tra mở gói</button></div><p class="pw-err" aria-live="polite"></p></div>'}
  ${!demo?'':`<form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
@@ -441,10 +452,10 @@ function lockedTile(w){return `<div class="fc lockd" aria-hidden="true"><div cla
 function markDone(k){try{if(window.LC){const key=LC.doneKey(day),d=LC.get(key,{})||{};d[k]=true;LC.set(key,d);}}catch(e){}}
 
 /* CES tick "Kích hoạt học liệu" trong file Mùa 3 → mở bài là tự hỏi lại máy chủ */
-setTimeout(()=>{try{if(window.LC&&LC.api&&LC.user()&&!PAID())LC.checkPkg().then(()=>{paintLocks();if(['words','en','zh','quiz','ws'].includes(tab))renderX();}).catch(()=>{});}catch(e){}},1200);
+setTimeout(()=>{try{if(window.LC&&LC.api&&LC.user()&&!PAID())LC.checkPkg().then(()=>{paintLocks();if(XT.includes(tab))renderX();}).catch(()=>{});}catch(e){}},1200);
 function renderX(){const X=$('#xp'),D=B();stopAud();paintLocks();
  if(!D){X.innerHTML='<p class="note">Bài này đang được chuẩn bị. Con xem video và lồng tiếng trước nhé.</p>';return;}
- if(tab==='words')return xWords(X,D);if(tab==='en'||tab==='zh')return xRead(X,D,tab);if(tab==='quiz')return xQuiz(X,D);if(tab==='ws')return xWs(X,D);}
+ if(tab==='words')return xWords(X,D);if(tab==='en'||tab==='zh')return xRead(X,D,tab);if(tab==='games')return xGames(X,D);if(tab==='quiz')return xQuiz(X,D);if(tab==='audio')return xAudio(X,D);if(tab==='ws')return xWs(X,D);}
 
 function card(w,kind){const zh=`<div class="fc-zh">${rubyZH(w.zh,w.py)}</div>`;
  return `<div class="fc ${kind}" tabindex="0" role="button" aria-label="${esc(w.en)}"><div class="fc-in">
@@ -461,16 +472,16 @@ function xWords(X,D){
 
 let page=0;
 function xRead(X,D,lang){const P=lang==='en'?D.read_en:D.read_zh;page=Math.min(page,P.length-1);
- const draw=()=>{if(!PAID()&&page>0){stopAud();X.innerHTML=paywall('trang đầu');wirePaywall(X);return;}const p=P[page];
+ const draw=()=>{const p=P[page];
   X.innerHTML=`<div class="x-head"><p class="hint">${lang==='en'?'Đọc tiếng Anh':'Đọc tiếng Trung'}: bấm loa nghe từng câu, hoặc "Đọc cả bài". Giọng thật cắt từ video.</p></div>
   <div class="rd"><div class="rd-pic"><img src="${MR(day)+p.img}" alt=""><span class="rd-no">${page+1}/${P.length}</span></div>
    <div class="rd-txt ${lang}"><div class="rd-line">${lang==='en'?`<b>${esc(p.text)}</b>`:rubyZH(p.zh,p.py)}</div><p class="rd-vi">${esc(p.vi)}</p>
-    <div class="row"><button class="ibtn" id="rPrev" aria-label="Trang trước"${page?'':' disabled'}>‹</button><button class="spk big ${lang}" id="rSay" aria-label="Nghe">${SPK}</button><button class="ibtn" id="rNext" aria-label="Trang sau"${page<P.length-1?'':' disabled'}>${!PAID()&&page===0?LOCK:'›'}</button>
+    <div class="row"><button class="ibtn" id="rPrev" aria-label="Trang trước"${page?'':' disabled'}>‹</button><button class="spk big ${lang}" id="rSay" aria-label="Nghe">${SPK}</button><button class="ibtn" id="rNext" aria-label="Trang sau"${page<P.length-1?'':' disabled'}>›</button>
     <button class="pill" id="rAll">${readAll?'■ Dừng':'▶ Đọc cả bài'}</button></div></div></div>`;
   $('#rPrev').onclick=()=>{stopAud();page--;draw();};$('#rNext').onclick=()=>{stopAud();page++;draw();};
   $('#rSay').onclick=()=>playA(p.a,$('#rSay'));
   $('#rAll').onclick=()=>{if(readAll){stopAud();draw();return;}page=0;chain();};};
- const chain=()=>{draw();if(!PAID()&&page>0){readAll=false;return;}playA(P[page].a,$('#rSay'),()=>{if(!readAll)return;if(page<P.length-1){page++;setTimeout(()=>{if(readAll)chain();},500);}else{readAll=false;draw();}});readAll=true;$('#rAll').textContent='■ Dừng';};
+ const chain=()=>{draw();playA(P[page].a,$('#rSay'),()=>{if(!readAll)return;if(page<P.length-1){page++;setTimeout(()=>{if(readAll)chain();},500);}else{readAll=false;draw();}});readAll=true;$('#rAll').textContent='■ Dừng';};
  draw();}
 
 let QS=null,qi=0,qok=0,qdone=false;
@@ -496,6 +507,35 @@ function qDraw(X){
    $('#qNext').onclick=()=>{qi++;qDraw(X);};};
   el.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();s.dataset.a?playA('res/ngay'+day+'/'+s.dataset.a+'.mp3',s):sayEN(s.dataset.t,s);return;}pick();};
   el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pick();}};});}
+
+/* tab Trò chơi: Đua vịt (miễn phí) và Kéo co (gói 49K, xem thử 2 câu). Mã trò chơi ở assets/games/games.js */
+function xGames(X,D){
+ if(!window.LTGAMES){X.innerHTML='<p class="note">Trò chơi chưa tải xong, con thử lại sau nhé.</p>';return;}
+ LTGAMES.render({X,day,D,MR,PAID,shuffle,esc,rubyZH,SPK,LOCK,paywall,wirePaywall});}
+
+/* tab Audio nghe ngấm (gói 49K): một tệp mp3 cho mỗi bài, res/ngayN/nghe-ngam.mp3 */
+const PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSEI='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+const mmss=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'--:--';
+function xAudio(X,D){
+ const d=DAYS[day-1]||{},pic=D.words&&D.words[0]?MR(day)+D.words[0].img:'';
+ const body=`<div class="na${PAID()?'':' lock'}"><img class="na-pic" src="${pic}" alt=""><div class="na-body"><b class="na-t">Ngày ${day} · ${esc(d.title||'')}</b><span class="hint">${esc(d.topic||'')} · audio nghe ngấm</span>
+  <div class="na-ctl"><button class="bigbtn" id="naPlay" type="button" aria-label="Phát">${PLAYI}<span>Nghe</span></button><label class="switch"><input type="checkbox" id="naLoop" checked> Nghe lặp lại</label></div>
+  <input type="range" id="naBar" min="0" max="1000" value="0" aria-label="Tua audio"><div class="na-tm"><span id="naCur">0:00</span><span id="naDur">--:--</span></div><p class="note" id="naMsg" hidden></p></div></div>`;
+ const intro='<div class="x-head"><p class="hint">Bố mẹ bật loa cho con nghe lúc con chơi, lúc ăn, lúc đi xe. Con không cần ngồi nhìn màn hình. Nghe nhiều lần, từ và câu của bài hôm nay sẽ <b>ngấm dần</b>.</p></div>';
+ if(!PAID()){X.innerHTML=intro+body+paywall('Audio nghe ngấm','Audio nghe ngấm có trong gói 49K');wirePaywall(X);return;}
+ X.innerHTML=intro+body;
+ const a=nn=new Audio(MR(day)+'res/ngay'+day+'/nghe-ngam.mp3'),btn=$('#naPlay'),bar=$('#naBar'),msg=$('#naMsg'),cur=$('#naCur'),dur=$('#naDur');a.preload='metadata';a.loop=true;let t0=0,drag=false;
+ const paint=()=>{const on=!a.paused;btn.innerHTML=(on?PAUSEI:PLAYI)+'<span>'+(on?'Dừng':'Nghe')+'</span>';btn.setAttribute('aria-label',on?'Dừng':'Phát');};
+ const flush=()=>{if(t0){const s=Math.round((Date.now()-t0)/1000);t0=0;if(s>=5)try{window.LC&&LC.record('audio',s,'Audio nghe ngấm');}catch(e){}}};
+ a.addEventListener('play',()=>{t0=Date.now();paint();});a.addEventListener('pause',()=>{flush();paint();});a.addEventListener('ended',()=>{flush();paint();});
+ a.addEventListener('loadedmetadata',()=>{dur.textContent=mmss(a.duration);});
+ a.addEventListener('timeupdate',()=>{if(!drag&&a.duration)bar.value=Math.round(a.currentTime/a.duration*1000);cur.textContent=mmss(a.currentTime);});
+ a.addEventListener('error',()=>{msg.hidden=false;msg.textContent='Audio của bài này đang được chuẩn bị. Cô sẽ cập nhật sớm, bố mẹ quay lại sau nhé.';btn.disabled=true;bar.disabled=true;});
+ btn.onclick=()=>{if(a.paused)a.play().catch(()=>{msg.hidden=false;msg.textContent='Máy chưa phát được. Bố mẹ kiểm tra loa hoặc bấm lại nhé.';});else a.pause();};
+ $('#naLoop').onchange=e=>{a.loop=e.target.checked;};
+ bar.oninput=()=>{drag=true;if(a.duration)cur.textContent=mmss(bar.value/1000*a.duration);};
+ bar.onchange=()=>{if(a.duration)a.currentTime=bar.value/1000*a.duration;drag=false;};
+ try{if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'Ngày '+day+' · '+(d.title||''),artist:'Anh – Trung Kids · nghe ngấm'});navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());}}catch(e){}}
 
 function xWs(X,D){
  if(!PAID()){X.innerHTML=`<div class="x-head"><p class="hint">Phiếu bài tập của bài này (${D.pages.length} trang). Xem thử trang 1.</p></div>${D.pages[0]?`<div class="wsp one"><img src="${MR(day)+D.pages[0]}" alt="Trang 1 của phiếu"></div>`:''}`+paywall('trang 1 của phiếu');wirePaywall(X);return;}
