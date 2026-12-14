@@ -408,15 +408,20 @@ function paywall(what){
   <dt>Số tài khoản</dt><dd><b class="num">2119205154020</b> <button class="pill sm" data-copy="2119205154020">Chép số</button></dd>
   <dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd><dt>Số tiền</dt><dd><b>49.000đ</b> <button class="pill sm" data-copy="49000">Chép</button></dd>
   <dt>Nội dung</dt><dd>${ck?`<b>${esc(ck)}</b> <button class="pill sm" data-copy="${esc(ck)}">Chép</button>`:'Tên con - Tuổi <small>(ví dụ: Bé Bơ - 6 tuổi)</small>'}</dd></dl></div>
-  <ol class="pw-steps"><li>Quét mã QR, chuyển <b>49.000đ</b> với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua <b>Zalo CES</b>. CES gửi lại <b>mã mở khoá</b>, mẹ nhập vào ô bên dưới.</li></ol>
+  <ol class="pw-steps"><li>Quét mã QR, chuyển <b>49.000đ</b> với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua <b>Zalo CES</b>. ${demo?'CES gửi lại <b>mã mở khoá</b>, mẹ nhập vào ô bên dưới.':'CES xác nhận và <b>mở gói cho con</b> theo số điện thoại đăng ký. Mẹ bấm <b>Kiểm tra mở gói</b> bên dưới là con học được ngay.'}</li></ol>
   <p class="pw-free">Lồng tiếng vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
   <a class="bigbtn pw-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>
- <form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
-  <p class="pw-err" aria-live="polite"></p></form></div>`;}
+ ${demo?'':'<div class="pw-code pw-chk"><label>Đã gửi bill cho CES?</label><div class="row"><button class="bigbtn" type="button" data-chk>Kiểm tra mở gói</button></div><p class="pw-err" aria-live="polite"></p></div>'}
+ ${!demo?'':`<form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
+  <p class="pw-err" aria-live="polite"></p></form>`}</div>`;}
 function wirePaywall(X){
  X.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyTxt(b.dataset.copy,b));
  const buy=X.querySelector('.pw-buy');if(buy)buy.onclick=()=>{const p=X.querySelector('.pw-pay');p.hidden=false;buy.hidden=true;p.scrollIntoView({behavior:'smooth',block:'start'});};
- const f=X.querySelector('.pw-code');if(!f)return;
+ const ck=X.querySelector('[data-chk]');if(ck)ck.onclick=()=>{const err=ck.closest('.pw-chk').querySelector('.pw-err');ck.disabled=true;err.textContent='';
+  (window.LC&&LC.checkPkg?LC.checkPkg():Promise.reject({show:'Trang chưa tải xong, bố mẹ thử lại nhé.'}))
+   .then(()=>{paintLocks();try{LC.cheer();}catch(x){}renderX();})
+   .catch(x=>{err.textContent=(x&&x.show)||'Chưa mở được, bố mẹ thử lại nhé.';ck.disabled=false;});};
+ const f=X.querySelector('form.pw-code');if(!f)return;
  f.onsubmit=e=>{e.preventDefault();const err=f.querySelector('.pw-err'),btn=f.querySelector('button');btn.disabled=true;err.textContent='';
   (window.LC&&LC.unlock?LC.unlock(f.querySelector('input').value):Promise.reject({show:'Bố mẹ đăng nhập cho bé trước nhé.'}))
    .then(()=>{paintLocks();try{LC.cheer();}catch(x){}renderX();})
@@ -424,6 +429,8 @@ function wirePaywall(X){
 function lockedTile(w){return `<div class="fc lockd" aria-hidden="true"><div class="fc-f"><img src="${RT+w.img}" alt=""><span class="lk-c">${LOCK}</span></div></div>`;}
 function markDone(k){try{if(window.LC){const key=LC.doneKey(day),d=LC.get(key,{})||{};d[k]=true;LC.set(key,d);}}catch(e){}}
 
+/* CES tick "Kích hoạt học liệu" trong file Mùa 3 → mở bài là tự hỏi lại máy chủ */
+setTimeout(()=>{try{if(window.LC&&LC.api&&LC.user()&&!PAID())LC.checkPkg().then(()=>{paintLocks();if(['words','en','zh','quiz','ws'].includes(tab))renderX();}).catch(()=>{});}catch(e){}},1200);
 function renderX(){const X=$('#xp'),D=B();stopAud();paintLocks();
  if(!D){X.innerHTML='<p class="note">Bài này đang được chuẩn bị. Con xem video và lồng tiếng trước nhé.</p>';return;}
  if(tab==='words')return xWords(X,D);if(tab==='en'||tab==='zh')return xRead(X,D,tab);if(tab==='quiz')return xQuiz(X,D);if(tab==='ws')return xWs(X,D);}

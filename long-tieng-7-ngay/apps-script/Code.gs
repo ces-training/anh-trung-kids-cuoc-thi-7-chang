@@ -238,25 +238,52 @@ function register_(b) {
     sh.getRange(hit.row, 6).setValue(now);
     sh.getRange(hit.row, 8, 1, 3).setValues([[age, parent, want]]);
     sh.getRange(hit.row, 12, 1, 3).setValues([[en, zh, days]]);
+    ghiMua3_(now, name, age, parent, phone, !!b.pkg, en, zh, days);   /* đăng ký lại: cập nhật đúng dòng của bé */
   } else {
     sh.appendRow([id, name, "'" + phone, '', now, now, '', age, parent, want, 'Web', en, zh, days]);
     hit = { id: id, name: name, lop: '' };
-    ghiMua3_(now, name, age, parent, phone, !!b.pkg, en, zh, days);   /* chỉ lượt đăng ký mới, đăng ký lại không ghi trùng */
+    ghiMua3_(now, name, age, parent, phone, !!b.pkg, en, zh, days);
   }
   return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', age: age, pkg: pkg_(phone) };
 }
 
-/* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé. */
+/* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé.
+   Ba mẹ đăng ký lại từ đầu trên web (chị Duyên chốt 14/12/2026): đã có dòng cùng SĐT (cột E) + tên bé (cột B)
+   — từ Google Form hay lần đăng ký trước — thì cập nhật dòng đó (giữ Gmail, Facebook, câu trả lời cũ), chưa có thì thêm dòng mới.
+   Cột R "Kích hoạt học liệu": ô tick. CES tick khi đã nhận 49K → web mở gói cho mọi bé cùng SĐT. */
+var MUA3_TICK = 18, MUA3_TICK_HEAD = 'Kích hoạt học liệu (tick khi đã nhận 49K)';
+function mua3Prep_(sh) {
+  var head = { 14: 'Nguồn đăng ký', 15: 'Khu vực sinh sống', 16: 'Mẹ biết thử thách qua đâu', 17: 'Ba mẹ muốn con tham gia (số ngày)' };
+  head[MUA3_TICK] = MUA3_TICK_HEAD;
+  Object.keys(head).forEach(function (c) { if (!sh.getRange(1, +c).getValue()) sh.getRange(1, +c).setValue(head[c]).setFontWeight('bold'); });
+  var n = sh.getLastRow() - 1;
+  if (n > 0) {
+    var r = sh.getRange(2, MUA3_TICK, n, 1), dv = r.getDataValidations(), need = false;
+    for (var i = 0; i < n; i++) if (!dv[i][0]) { need = true; break; }
+    if (need) r.insertCheckboxes();
+  }
+}
+function findMua3_(sh, name, phone) {
+  var n = sh.getLastRow() - 1; if (n < 1) return 0;
+  var v = sh.getRange(2, 2, n, 4).getDisplayValues(), want = flat_(slug_(name));
+  for (var i = n - 1; i >= 0; i--) if (phone_(v[i][3]) === phone && flat_(slug_(v[i][0])) === want) return i + 2;
+  return 0;
+}
 function ghiMua3_(when, name, age, parent, phone, pkg, en, zh, days) {
   try {
-    var ss = SpreadsheetApp.openById(MUA3_ID), sh = null;
-    ss.getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
-    if (!sh) { Logger.log('Không thấy trang gid ' + MUA3_GID + ' trong file Mùa 3'); return false; }
-    if (!sh.getRange(1, 14).getValue()) sh.getRange(1, 14).setValue('Nguồn đăng ký').setFontWeight('bold');
-    if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('Ba mẹ muốn con tham gia (số ngày)').setFontWeight('bold');
-    /* gói 49K: form đăng ký web không hỏi; cột M điền khi mẹ bấm MUA TRỌN BỘ 49K (action ks, khoá pkg) */
-    var row = [when, name, age, parent, "'" + phone, '', '', en || '', zh || '', '', '', '', pkg ? PKG_YES : '', 'Web lồng tiếng', '', '', days || ''];
-    sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
+    var sh = mua3Sheet_(), row = findMua3_(sh, name, phone);
+    if (row) {
+      var cur = sh.getRange(row, 1, 1, 17).getValues()[0];
+      var put = function (c, v) { if (v) cur[c - 1] = v; };
+      put(2, name); put(3, age); put(4, parent); put(8, en); put(9, zh); put(17, days);
+      if (pkg) cur[12] = PKG_YES;
+      cur[4] = "'" + phone; cur[13] = cur[13] ? (String(cur[13]).indexOf('Web') >= 0 ? cur[13] : cur[13] + ' + Web lồng tiếng') : 'Web lồng tiếng';
+      sh.getRange(row, 1, 1, 17).setValues([cur]);
+    } else {
+      var line = [when, name, age, parent, "'" + phone, '', '', en || '', zh || '', '', '', '', pkg ? PKG_YES : '', 'Web lồng tiếng', '', '', days || ''];
+      sh.getRange(sh.getLastRow() + 1, 1, 1, line.length).setValues([line]);
+    }
+    mua3Prep_(sh);
     return true;
   } catch (e) { Logger.log('Ghi file Mùa 3 lỗi: ' + e); return false; }
 }
@@ -312,6 +339,7 @@ function ksSave_(id, ans) {
 
 /* Chạy tay một lần sau khi cài: cấp quyền mở file Mùa 3 và ghi 1 dòng thử (xoá dòng đó sau khi thấy) */
 function thuGhiMua3() {
+  try { mua3Prep_(mua3Sheet_()); Logger.log('Đã thêm cột R "' + MUA3_TICK_HEAD + '" (ô tick) cho mọi dòng.'); } catch (e) { Logger.log('Chưa mở được file Mùa 3: ' + e); }
   Logger.log(ghiMua3_(new Date(), 'Bé thử (xoá dòng này)', '5 tuổi (2021)', 'Thử', '0900000000', false) ? 'Đã ghi 1 dòng thử vào file Mùa 3.' : 'Chưa ghi được, xem lỗi ở trên.');
 }
 
@@ -644,6 +672,15 @@ function onOpen() {
     .addItem('Tạo 20 mã mới', 'taoMaHocLieu')
     .addToUi();
 }
+/* CES tick ô "Kích hoạt học liệu" (cột R) ở dòng nào có SĐT này → mở gói cho cả nhà */
+function pkgTick_(phone) {
+  try {
+    var sh = mua3Sheet_(), n = sh.getLastRow() - 1; if (n < 1) return false;
+    var ph = sh.getRange(2, 5, n, 1).getDisplayValues(), tk = sh.getRange(2, MUA3_TICK, n, 1).getValues();
+    for (var i = 0; i < n; i++) if (tk[i][0] === true && phone_(ph[i][0]) === phone) return true;
+  } catch (e) { Logger.log('Đọc cột kích hoạt lỗi: ' + e); }
+  return false;
+}
 function maKey_(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 /* Tạo 20 mã dạng CES-7K4P (bỏ chữ dễ nhầm O/0, I/1), ghi vào trang "Mã học liệu" */
 function taoMaHocLieu() {
@@ -659,6 +696,7 @@ function taoMaHocLieu() {
 }
 function pkg_(phone) {
   phone = phone_(phone); if (!phone) return false;
+  if (pkgTick_(phone)) return true;
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH_MA); if (!sh || sh.getLastRow() < 2) return false;
   return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues().some(function (r) { return r[1] === 'Đã dùng' && phone_(r[2]) === phone; });
 }

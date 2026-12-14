@@ -250,6 +250,14 @@
         throw { show: (j && j.error) || "Mã chưa đúng, bố mẹ kiểm tra lại nhé." };
       }, function () { throw { show: "Chưa kết nối được mạng, bố mẹ thử lại nhé." }; });
     },
+    /* gói 49K mở bằng ô tick "Kích hoạt học liệu" trong file Mùa 3: hỏi lại máy chủ xem CES đã tick chưa */
+    checkPkg: function () {
+      var u = user();
+      if (!u) return Promise.reject({ show: "Bố mẹ đăng nhập cho bé trước nhé." });
+      if (!API) return Promise.reject({ show: "Web chưa nối máy chủ, bố mẹ nhắn CES qua Zalo nhé." });
+      return fetch(API + "?action=pkg&id=" + encodeURIComponent(u.id)).then(function (r) { return r.json(); }, function () { throw { show: "Chưa kết nối được mạng, bố mẹ thử lại nhé." }; })
+        .then(function (j) { if (j && j.ok && j.pkg) { set(pkgKey(), true); return true; } throw { show: "CES chưa xác nhận chuyển khoản. Khi CES báo qua Zalo, bố mẹ bấm lại nút này nhé." }; });
+    },
     login: function () { showLogin(true); },
     signup: function () { showLogin(true, "reg"); },
     /* đăng ký tham gia ngay trên web: { kid, age, parent, phone, pkg } → tạo tài khoản và đăng nhập luôn */
@@ -436,6 +444,14 @@
   function style() { if (styled) return; styled = true; var s = el("style"); s.textContent = CSS; document.head.appendChild(s); }
 
   function saveKid(u) {
+    /* bé từng học bản thử (mã "thu-…") rồi đăng ký / đăng nhập thật cùng tên + SĐT: mang sao, ngày đã xong theo */
+    try {
+      if (u && u.id && !/^thu-/.test(u.id)) {
+        var suf = ":thu-" + u.id, ks = [];
+        for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.slice(-suf.length) === suf) ks.push(k); }
+        ks.forEach(function (k) { var nk = k.slice(0, -suf.length) + ":" + u.id; if (localStorage.getItem(nk) == null) localStorage.setItem(nk, localStorage.getItem(k)); localStorage.removeItem(k); });
+      }
+    } catch (e) {}
     var kids = get("lt7-kids", []).filter(function (k) { return k.id !== u.id; });
     kids.unshift(u); set("lt7-kids", kids.slice(0, 8)); set("lt7-user", u);
   }
@@ -449,6 +465,8 @@
     if (r && r.parent) req = { action: "register", name: u.name, phone: u.phone, age: r.age, en: r.en || "", zh: r.zh || "", days: r.days || "", parent: r.parent, pkg: !!r.pkg };
     else req = { action: "login", name: u.name, phone: u.phone };
     post(req, 15000).then(function (j) {
+      /* bé chỉ "đăng nhập thử", chưa từng đăng ký: mời bố mẹ đăng ký (sao, ngày đã xong vẫn giữ trên máy, đăng ký đúng tên + SĐT là về lại) */
+      if (j && j.ok === false && req.action === "login") { try { localStorage.removeItem("lt7-user"); } catch (x) {} location.reload(); return; }
       if (!j || !j.ok || !j.student) return;
       var old = u.id, nu = j.student, suf = ":" + old, keys = [];
       for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.slice(-suf.length) === suf) keys.push(k); }
@@ -504,7 +522,7 @@
       '<dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd>' +
       '<dt>Số tiền</dt><dd>49.000đ <button type="button" class="lc-cp" data-copy="49000">Chép</button></dd>' +
       '<dt>Nội dung</dt><dd>' + esc(ck) + ' <button type="button" class="lc-cp" data-copy="' + esc(ck) + '">Chép</button></dd></dl>' +
-      '<ol><li>Quét mã QR, chuyển 49.000đ với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua Zalo CES, CES gửi lại mã mở khoá để mẹ nhập trong bài học.</li></ol>' +
+      '<ol><li>Quét mã QR, chuyển 49.000đ với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua Zalo CES, CES xác nhận và mở gói cho con theo số điện thoại đăng ký.</li></ol>' +
       '<a class="lc-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>';
   }
   function copyBtn(b) {
