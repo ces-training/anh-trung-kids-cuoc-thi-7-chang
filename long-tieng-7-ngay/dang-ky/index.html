@@ -2,11 +2,312 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Đăng ký thử thách · Lồng tiếng Anh – Trung</title>
-<!-- Đăng ký đã chuyển vào màn vào web (Đăng ký · Đăng nhập), 14/12/2026. Giữ trang này để link cũ vẫn dùng được. -->
-<meta http-equiv="refresh" content="0;url=../?dk">
-<script>location.replace("../?dk");</script>
+<meta name="description" content="Đăng ký cho con tham gia Thử thách lồng tiếng Anh – Trung Kids, Học 1 được 2. Chặng 1: 7 ngày, miễn phí.">
+<meta name="theme-color" content="#6cc4ff">
+<link rel="icon" href="../assets/pixel/sun.png">
+<link rel="stylesheet" href="../assets/pixel/pixel.css">
+<script src="../assets/lc-track.js" data-chip="off" data-login="off"></script>
+<style>
+  :root{--sans:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--line:#e7d6b4}
+  body{min-height:100vh;background:linear-gradient(#6cc4ff 0,#98d9ff 380px,#c3e8ff 620px,#b6ec98 620px,#9be07f 100%);background-attachment:fixed}
+  .wrap{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 48px;display:grid;gap:22px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .top img.logo{height:58px;width:auto;background:#fff;padding:4px 10px}
+  .top a.home{font-size:22px;color:#fff;text-decoration:none;background:rgba(46,34,56,.45);padding:2px 10px;text-shadow:1px 1px 0 var(--ink)}
+
+  .hero{text-align:center;display:grid;gap:10px;justify-items:center;padding-top:4px}
+  .hero h1{margin:0;font-size:clamp(34px,8vw,58px);line-height:.95;color:var(--yellow);letter-spacing:.02em;
+    text-shadow:-3px 0 0 var(--ink),3px 0 0 var(--ink),0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px -3px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),0 6px 0 rgba(46,34,56,.3)}
+  .hero .h1s{font-size:.62em;letter-spacing:.01em}
+  .hero .sub{font-size:clamp(26px,5.4vw,36px);color:#fff;text-shadow:2px 2px 0 var(--ink);line-height:1}
+  .hero .chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:4px}
+  .hero .chips span{font-size:22px;padding:2px 12px}
+  .free{background:var(--green)!important;color:#fff!important;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  .cast{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-bottom:0}
+  .cast img{height:76px;width:auto;filter:drop-shadow(0 3px 0 rgba(46,34,56,.25))}
+
+  .card{background:var(--paper);padding:20px 18px;font-family:var(--sans);font-size:17px;line-height:1.5}
+  .card h2{font-family:'VT323',monospace;font-weight:400;font-size:32px;line-height:1;margin:0 0 12px;color:var(--ink)}
+  .card p{margin:0 0 10px}
+  .freeline{background:#eaf7e6;box-shadow:0 0 0 3px var(--green);padding:10px 12px}
+  .quote{font-style:italic;color:#5c4a52;border-left:4px solid var(--orange);padding-left:12px}
+  .pts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+  .pts li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start}
+  .pts .ic{width:40px;height:40px;display:grid;place-items:center;font-size:22px;background:#fff4d8;box-shadow:0 0 0 3px var(--ink)}
+  .pts b{display:block}
+  .prize{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .prize div{background:#fff;padding:12px;box-shadow:0 0 0 3px var(--line);text-align:center}
+  .prize div b{display:block;font-size:16px}
+  .prize .em{font-size:34px;line-height:1.1}
+  @media (max-width:520px){.prize{grid-template-columns:1fr}}
+
+  /* form */
+  form{display:grid;gap:16px}
+  .f{display:grid;gap:6px}
+  .f label{font-weight:800;font-size:16px}
+  .f small{font-size:14px;color:var(--mute);font-weight:600}
+  .f input,.f select{font:inherit;font-size:19px;font-weight:700;padding:12px 14px;border:3px solid var(--line);border-radius:0;background:#fff;color:var(--ink);width:100%;min-height:52px;
+    box-shadow:inset 0 3px 0 rgba(46,34,56,.06);-webkit-appearance:none;appearance:none}
+  .f select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+    background-position:calc(100% - 22px) 52%,calc(100% - 15px) 52%;background-size:7px 7px;background-repeat:no-repeat;padding-right:40px}
+  .f input:focus,.f select:focus{outline:none;border-color:var(--blue)}
+  .f.bad input,.f.bad select{border-color:var(--red)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.row2{grid-template-columns:1fr}}
+
+  .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:420px){.days{grid-template-columns:repeat(2,1fr)}}
+  .days label{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;background:#fff;box-shadow:0 0 0 3px var(--line);font-weight:800;font-size:18px;cursor:pointer}
+  .days input{position:absolute;opacity:0;pointer-events:none}
+  .days label:has(input:checked){box-shadow:0 0 0 3px var(--green-d);background:#f2fbef}
+  .days label:has(input:focus-visible){outline:3px solid var(--blue)}
+  .offer{background:#fff3e2;box-shadow:0 0 0 3px var(--orange);padding:16px;margin:6px 0 14px;display:grid;gap:6px}
+  .offer .tag{justify-self:start;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:2px 10px;letter-spacing:.04em}
+  .offer b.t{font-size:21px;line-height:1.2}
+  .offer .deal{margin:0;font-weight:700}.offer .deal b{color:#c2410c}
+  .offer ul{margin:4px 0 0;padding-left:20px;font-size:16px}
+  .buy{justify-content:center;width:100%;font-size:28px;min-height:62px;background:var(--red);animation:buy 1.6s ease-in-out infinite}
+  @keyframes buy{50%{transform:scale(1.03)}}
+  @media (prefers-reduced-motion:reduce){.buy{animation:none}}
+  .opt{display:grid;gap:10px}
+  .opt > span{font-weight:800;font-size:16px}
+  .choice{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:14px;background:#fff;box-shadow:0 0 0 3px var(--line);cursor:pointer}
+  .choice input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--green-d)}
+  .choice b{display:block;font-size:17px}
+  .choice small{display:block;font-size:15px;color:#5c4a52;margin-top:2px}
+  .choice:has(input:checked){box-shadow:0 0 0 3px var(--green-d);background:#f2fbef}
+  .choice ul{margin:6px 0 0;padding-left:18px;font-size:15px;color:#5c4a52}
+  .price{display:inline-block;margin-left:6px;padding:0 8px;background:var(--yellow);font-family:'VT323',monospace;font-size:22px;line-height:1.2;color:var(--ink)}
+
+  .err{color:#c2412d;font-weight:800;min-height:1.2em;margin:0}
+  .go{justify-content:center;font-size:32px;min-height:64px;width:100%;background:var(--orange)}
+  .note{font-size:14px;color:var(--mute);text-align:center;margin:0}
+
+  /* sau khi đăng ký */
+  .ok h2{font-size:38px;color:var(--green-d)}
+  .acct{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:#fff;padding:14px;box-shadow:0 0 0 3px var(--line);margin:10px 0 14px}
+  .acct dt{color:var(--mute);font-weight:700}
+  .acct dd{margin:0;font-weight:800;word-break:break-word}
+  .pay{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start;background:#fff;padding:16px;box-shadow:0 0 0 3px var(--orange);margin:6px 0 14px}
+  .pay img{width:200px;height:200px;image-rendering:pixelated;display:block}
+  .pay .qcap{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
+  .pay dl{margin:0;display:grid;gap:2px}
+  .pay dt{color:var(--mute);font-size:14px;font-weight:700;margin-top:6px}
+  .pay dd{margin:0;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .cp{font:inherit;font-size:13px;font-weight:800;border:2px solid var(--line);background:#fffaf0;padding:2px 10px;min-height:32px;cursor:pointer}
+  @media (max-width:560px){.pay{grid-template-columns:1fr;justify-items:center}.pay dl{width:100%}}
+  .steps{margin:0 0 12px;padding-left:22px}
+  .steps li{margin-bottom:4px}
+  .acts{display:grid;gap:14px;margin-top:6px}
+  .acts .btn{justify-content:center}
+  .link{font:inherit;font-weight:800;border:0;background:none;color:var(--blue-d);text-decoration:underline;cursor:pointer;padding:6px;font-size:16px}
+  .demo{font-size:14px;background:#fff4d8;padding:8px 12px;margin:0 0 12px;box-shadow:0 0 0 2px var(--line)}
+</style>
 </head>
-<body><p><a href="../?dk">Bấm vào đây để đăng ký tham gia</a></p></body>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img class="logo pxf" src="../assets/pixel/ces-logo.webp" alt="CES · Giỏi tiếng Anh, siêu tiếng Trung">
+    <a class="home pxf" href="../">Trang chủ</a>
+  </div>
+
+  <header class="hero">
+    <div class="cast" aria-hidden="true">
+      <img src="../assets/nv/kids_bong_a.webp" alt=""><img src="../assets/nv/huou_huou2_a.webp" alt=""><img src="../assets/nv/kids_xiaomei_a.webp" alt="">
+    </div>
+    <div class="sub">Chuỗi thử thách</div>
+    <h1 class="title">LỒNG TIẾNG<br><span class="h1s">ANH – TRUNG KIDS</span></h1>
+    <div class="sub">Học 1 được 2</div>
+    <div class="chips"><span class="chip">Chặng 1 · 7 ngày · 14/12 – 20/12/2026</span><span class="chip free">MIỄN PHÍ THAM GIA</span></div>
+  </header>
+
+  <section class="card pxf" id="intro">
+    <p class="quote">Mua bao nhiêu khoá học, tải đủ app xịn, sách song ngữ xếp kín kệ… nhưng cứ bảo con nói là con lắc đầu ngại ngùng?</p>
+    <p>Ba mẹ muốn con được tắm mình trong cả tiếng Anh và tiếng Trung từ nhỏ, nhưng lo con loạn ngôn hay quá tải. Chuỗi thử thách lồng tiếng của CES đi theo lộ trình <b>7 – 21 – 50 – 100 ngày</b>, giúp con làm quen hai ngôn ngữ thật tự nhiên và đầy hứng thú.</p>
+    <p class="freeline"><b>Lồng tiếng miễn phí 7 – 21 – 50 – 100 ngày:</b> video hoạt hình Anh – Trung, con lồng tiếng trực tiếp trên website.</p>
+    <h2>Học 1 được 2</h2>
+    <ul class="pts">
+      <li><span class="ic" aria-hidden="true">🎬</span><span><b>Một bối cảnh, hai ngôn ngữ</b>Anh và Trung trong cùng một video hoạt hình sinh động.</span></li>
+      <li><span class="ic" aria-hidden="true">🪜</span><span><b>Thẩm thấu từng bước</b>Từ đơn → cụm từ → câu hoàn chỉnh.</span></li>
+      <li><span class="ic" aria-hidden="true">⏱️</span><span><b>Mỗi ngày chỉ 15 phút</b>Con tăng vốn từ, tự tin nói câu đơn và luyện đọc song ngữ.</span></li>
+    </ul>
+    <h2 style="margin-top:18px">Về đích 7/7 ngày, con nhận</h2>
+    <div class="prize">
+      <div><span class="em" aria-hidden="true">🏅</span><b>Chứng nhận điện tử</b>Thử thách lồng tiếng Anh Trung Kids – Chặng 1</div>
+      <div><span class="em" aria-hidden="true">🎞️</span><b>Video recap riêng của con</b>20–30 giây, ghi lại khoảnh khắc lồng tiếng đáng yêu</div>
+    </div>
+  </section>
+
+  <section class="card pxf" id="formCard">
+    <h2>Đăng ký cho con</h2>
+    <p class="demo" id="demo" hidden>Web đang chạy bản thử: thông tin chỉ lưu trên máy này, chưa gửi về BTC.</p>
+    <form id="reg" novalidate>
+      <div class="f" data-f="kid">
+        <label for="kid">Tên của con</label>
+        <input id="kid" name="kid" maxlength="40" autocomplete="off" placeholder="Ví dụ: Minh An">
+        <small>Dùng để in chứng nhận và để con đăng nhập vào học.</small>
+      </div>
+      <div class="f" data-f="age">
+        <label for="age">Độ tuổi</label>
+        <select id="age" name="age">
+          <option value="">Chọn tuổi của con</option>
+          <option>3 tuổi (2023)</option><option>4 tuổi (2022)</option><option>5 tuổi (2021)</option><option>6 tuổi (2020)</option>
+          <option>7 tuổi (2019)</option><option>8 tuổi (2018)</option><option>9 tuổi (2017)</option><option>10 tuổi (2016)</option>
+          <option>11 tuổi (2015)</option><option>12 tuổi (2014)</option><option>Trên 12 tuổi</option>
+        </select>
+      </div>
+      <div class="f" data-f="en">
+        <label for="en">Trình độ tiếng Anh của con</label>
+        <select id="en" name="en">
+          <option value="">Chọn trình độ (khung Cambridge)</option>
+          <option>Chưa biết gì (Bắt đầu từ số 0)</option><option>Mới làm quen cơ bản (Chưa theo khung trình độ)</option><option>Pre-Starters (Làm quen từ vựng &amp; câu đơn giản)</option>
+          <option>Starters (Pre A1 Starters)</option><option>Movers (A1 Movers)</option><option>Flyers (A2 Flyers trở lên)</option>
+        </select>
+      </div>
+      <div class="f" data-f="zh">
+        <label for="zh">Trình độ tiếng Trung của con</label>
+        <select id="zh" name="zh">
+          <option value="">Chọn trình độ (khung YCT)</option>
+          <option>Chưa biết gì (Bắt đầu từ số 0)</option><option>Mới làm quen cơ bản (Nghe/nhại vài từ chào hỏi đơn giản)</option><option>YCT Cấp 1 (Khoảng 80 từ vựng cơ bản)</option>
+          <option>YCT Cấp 2 (Khoảng 150 từ vựng)</option><option>YCT Cấp 3 (Khoảng 300 từ vựng)</option><option>YCT Cấp 4 trở lên (Từ 600 từ vựng trở lên)</option>
+        </select>
+      </div>
+      <div class="f" data-f="days">
+        <label>Ba mẹ muốn con tham gia thử thách bao nhiêu ngày?</label>
+        <div class="days"><label><input type="radio" name="days" value="7 ngày"><span>7 ngày</span></label><label><input type="radio" name="days" value="21 ngày"><span>21 ngày</span></label><label><input type="radio" name="days" value="50 ngày"><span>50 ngày</span></label><label><input type="radio" name="days" value="100 ngày"><span>100 ngày</span></label></div>
+      </div>
+      <div class="row2">
+        <div class="f" data-f="parent">
+          <label for="parent">Tên phụ huynh</label>
+          <input id="parent" name="parent" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Thu Hà">
+        </div>
+        <div class="f" data-f="phone">
+          <label for="phone">Số điện thoại</label>
+          <input id="phone" name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="09xx xxx xxx">
+          <small>Cũng là mật khẩu để con vào học.</small>
+        </div>
+      </div>
+
+      <p class="err" id="err" aria-live="polite"></p>
+      <button class="btn go" id="go" type="submit">ĐĂNG KÝ ▶</button>
+      <p class="note">Đã đăng ký rồi? <a href="../hoc/">Vào học</a></p>
+    </form>
+  </section>
+
+  <section class="card pxf ok" id="done" hidden aria-live="polite">
+    <h2 id="hi">Đăng ký xong!</h2>
+    <p>Con đã sẵn sàng lồng tiếng. Máy này đã nhớ con, lần sau bấm <b>Vào học</b> là được.</p>
+    <p style="margin:12px 0 0;font-weight:800">Vào học trên máy khác thì nhập:</p>
+    <dl class="acct"><dt>Tên của con</dt><dd id="aName"></dd><dt>Mật khẩu</dt><dd id="aPhone"></dd></dl>
+
+    <h2 style="font-size:28px;margin-top:6px">Ưu đãi cho bố mẹ muốn con học sâu hơn</h2>
+    <div class="offer">
+      <span class="tag">CHỈ 49K</span>
+      <b class="t">GÓI HỌC LIỆU CẢ CHẶNG 100 NGÀY</b>
+      <p class="deal">Trả <b>một lần 49.000đ</b>, dùng trọn 100 ngày · <b>chưa tới 500đ mỗi ngày</b></p>
+      <ul>
+        <li>Flashcard Anh – Trung theo từng video</li>
+        <li>Game quiz vui, tích sao đổi quà</li>
+        <li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li>
+        <li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li>
+      </ul>
+    </div>
+    <button class="btn buy" type="button" id="buy">MUA TRỌN BỘ 49K ▶</button>
+
+    <div id="payBox" hidden>
+      <h2 style="color:var(--orange-d);font-size:30px;margin-top:14px">Chuyển khoản gói học liệu 100 ngày</h2>
+      <div class="pay">
+        <div><img src="../assets/qr-chuyen-khoan.png" alt="Mã QR chuyển khoản Agribank, tài khoản 2119205154020, BUI THI ANG" width="200" height="200"><p class="qcap">Quét bằng app ngân hàng</p></div>
+        <dl>
+          <dt>Ngân hàng</dt><dd>Agribank – CN Đại Hợp – TP Hải Phòng</dd>
+          <dt>Số tài khoản</dt><dd>2119205154020 <button class="cp" type="button" data-copy="2119205154020">Chép</button></dd>
+          <dt>Chủ tài khoản</dt><dd>BUI THI ANG</dd>
+          <dt>Số tiền</dt><dd>49.000đ <button class="cp" type="button" data-copy="49000">Chép</button></dd>
+          <dt>Nội dung</dt><dd><span id="ck"></span> <button class="cp" type="button" id="ckCopy">Chép</button></dd>
+        </dl>
+      </div>
+      <ol class="steps">
+        <li>Quét mã QR, nhập số tiền <b>49.000đ</b> và nội dung như trên.</li>
+        <li>Chụp màn hình chuyển khoản thành công (bill), gửi bill qua <b>Zalo CES</b>.</li>
+        <li>CES gửi lại <b>mã mở khoá</b> (dạng CES-XXXX). Mẹ nhập mã ở tab Từ vựng hoặc Quiz trong bài học.</li>
+      </ol>
+      <a class="btn go" href="https://zalo.me/0974840845" target="_blank" rel="noopener" style="background:#0068FF;font-size:24px;min-height:56px">Gửi bill qua Zalo CES · 0974.840.845</a>
+    </div>
+
+    <div class="acts">
+      <a class="btn go" href="../hoc/" style="background:var(--green)">VÀO HỌC NGAY ▶</a>
+      <p class="note">Chưa cần mua cũng được: con vẫn lồng tiếng miễn phí cả hành trình.</p>
+      <button class="link" type="button" id="again">Đăng ký thêm cho anh chị em của con</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var F = document.getElementById("reg"), err = document.getElementById("err"), go = document.getElementById("go");
+  var LC = window.LC;
+  if (!LC || !LC.api) document.getElementById("demo").hidden = false;
+
+  function bad(name) {
+    F.querySelectorAll(".f").forEach(function (x) { x.classList.toggle("bad", x.dataset.f === name); });
+    if (name) { var el = F.elements[name]; if (el && el.focus) el.focus(); else if (el && el[0]) el[0].focus(); }
+  }
+  F.addEventListener("input", function (e) { var f = e.target.closest(".f"); if (f) f.classList.remove("bad"); });
+
+  function copy(t, b) {
+    var o = b.textContent, done = function () { b.textContent = "Đã chép"; setTimeout(function () { b.textContent = o; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(done, function () { b.textContent = "Bấm giữ để chép"; }); } catch (e) { b.textContent = "Bấm giữ để chép"; }
+  }
+  document.querySelectorAll("[data-copy]").forEach(function (b) { b.onclick = function () { copy(b.dataset.copy, b); }; });
+  document.getElementById("ckCopy").onclick = function () { copy(document.getElementById("ck").textContent, this); };
+
+  F.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var dd = F.querySelector("input[name=days]:checked");
+    var d = { kid: F.kid.value, age: F.age.value, en: F.en.value, zh: F.zh.value, days: dd ? dd.value : "", parent: F.parent.value, phone: F.phone.value };
+    err.textContent = ""; bad("");
+    if (!LC || !LC.register) { err.textContent = "Trang chưa tải xong, bố mẹ thử lại nhé."; return; }
+    go.disabled = true; go.textContent = "ĐANG GỬI…";
+    LC.register(d).then(function (u) {
+      var name = d.kid.replace(/\s+/g, " ").trim();
+      document.getElementById("hi").textContent = "Chào mừng " + name + "!";
+      document.getElementById("aName").textContent = name;
+      document.getElementById("aPhone").textContent = "số điện thoại " + LC.phone(d.phone);
+      document.getElementById("ck").textContent = name + " - " + d.age.split(" (")[0];
+      document.getElementById("payBox").hidden = true;
+      document.getElementById("buy").hidden = false;
+      who = u;
+      document.getElementById("formCard").hidden = true;
+      document.getElementById("intro").hidden = true;
+      var done = document.getElementById("done"); done.hidden = false;
+      done.scrollIntoView({ behavior: "smooth", block: "start" });
+      try { LC.cheer && LC.cheer(); } catch (x) {}
+    }).catch(function (x) {
+      err.textContent = (x && x.show) || "Chưa đăng ký được, bố mẹ thử lại nhé.";
+      if (x && x.field) bad(x.field);
+    }).then(function () { go.disabled = false; go.textContent = "ĐĂNG KÝ ▶"; });
+  });
+
+  /* bấm MUA TRỌN BỘ 49K: mở QR và ghi nhận mẹ quan tâm gói (cột M file Mùa 3) */
+  var who = null;
+  document.getElementById("buy").onclick = function () {
+    this.hidden = true;
+    var pb = document.getElementById("payBox"); pb.hidden = false; pb.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (LC && LC.api && who && !/^thu-/.test(who.id)) LC.post({ action: "ks", id: who.id, ans: { pkg: "Có, mình đăng ký gói học liệu bổ trợ" } }, 12000).catch(function () {});
+  };
+
+  /* anh chị em: giữ tên phụ huynh và số điện thoại, xoá tên con */
+  document.getElementById("again").onclick = function () {
+    F.kid.value = ""; F.age.value = ""; F.en.value = ""; F.zh.value = "";
+    document.getElementById("done").hidden = true;
+    document.getElementById("intro").hidden = false;
+    document.getElementById("formCard").hidden = false;
+    document.getElementById("formCard").scrollIntoView({ block: "start" });
+    F.kid.focus();
+  };
+})();
+</script>
+</body>
 </html>

@@ -598,7 +598,7 @@
       };
     }
 
-    function go(s) { if (s === "reg") reg(); else if (s === "login") login(); else start(); }
+    function go(s) { if (s === "reg") { location.href = ROOT + "dang-ky/"; return; } if (s === "login") login(); else start(); }
     go(step || "start");
   }
 
@@ -617,9 +617,8 @@
 
   function boot() {
     if (!TOP) { if (PAGE === "lesson" && user()) ev("open", { game: document.title.slice(0, 80) }); return; }
-    var dk = /[?&]dk\b/.test(location.search);
-    if (!user()) { if (!NOLOGIN) showLogin(false, dk ? "reg" : ""); return; }
-    if (dk && !NOLOGIN) showLogin(true, "reg");
+    if (/[?&]dk\b/.test(location.search) && !NOLOGIN) { location.replace(ROOT + "dang-ky/"); return; }
+    if (!user()) { if (!NOLOGIN) showLogin(false); return; }
     if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
     if (PAGE === "lesson") ev("open", { game: document.title.slice(0, 80) });
     flush();
