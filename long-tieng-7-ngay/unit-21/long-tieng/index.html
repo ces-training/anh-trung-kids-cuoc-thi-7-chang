@@ -448,7 +448,7 @@ $('#bGear').onclick=()=>{$('#sets').hidden=!$('#sets').hidden;};
 $('#speed').oninput=e=>{speed=+e.target.value;SS('lt7_speed',speed);applySpeed();};
 
 /* ---------- các tab như trang Truyện Little Seed: Từ vựng, Đọc tiếng Anh, Đọc tiếng Trung, Quiz, Phiếu bài tập ---------- */
-const XT=['words','en','zh','games','quiz','audio','ws'], RT='../../', LOCKED=['words','quiz','audio','ws'];
+const XT=['words','en','zh','games','quiz','audio','ws'], RT='../../', LOCKED=['quiz','audio','ws'];
 const B=()=>(window.BAI||{})[day];
 const au=new Audio();let auBtn=null,readAll=false,nn=null;
 function stopAud(){au.pause();if(nn)nn.pause();readAll=false;try{window.LTGAMES&&LTGAMES.stop();}catch(e){}if(auBtn)auBtn.classList.remove('playing');auBtn=null;}
@@ -477,7 +477,7 @@ function paywall(what,head){
   <dt>Chủ tài khoản</dt><dd>PHAM DUC ANH</dd><dt>Số tiền</dt><dd><b>49.000đ</b> <button class="pill sm" data-copy="49000">Chép</button></dd>
   <dt>Nội dung</dt><dd>${ck?`<b>${esc(ck)}</b> <button class="pill sm" data-copy="${esc(ck)}">Chép</button>`:'Tên con - Tuổi <small>(ví dụ: Bé Bơ - 6 tuổi)</small>'}</dd></dl></div>
   <ol class="pw-steps"><li>Quét mã QR, chuyển <b>49.000đ</b> với nội dung như trên.</li><li>Chụp màn hình chuyển khoản thành công (bill).</li><li>Gửi bill qua <b>Zalo CES</b>. ${demo?'CES gửi lại <b>mã mở khoá</b>, mẹ nhập vào ô bên dưới.':'CES xác nhận và <b>mở gói cho con</b> theo số điện thoại đăng ký. Mẹ bấm <b>Kiểm tra mở gói</b> bên dưới là con học được ngay.'}</li></ol>
-  <p class="pw-free">Video, lồng tiếng, đọc tiếng Anh, đọc tiếng Trung và game Đua vịt vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
+  <p class="pw-free">Video, từ vựng, lồng tiếng, đọc tiếng Anh, đọc tiếng Trung và game Đua vịt vẫn <b>miễn phí</b> 7 – 21 – 50 – 100 ngày. Gói 49K thêm học liệu để con ôn và nhớ lâu hơn.</p>
   <a class="bigbtn pw-zalo" href="https://zalo.me/0974840845" target="_blank" rel="noopener">Gửi bill qua Zalo CES · 0974.840.845</a></div>
  ${demo?'':'<div class="pw-code pw-chk"><label>Đã gửi bill cho CES?</label><div class="row"><button class="bigbtn" type="button" data-chk>Kiểm tra mở gói</button></div><p class="pw-err" aria-live="polite"></p></div>'}
  ${!demo?'':`<form class="pw-code" novalidate><label for="pwCode">Đã có mã? Nhập mã mở khoá</label><div class="row"><input id="pwCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="CES-XXXX"><button class="bigbtn" type="submit">Mở khoá</button></div>
@@ -512,9 +512,8 @@ function card(w,kind){const zh=`<div class="fc-zh">${rubyZH(w.zh,w.py)}</div>`;
  </div></div>`;}
 function xWords(X,D){
  X.innerHTML=`<div class="x-head"><p class="hint">Bấm vào thẻ để lật. Bấm nút loa để nghe giọng thật trong video.</p></div>
-  <h3 class="x-h">Từ trong bài</h3><p class="hint">Các từ con học hôm nay. Các từ này có trong phần Quiz.</p><div class="fcs">${PAID()?D.words.map(w=>card(w,'w')).join(''):D.words.slice(0,2).map(w=>card(w,'w')).join('')+D.words.slice(2).map(lockedTile).join('')}</div>
-  ${PAID()?`<h3 class="x-h" style="margin-top:22px">Cụm từ</h3><p class="hint">Ghép các từ thành cụm ngắn, con nghe và nói theo.</p><div class="fcs">${D.phrases.map(w=>card(w,'p')).join('')}</div>`:paywall('2 thẻ từ')}`;
- wirePaywall(X);
+  <h3 class="x-h">Từ trong bài</h3><p class="hint">Các từ con học hôm nay. Các từ này có trong phần Quiz.</p><div class="fcs">${D.words.map(w=>card(w,'w')).join('')}</div>
+  <h3 class="x-h" style="margin-top:22px">Cụm từ</h3><p class="hint">Ghép các từ thành cụm ngắn, con nghe và nói theo.</p><div class="fcs">${D.phrases.map(w=>card(w,'p')).join('')}</div>`;
  X.querySelectorAll('.fc').forEach(c=>{const flip=()=>c.classList.toggle('on');c.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();playA(s.dataset.a,s);return;}flip();};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};});}
 
 let page=0;
