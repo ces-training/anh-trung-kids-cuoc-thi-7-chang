@@ -12,6 +12,7 @@
   var ROOT = me && me.src ? new URL("../", me.src).href : location.origin + "/";
   var MODE = (me && me.getAttribute("data-mode")) || "kid";
   var NOCHIP = !!(me && me.getAttribute("data-chip") === "off");
+  var NOLOGIN = !!(me && me.getAttribute("data-login") === "off");   /* trang Đăng ký: không bật bảng đăng nhập */
 
   try { var sx = document.createElement("script"); sx.src = ROOT + "assets/lc-sfx.js"; (document.head || document.documentElement).appendChild(sx); } catch (e) {}
 
@@ -249,7 +250,21 @@
         throw { show: (j && j.error) || "Mã chưa đúng, bố mẹ kiểm tra lại nhé." };
       }, function () { throw { show: "Chưa kết nối được mạng, bố mẹ thử lại nhé." }; });
     },
-    login: function () { showLogin(true); }
+    login: function () { showLogin(true); },
+    /* đăng ký tham gia ngay trên web: { kid, age, parent, phone, pkg } → tạo tài khoản và đăng nhập luôn */
+    register: function (f) {
+      var n = String(f.kid || "").replace(/\s+/g, " ").trim(), p = phone(f.phone);
+      if (!n) return Promise.reject({ show: "Bố mẹ điền tên của con nhé.", field: "kid" });
+      if (!f.age) return Promise.reject({ show: "Bố mẹ chọn độ tuổi của con nhé.", field: "age" });
+      if (!String(f.parent || "").trim()) return Promise.reject({ show: "Bố mẹ điền tên phụ huynh nhé.", field: "parent" });
+      if (p.length !== 10 || p.charAt(0) !== "0") return Promise.reject({ show: "Số điện thoại gồm 10 số, bắt đầu bằng số 0. Bố mẹ kiểm tra lại nhé.", field: "phone" });
+      var body = { action: "register", name: n, age: String(f.age), parent: String(f.parent).replace(/\s+/g, " ").trim(), phone: p, pkg: !!f.pkg };
+      if (!API) { var u0 = { id: "thu-" + p + "-" + slug(n), name: n, phone: p, thu: true }; saveKid(u0); return Promise.resolve(u0); }  /* chưa nối Sheet: lưu trên máy */
+      return post(body, 15000).then(function (j) {
+        if (j && j.ok && j.student) { saveKid(j.student); if (j.student.pkg) set("lt-pkg:" + j.student.phone, true); return j.student; }
+        throw { show: (j && j.error) || "Chưa đăng ký được, bố mẹ thử lại nhé." };
+      }, function () { throw { show: "Chưa kết nối được mạng, bố mẹ kiểm tra rồi thử lại nhé." }; });
+    }
   };
   if (MODE !== "kid") return;
 
@@ -353,6 +368,8 @@
     ".lc-chip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-chip small{font-size:12px;opacity:.75;white-space:nowrap}" +
     ".lc-chip i{width:30px;height:30px;border-radius:50%;background:#4F9A55;color:#fff;display:grid;place-items:center;font-style:normal;font-size:15px}" +
     ".lc-chip{box-shadow:0 3px 0 #EAD7B8}" +
+    ".lc-new{display:grid;gap:2px;padding:12px 14px;border-radius:20px;background:#FFF6DA;border:3px solid #FFC94A;box-shadow:0 4px 0 #E8B53A;color:#3A2A00;text-decoration:none;font-weight:800;font-size:15px}" +
+    ".lc-new b{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:22px;color:#C2410C}" +
     "[hidden]{display:none!important}";
 
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -373,7 +390,7 @@
 
   function showLogin(canClose) {
     style();
-    var prev = user(), kids = get("lt7-kids", []), formUrl = get("lt7-form", "");
+    var prev = user(), kids = get("lt7-kids", []), formUrl = ROOT + "dang-ky/";
     var ov = el("div", "lc-ov");
     ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Đăng nhập");
     var c = el("form", "lc-card");
@@ -383,22 +400,17 @@
       "<h2>Chào con! 你好！Hello!</h2>" +
       (kids.length ? '<span class="lc-sep">Bé nào đang học?</span><div class="lt7-kids">' +
         kids.map(function (k, i) { return '<button type="button" class="lc-kid' + (prev && prev.id === k.id ? " on" : "") + '" data-i="' + i + '">' + esc(k.name) + "</button>"; }).join("") +
-        '</div><span class="lc-sep">Hoặc đăng nhập bé khác</span>' : "<p>Bố mẹ đăng nhập giúp con nhé. Máy sẽ nhớ cho lần sau.</p>") +
-      '<label>Tên đăng nhập của bé<input name="n" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="phamminhan2019"><span class="lc-hint" style="display:block;font-weight:700;font-size:13px;line-height:1.4;color:#7a6652;margin-top:4px">Bố mẹ điền họ tên của bé viết liền, không dấu, thêm năm sinh.<br>Ví dụ: Phạm Minh An, sinh năm 2019 ➜ <b style="color:#3D2F24">phamminhan2019</b></span></label>' +
+        '</div><span class="lc-sep">Hoặc đăng nhập bé khác</span>' : '<a class="lc-new" href="' + esc(formUrl) + '">Lần đầu tham gia? <b>Đăng ký cho con ▶</b></a><span class="lc-sep">Đã đăng ký thì đăng nhập</span>') +
+      '<label>Tên của con<input name="n" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Minh An"><span class="lc-hint" style="display:block;font-weight:700;font-size:13px;line-height:1.4;color:#7a6652;margin-top:4px">Đúng tên của con lúc đăng ký. Có dấu hay không dấu, viết liền hay cách đều được.</span></label>' +
       '<label>Mật khẩu (số điện thoại bố hoặc mẹ)<span class="lc-pw"><input name="p" type="password" inputmode="numeric" autocomplete="current-password" maxlength="15" placeholder="09xx xxx xxx"><button type="button" class="lc-eye" data-eye>Hiện</button></span></label>' +
       '<div class="lc-err" aria-live="polite"></div>' +
       '<button class="lc-go" type="submit">Vào học ▶</button>' +
-      '<p class="lc-reg" data-reg' + (formUrl ? "" : " hidden") + '>Chưa có tài khoản? <a href="' + esc(formUrl) + '" target="_blank" rel="noopener">Đăng ký tại đây</a></p>' +
+      '<p class="lc-reg" data-reg>Chưa đăng ký thử thách? <a href="' + esc(formUrl) + '">Đăng ký tham gia tại đây</a></p>' +
       (prev ? '<button type="button" class="lc-out" data-out>Đăng xuất bé ' + esc(prev.name) + "</button>" : "");
     ov.appendChild(c);
     document.body.appendChild(ov);
     var err = c.querySelector(".lc-err"), btn = c.querySelector(".lc-go"), reg = c.querySelector("[data-reg]");
-    function showReg(u) {
-      if (!u) return;
-      set("lt7-form", u); formUrl = u;
-      reg.querySelector("a").href = u; reg.hidden = false;
-    }
-    if (API) fetch(API + "?action=config").then(function (r) { return r.json(); }).then(function (j) { if (j && j.form) showReg(j.form); }).catch(function () {});
+    function showReg() { reg.hidden = false; }
     function close() { ov.remove(); }
     c.addEventListener("click", function (e) {
       var k = e.target.closest("[data-i]");
@@ -445,7 +457,7 @@
 
   function boot() {
     if (!TOP) { if (PAGE === "lesson" && user()) ev("open", { game: document.title.slice(0, 80) }); return; }
-    if (!user()) { showLogin(false); return; }
+    if (!user()) { if (!NOLOGIN) showLogin(false); return; }
     if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
     if (PAGE === "lesson") ev("open", { game: document.title.slice(0, 80) });
     flush();

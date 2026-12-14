@@ -22,7 +22,7 @@ var SH_MA = 'Mã học liệu', MA_HEAD = ['Mã', 'Trạng thái', 'SĐT phụ h
 var NT_HEAD = ['Mã bé', 'Tên bé', 'Cập nhật', 'Dữ liệu nông trại'];
 var TZ = 'Asia/Ho_Chi_Minh', CAP_DAY = 40, SAT_STARS = 5;
 var EV_HEAD = ['Thời gian', 'Mã bé', 'Tên bé', 'Unit', 'Mục', 'Loại', 'Trò', 'Điểm', 'Tổng', '%', 'Giây', 'Ghi chú', 'Phiên'];
-var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú'];
+var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú', 'Độ tuổi', 'Tên phụ huynh', 'Muốn gói 49k', 'Nguồn đăng ký'];
 var TYPE = { open: 'Mở bài', time: 'Thời gian', score: 'Điểm', video: 'Video', audio: 'Ghi âm', game: 'Vào trò', gift: 'Tặng sao' };
 var GIFT_MAX = 20;  // tối đa số sao mỗi lần tặng
 var SEC = { 'warm-up': 'Warm-up', 'vocab-bai-1': 'Vocab Bài 1', 'vocab-bai-2': 'Vocab Bài 2', 'story': 'Story', 'practice': 'Practice', 'show-and-tell': 'Show and Tell', 'long-tieng': 'Lồng tiếng' };
@@ -164,6 +164,10 @@ function doPost(e) {
       try { return json_({ ok: true, student: login_(b.name, b.phone) }); }
       catch (le) { return json_({ ok: false, error: String(le.message || le), form: settings_().form }); }
     }
+    if (b.action === 'register') {
+      try { return json_({ ok: true, student: register_(b) }); }
+      catch (re) { return json_({ ok: false, error: String(re.message || re) }); }
+    }
     if (b.action === 'log') return json_({ ok: true, n: log_(b.events || []) });
     if (b.action === 'setClass') { checkKey_(b.key); return json_({ ok: true, student: setClass_(b.id, b.lop) }); }
     if (b.action === 'gift') { checkKey_(b.key); return json_({ ok: true, gifts: gift_(b.ids, b.n, b.why) }); }
@@ -186,7 +190,8 @@ function login_(name, phone) {
   var id = phone + '-' + slug_(name), now = new Date();
   var st = students_(), hit = null;
   st.list.forEach(function (k) { if (!hit && k.id === id) hit = k; });
-  if (!hit) throw new Error('Tên đăng nhập hoặc số điện thoại chưa đúng, hoặc bé chưa có tài khoản.');
+  if (!hit) st.list.forEach(function (k) { if (!hit && flat_(k.id) === flat_(id)) hit = k; });
+  if (!hit) throw new Error('Tên của con hoặc số điện thoại chưa đúng, hoặc bé chưa đăng ký. Bố mẹ bấm "Đăng ký tham gia" nhé.');
   st.sh.getRange(hit.row, 6).setValue(now);
   return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop, pkg: pkg_(phone) };
 }
@@ -200,6 +205,31 @@ function themTaiKhoan_(name, phone) {
   if (exist) return 'trung';
   st.sh.appendRow([id, name, "'" + phone, '', new Date(), '', '']);
   return 'moi';
+}
+
+function flat_(id) { return String(id || '').replace(/-/g, ''); }
+
+/* Đăng ký ngay trên web (trang /dang-ky/): tên con, độ tuổi, tên phụ huynh, SĐT, có muốn gói 49k.
+   Đã có tài khoản cùng SĐT + tên thì cập nhật thông tin và đăng nhập luôn. */
+function register_(b) {
+  var name = cleanName_(b.name), phone = phone_(b.phone);
+  var age = str_(b.age, 30).trim(), parent = cleanName_(b.parent), want = b.pkg ? 'Có' : 'Không';
+  if (!name || !slug_(name)) throw new Error('Bố mẹ điền tên của con nhé.');
+  if (!age) throw new Error('Bố mẹ chọn độ tuổi của con nhé.');
+  if (!parent) throw new Error('Bố mẹ điền tên phụ huynh nhé.');
+  if (phone.length !== 10) throw new Error('Số điện thoại gồm 10 số, bố mẹ kiểm tra lại nhé.');
+  var st = students_(), id = phone + '-' + slug_(name), now = new Date(), hit = null;
+  var sh = st.sh;
+  if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8, 1, 4).setValues([HS_HEAD.slice(7, 11)]).setFontWeight('bold').setBackground('#FFF1D6');
+  st.list.forEach(function (k) { if (!hit && flat_(k.id) === flat_(id)) hit = k; });
+  if (hit) {
+    sh.getRange(hit.row, 6).setValue(now);
+    sh.getRange(hit.row, 8, 1, 3).setValues([[age, parent, want]]);
+  } else {
+    sh.appendRow([id, name, "'" + phone, '', now, now, '', age, parent, want, 'Web']);
+    hit = { id: id, name: name, lop: '' };
+  }
+  return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', pkg: pkg_(phone) };
 }
 
 function isReg_(id) {
