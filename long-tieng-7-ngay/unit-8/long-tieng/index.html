@@ -82,7 +82,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .bigbtn svg{width:28px;height:28px;fill:#fff}
 .time{font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
 .switch{display:inline-flex;align-items:center;gap:10px;font-weight:800;cursor:pointer}
-.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.switch input{width:22px;height:22px;flex:none;accent-color:var(--accent)}.switch small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
 .note{font-size:14px;color:var(--muted);background:var(--sky);border-radius:var(--r-sm);padding:10px 12px;margin:0}
 .note.warn{background:#FFF3D6;color:#7A5300}
 .helpbox{position:relative;padding-right:44px}
@@ -292,6 +292,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
         <div id="pickWrap" hidden><div class="t-no" style="margin-bottom:8px">Con chọn một video con thích</div><div class="pick" id="pick"></div></div>
         <div class="gset" id="gset">
           <label class="switch" id="guideWrap"><input type="checkbox" id="guide"> Nghe nhỏ tiếng gốc để con nói theo</label>
+          <label class="switch" id="bgmWrap"><input type="checkbox" id="bgm"><span>Thêm nhạc nền nhẹ vào video<small>Con nghe nhạc khi xem lại video đã quay</small></span></label>
           <label class="gs-row" id="volRow"><span>Âm lượng tiếng gốc</span><input type="range" id="dvol" min="0" max="100" step="5" value="35"><output id="dvolV">35%</output></label>
           <label class="gs-row" id="spdRow"><span>Tốc độ video</span><input type="range" id="dspeed" min="0.5" max="1" step="0.05" value="0.65"><output id="dspeedV">0,65×</output></label>
         </div>
@@ -325,7 +326,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
  d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>.']};
 const $=s=>document.querySelector(s);
@@ -339,7 +340,7 @@ const done=new Set(LS('lt7_done',[]));
 let speed=LS('lt7_speed',.8);
 /* lồng tiếng: video chậm hơn và tiếng gốc nhỏ hơn bản đầu (chị Duyên báo to và nhanh quá, 14/12/2026); ô nhớ riêng, không đụng lt7_speed của tab Video mẫu */
 let dspeed=LS('lt7_dspeed',.65),dvol=LS('lt7_dvol',35);
-$('#guide').checked=LS('lt7_guide',true);
+$('#guide').checked=LS('lt7_guide',true);$('#bgm').checked=LS('lt7_bgm',true);
 const ISON=()=>(DAYS[day-1]||{}).kind==='on',PICKS=()=>{const d=DAYS[day-1];return DAYS.filter(x=>x.kind==='bai'&&x.stage===d.stage&&x.n<day&&x.ready);},MR=n=>(window.LT_MEDIA&&LT_MEDIA(n))||RT,vDay=()=>ISON()?pickDay:day,data=()=>LINES[vDay()];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function range(v){const D=data(),dur=v.duration||1e9;if(!D||part==='all')return[0,dur];return[Math.max(0,D.parts[part-1]-.2),(D.parts[part]??dur)-.3];}
@@ -354,13 +355,13 @@ function renderPanel(){
  const isX=XT.includes(tab);$('#mp').hidden=isX;$('#xp').hidden=!isX;if(isX){renderX();return;}
  const d7=ISON(),isDub=tab==='dub';
  $('#pTitle').textContent=isDub?(d7?'Lồng tiếng tự do':'Lồng tiếng cùng video'):'Video mẫu';
- $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát chậm, tiếng gốc nhỏ. Mặt con hiện ở khung camera bên cạnh (điện thoại: vòng tròn ở góc video). Bản chép lời sáng chữ dần như karaoke cho con biết từ nào, câu nào cần đọc. Khi micro vàng nhấp nháy, con nói theo chữ đang sáng. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
+ $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát chậm, tiếng gốc nhỏ. Mặt con hiện ở khung camera bên cạnh (điện thoại: vòng tròn ở góc video). Bản chép lời sáng chữ dần như karaoke cho con biết từ nào, câu nào cần đọc. Khi micro vàng nhấp nháy, con nói theo chữ đang sáng. Video con quay có nhạc nền nhẹ. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
  $('#help').hidden=true;
  $('#parts').innerHTML=PARTS.map(([k,l])=>`<button class="lang-btn" data-k="${k}" aria-pressed="${String(k)===String(part)}">${l}</button>`).join('');
  $('#parts').querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{if(mode==='rec')return;part=b.dataset.k==='all'?'all':+b.dataset.k;stopAll();renderPanel();seek();});
  $('#parts').hidden=!isDub&&false;
  $('#cv').hidden=!isDub;$('#bp').hidden=!isDub||mode!=='idle';mv.hidden=isDub;
- $('#gset').hidden=!isDub;$('#guideWrap').hidden=!isDub||d7;$('#volRow').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
+ $('#gset').hidden=!isDub;$('#guideWrap').hidden=!isDub||d7;$('#bgmWrap').hidden=!isDub;$('#volRow').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
  $('#bGear').hidden=isDub;if(isDub)$('#sets').hidden=true;/* tab lồng tiếng có thanh tốc độ riêng ở cột bên */
  if(isDub)trBuild();else{$('#tr').hidden=true;TR=null;}
  if(d7){$('#pick').innerHTML=PICKS().map(x=>`<button data-p="${x.n}" aria-pressed="${x.n===pickDay}"><img src="${MR(x.n)}video/ngay${x.n}.jpg" alt=""><span>${x.title}</span></button>`).join('');
@@ -411,7 +412,7 @@ function draw(){
  requestAnimationFrame(draw);}
 
 /* ---------- bản chép lời bên cạnh video: dòng đang đọc, dòng sắp tới (DOM, không vẽ vào canvas nên không lọt vào video lưu) ---------- */
-let TR=null;
+let TR=null,BGD=null;
 function trBuild(){
  const box=$('#tr'),ol=$('#trl'),D=data();TR=null;ol.innerHTML='';
  if(!D||!D.lines||!D.lines.length){box.hidden=true;return;}
@@ -463,11 +464,21 @@ function trUpdate(L,D,t){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function beep(f){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.12);}catch(e){}}
 async function countdown(){const c=document.createElement('div');c.className='cd';$('#stage').appendChild(c);for(const n of['3','2','1']){c.textContent=n;beep(n==='1'?660:440);await wait(800);}c.remove();}
+/* nhạc nền trong video con quay (chị Duyên 14/12 23:22): dùng lại bản nhạc nền của web (nong-trai/music/nhac-nen.mp3), trộn thẳng vào luồng ghi, KHÔNG phát ra loa nên không lọt vào micro và không lẫn tiếng bé; con nghe khi xem lại */
+const BGM_SRC='../../nong-trai/music/nhac-nen.mp3',BGM_GAIN=.45;let bgmBuf=null,BG=null;
+async function bgmLoad(){if(bgmBuf||!actx)return bgmBuf;try{const r=await fetch(BGM_SRC);if(!r.ok)return null;const ab=await r.arrayBuffer();bgmBuf=await new Promise((ok,no)=>actx.decodeAudioData(ab,ok,no));}catch(e){bgmBuf=null;}return bgmBuf;}
+function bgmStart(dest,secs){bgmStop(true);if(!bgmBuf||!dest||!$('#bgm').checked)return;try{
+ const t=actx.currentTime,src=actx.createBufferSource(),env=actx.createGain(),g=actx.createGain();src.buffer=bgmBuf;src.loop=true;
+ g.gain.value=BGM_GAIN;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+1.2);
+ if(secs>5){env.gain.setValueAtTime(1,t+secs-2.5);env.gain.linearRampToValueAtTime(0,t+secs-.15);}
+ src.connect(env);env.connect(g);g.connect(dest);src.start(t);BG={src,g};}catch(e){BG=null;}}
+function bgmStop(now){if(!BG)return;const b=BG;BG=null;try{if(now){b.src.stop();}else{const t=actx.currentTime;b.g.gain.setValueAtTime(b.g.gain.value,t);b.g.gain.linearRampToValueAtTime(0,t+.25);b.src.stop(t+.3);}}catch(e){}}
 function pickMime(){if(!window.MediaRecorder)return'';return['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';}
-function setBusy(b){$('#bp').hidden=b||tab!=='dub';$('#go').hidden=b;$('#stop').hidden=!b;$('#guide').disabled=b;$('#dspeed').disabled=b;if(!b)$('#tm').textContent='';}
+function setBusy(b){$('#bp').hidden=b||tab!=='dub';$('#go').hidden=b;$('#stop').hidden=!b;$('#guide').disabled=b;$('#bgm').disabled=b;$('#dspeed').disabled=b;if(!b)$('#tm').textContent='';}
 async function begin(){
  if(mode!=='idle')return;$('#review').hidden=true;msg('');
  try{actx=actx||new AudioContext();await actx.resume();}catch(e){}
+ const bgP=$('#bgm').checked?bgmLoad():null;
  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
  catch(e){cam=null;msg('Trang chưa mở được camera và micro (máy chưa cho phép, hoặc đang xem trong khung thử). Con vẫn tập lồng tiếng được, chỉ là không quay video. Mở trang trên web thật bằng Chrome hoặc Safari để quay.',true);return run(false);}
  camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.srcObject=cam;
@@ -476,7 +487,7 @@ async function begin(){
  await camV.play().catch(()=>{});
  const src=rc||cv,mime=pickMime(),vs=src.captureStream?src.captureStream(30):null;
  if(!vs||!window.MediaRecorder){msg('Trình duyệt này chưa ghi được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.',true);stopCam();return run(false);}
- const dest=actx.createMediaStreamDestination(),g=actx.createGain();g.gain.value=1.4;actx.createMediaStreamSource(cam).connect(g).connect(dest);
+ const dest=actx.createMediaStreamDestination(),g=actx.createGain();g.gain.value=1.4;actx.createMediaStreamSource(cam).connect(g).connect(dest);BGD=dest;if(bgP)await bgP;
  const chunks=[];rec=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]),mime?{mimeType:mime,videoBitsPerSecond:sideCam?3000000:2000000}:undefined);
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';rec=null;stopCam();const b=new Blob(chunks,{type});if(b.size)showReview(b,type);};
@@ -484,15 +495,15 @@ async function begin(){
 async function run(recording){mode=recording?"rec":"practice";setBusy(true);vid.pause();vid.currentTime=range(vid)[0];
  vid.muted=ISON()||!$('#guide').checked;applyVol();applySpeed();
  await countdown();if(mode==='idle')return;
- if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);}
+ if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);{const [a,b]=range(vid);bgmStart(BGD,(b-a)/(vid.playbackRate||1));}}
  vid.play().catch(()=>{});}
-function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();$('#recdot')?.remove();setBusy(false);
+function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();bgmStop();$('#recdot')?.remove();setBusy(false);
  done.add(day);SS('lt7_done',[...done]);renderShelf();
  if(m==='rec'&&rec&&rec.state!=='inactive')setTimeout(()=>{try{rec.stop()}catch(e){}},300);
  dubDone(m==='rec'?'Quay video':'Tập không quay');
  if(m==='practice')msg('Con giỏi quá! Con đã lồng tiếng xong.');}
 function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const f=$('#camframe');if(camV&&camV.parentNode===f)f.removeChild(camV);f.hidden=true;$('#under').classList.remove('cam');camV=null;sideCam=false;rc=null;rx=null;}
-function stopAll(){if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);}
+function stopAll(){bgmStop(true);if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);}
 vid.addEventListener('ended',finish);
 
 function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);const ext=type.includes('mp4')?'mp4':'webm';
@@ -552,6 +563,7 @@ $('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null
 $('#go').onclick=begin;$('#bp').onclick=begin;$('#stop').onclick=()=>{if(mode==='rec')finish();else{stopAll();}};
 document.querySelectorAll('.tab[data-t]').forEach(b=>b.onclick=()=>{if(mode==='rec')return;stopAll();tab=b.dataset.t;history.replaceState(null,'','#'+tab);renderPanel();});
 $('#guide').onchange=e=>{SS('lt7_guide',e.target.checked);paintVol();};
+$('#bgm').onchange=e=>SS('lt7_bgm',e.target.checked);
 $('#dvol').oninput=e=>{dvol=+e.target.value;SS('lt7_dvol',dvol);paintVol();applyVol();};
 $('#dspeed').oninput=e=>{dspeed=+e.target.value;SS('lt7_dspeed',dspeed);applySpeed();};
 $('#bHelp').onclick=()=>{const h=$('#help');if(!h.hidden){h.hidden=true;return;}const L=ISON()?HELP.d7:HELP[tab];h.innerHTML=`<b>Hướng dẫn</b><ol>${L.map(x=>`<li>${x}</li>`).join('')}</ol><button class="x" aria-label="Đóng">✕</button>`;h.hidden=false;h.querySelector('.x').onclick=()=>h.hidden=true;};
