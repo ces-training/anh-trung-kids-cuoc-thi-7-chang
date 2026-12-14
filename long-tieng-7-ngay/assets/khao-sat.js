@@ -41,7 +41,7 @@
   function css() {
     var s = document.createElement("style");
     s.textContent =
-      ".ks{margin:4px 0 16px;border:3px solid var(--sun,#FFC94A);border-radius:var(--r-lg,22px);background:#FFFCF2;padding:16px 18px;display:grid;gap:14px}" +
+      ".ks{margin:8px 0 0;border:3px solid var(--sun,#FFC94A);border-radius:var(--r-lg,22px);background:#FFFCF2;padding:16px 18px;display:grid;gap:14px}" +
       ".ks-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ks-h b{font-family:var(--f-display,inherit);font-size:22px;line-height:1.15}" +
       ".ks-h small{color:var(--muted,#7a6553);font-weight:700;font-size:14px}.ks-h .ks-n{background:var(--sun,#FFC94A);border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px}" +
       ".ks fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}.ks legend{font-weight:800;font-size:17px;padding:0;margin-bottom:2px}" +
@@ -81,8 +81,9 @@
       }).join("") +
       '<p class="ks-err" aria-live="polite"></p>' +
       '<div class="ks-b"><button class="bigbtn" type="submit">Gửi</button><button class="ks-later" type="button">Để sau</button></div>';
-    var tabs = document.querySelector(".tabs");
-    if (tabs && tabs.parentNode) tabs.parentNode.insertBefore(box, tabs); else document.body.insertBefore(box, document.body.firstChild);
+    /* Thẻ nằm CUỐI trang, dưới phần bài học: bé và ba mẹ thấy video, các tab ngay khi mở bài, không phải điền xong mới thấy (chị Duyên sửa 14/12/2026 16:20) */
+    var wrap = document.querySelector(".wrap");
+    if (wrap) wrap.appendChild(box); else document.body.appendChild(box);
 
     box.addEventListener("change", function (e) {
       if (e.target.value === "__khac") { var t = box.querySelector('input[name="' + e.target.name + '_khac"]'); if (t) { t.hidden = !e.target.checked; if (e.target.checked) t.focus(); } }
