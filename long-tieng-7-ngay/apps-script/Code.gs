@@ -224,7 +224,7 @@ function flat_(id) { return String(id || '').replace(/-/g, ''); }
    Đã có tài khoản cùng SĐT + tên thì cập nhật thông tin và đăng nhập luôn. */
 function register_(b) {
   var name = cleanName_(b.name), phone = phone_(b.phone);
-  var age = str_(b.age, 30).trim(), parent = cleanName_(b.parent), want = b.pkg ? 'Có' : 'Không';
+  var age = str_(b.age, 30).trim(), parent = cleanName_(b.parent), want = b.pkg ? 'Có' : '';
   var en = str_(b.en, 80).trim(), zh = str_(b.zh, 80).trim(), days = str_(b.days, 20).trim();
   if (!name || !slug_(name)) throw new Error('Bố mẹ điền tên của con nhé.');
   if (!age) throw new Error('Bố mẹ chọn độ tuổi của con nhé.');
@@ -254,7 +254,8 @@ function ghiMua3_(when, name, age, parent, phone, pkg, en, zh, days) {
     if (!sh) { Logger.log('Không thấy trang gid ' + MUA3_GID + ' trong file Mùa 3'); return false; }
     if (!sh.getRange(1, 14).getValue()) sh.getRange(1, 14).setValue('Nguồn đăng ký').setFontWeight('bold');
     if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('Ba mẹ muốn con tham gia (số ngày)').setFontWeight('bold');
-    var row = [when, name, age, parent, "'" + phone, '', '', en || '', zh || '', '', '', '', pkg ? PKG_YES : PKG_NO, 'Web lồng tiếng', '', '', days || ''];
+    /* gói 49K: form đăng ký web không hỏi; cột M điền khi mẹ bấm MUA TRỌN BỘ 49K (action ks, khoá pkg) */
+    var row = [when, name, age, parent, "'" + phone, '', '', en || '', zh || '', '', '', '', pkg ? PKG_YES : '', 'Web lồng tiếng', '', '', days || ''];
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     return true;
   } catch (e) { Logger.log('Ghi file Mùa 3 lỗi: ' + e); return false; }
@@ -263,7 +264,7 @@ function ghiMua3_(when, name, age, parent, phone, pkg, en, zh, days) {
    Trả lời ghi vào đúng dòng của bé trong trang thử thách file Mùa 3 (tìm theo SĐT cột E + tên bé cột B),
    đúng cột của form: H Trình độ Anh · I Trình độ Trung · J Mong muốn · K Dùng video · L Lead Mom;
    2 cột mới: O Khu vực sinh sống · P Mẹ biết thử thách qua đâu. Câu nào ô đã có chữ (mẹ trả lời trong form) thì web không hỏi lại. */
-var KS_COL = { en: 8, zh: 9, wish: 10, video: 11, lead: 12, area: 15, src: 16 };
+var KS_COL = { en: 8, zh: 9, wish: 10, video: 11, lead: 12, pkg: 13, area: 15, src: 16 };
 var KS_HEAD = { 15: 'Khu vực sinh sống', 16: 'Mẹ biết thử thách qua đâu' };
 function mua3Sheet_() {
   var sh = null;

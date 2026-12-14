@@ -385,6 +385,28 @@
     ".lc-way b{display:block;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:22px;line-height:1.1}.lc-way small{font-weight:700;font-size:14px;opacity:.95}" +
     ".lc-way.reg{background:#F08A24;box-shadow:0 5px 0 #B9600F}.lc-way.in{background:#4F9A55;box-shadow:0 5px 0 #356b3a}.lc-way:active{transform:translateY(3px)}" +
     ".lc-back{justify-self:start;font:inherit;font-weight:800;font-size:15px;border:0;background:none;color:#7A6553;cursor:pointer;padding:4px 0;margin:-6px 0 -10px}" +
+    ".lc-intro{display:grid;gap:10px;text-align:center;justify-items:center;background:#FFF6E6;border-radius:22px;padding:16px 12px;min-width:0}" +
+    ".lc-stage{background:#1F8A8A;color:#fff;font-weight:900;font-size:14px;border-radius:999px;padding:4px 14px}" +
+    ".lc-kick{margin:4px 0 -8px!important;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;font-size:20px!important;color:#3D2F24!important}" +
+    ".lc-big{font-size:38px!important;line-height:.95!important;color:#C8102E;letter-spacing:.01em}.lc-big span{font-size:28px}" +
+    ".lc-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}" +
+    ".lc-h12{background:#1F8A8A;color:#fff;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:900;font-size:20px;border-radius:14px;padding:2px 14px}.lc-h12 em{font-style:normal;color:#FFD43B}" +
+    ".lc-freeb{background:#C8102E;color:#FFD43B;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:900;font-size:18px;border-radius:999px;padding:2px 14px;display:grid;place-items:center}" +
+    ".lc-lead{margin:0!important;font-size:15px!important;color:#3D2F24!important;font-weight:700}.lc-lead b{color:#C8102E}" +
+    ".lc-pil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}@media(max-width:480px){.lc-pil{grid-template-columns:1fr}}" +
+    ".lc-pil div{background:#fff;border:3px solid;border-radius:16px;padding:10px;display:grid;gap:2px;text-align:left}.lc-pil i{font-style:normal;font-size:20px}" +
+    ".lc-pil b{font-size:15px}.lc-pil span{font-size:13px;font-weight:700;color:#5c4a3e}" +
+    ".lc-pil .r{border-color:#C8102E}.lc-pil .r b{color:#C8102E}.lc-pil .t{border-color:#1F8A8A}.lc-pil .t b{color:#1F8A8A}.lc-pil .o{border-color:#E8740C}.lc-pil .o b{color:#E8740C}" +
+    ".lc-card>*{min-width:0}.lc-intro>*{max-width:100%}" +
+    ".lc-road{display:flex;align-items:center;gap:4px;width:100%;justify-content:center;flex-wrap:wrap;row-gap:6px}" +
+    ".lc-road span{white-space:nowrap;border:2px solid #E7C9B8;border-radius:999px;padding:2px 8px;font-weight:800;font-size:13px;background:#fff}" +
+    ".lc-road span.on{background:#C8102E;border-color:#C8102E;color:#fff}.lc-road span.on small{color:#FFD43B;font-size:11px}" +
+    ".lc-road i{flex:0 1 14px;min-width:6px;border-top:3px dotted #C8102E}" +
+    ".lc-prize{font-size:13px;font-weight:700;color:#3D2F24;background:#fff;border-radius:14px;padding:8px 12px}" +
+    ".lc-sec{margin:6px 0 -4px;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:20px;text-align:left}" +
+    ".lc-buy{font:inherit;font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-weight:800;font-size:22px;min-height:58px;border:0;border-radius:999px;background:#E0482B;color:#fff;box-shadow:0 5px 0 #A3301B;cursor:pointer;animation:lcb 1.6s ease-in-out infinite}" +
+    "@keyframes lcb{50%{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.lc-buy{animation:none}}" +
+    ".lc-note{font-size:13px!important;text-align:center}" +
     ".lc-offer{display:grid;gap:10px}.lc-of{position:relative;border-radius:20px;padding:14px 14px 12px;display:grid;gap:4px}" +
     ".lc-of b{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:20px;line-height:1.15}.lc-of p{margin:0;font-size:14px;font-weight:700;color:#3D2F24}" +
     ".lc-of.free{background:#EAF7E6;border:3px solid #4F9A55}.lc-of.pack{background:#FFF1DE;border:3px solid #F08A24}" +
@@ -430,10 +452,20 @@
   var AGES = ["3 tuổi (2023)", "4 tuổi (2022)", "5 tuổi (2021)", "6 tuổi (2020)", "7 tuổi (2019)", "8 tuổi (2018)", "9 tuổi (2017)", "10 tuổi (2016)", "11 tuổi (2015)", "12 tuổi (2014)", "Trên 12 tuổi"];
   var DAYS = ["7 ngày", "21 ngày", "50 ngày", "100 ngày"];
   function opts(list, ph) { return '<option value="">' + ph + '</option>' + list.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join(""); }
+  var INTRO =
+    '<div class="lc-intro">' +
+      '<span class="lc-stage">Chặng 1 · 14/12 – 20/12/2026</span>' +
+      '<p class="lc-kick">Chuỗi thử thách</p><h2 class="lc-big">LỒNG TIẾNG<br><span>ANH – TRUNG KIDS</span></h2>' +
+      '<div class="lc-badges"><span class="lc-h12">HỌC 1 <em>ĐƯỢC 2</em></span><span class="lc-freeb">MIỄN PHÍ THAM GIA</span></div>' +
+      '<p class="lc-lead">Lồng tiếng <b>miễn phí 7 – 21 – 50 – 100 ngày</b>: video hoạt hình Anh – Trung, con lồng tiếng trực tiếp trên website.</p>' +
+      '<div class="lc-pil"><div class="r"><i>💬</i><b>1 bối cảnh – 2 ngôn ngữ</b><span>Anh – Trung trong cùng một video hoạt hình</span></div>' +
+        '<div class="t"><i>🪜</i><b>Thẩm thấu tự nhiên</b><span>Từ đơn → Cụm từ → Câu hoàn chỉnh</span></div>' +
+        '<div class="o"><i>⏱️</i><b>15 phút/ngày</b><span>Tăng vốn từ, tự tin nói, rèn đọc song ngữ</span></div></div>' +
+      '<div class="lc-road"><span class="on">7 NGÀY <small>Chặng 1</small></span><i></i><span>21 ngày</span><i></i><span>50 ngày</span><i></i><span>100 ngày</span></div>' +
+      '<div class="lc-prize"><b>Về đích 7/7 ngày, con nhận:</b> 🏅 Chứng nhận điện tử · 🎞️ Video recap 20–30 giây khoảnh khắc lồng tiếng của con</div>' +
+    '</div>';
   var OFFER =
     '<div class="lc-offer">' +
-      '<div class="lc-of free"><span class="lc-tag">MIỄN PHÍ</span><b>LỒNG TIẾNG MIỄN PHÍ<br>7 – 21 – 50 – 100 NGÀY</b>' +
-        '<p>Video hoạt hình Anh – Trung + con lồng tiếng trực tiếp trên website. Không mất đồng nào, chỉ cần đăng ký.</p></div>' +
       '<div class="lc-of pack"><span class="lc-tag">CHỈ 49K</span><b>GÓI HỌC LIỆU CẢ CHẶNG 100 NGÀY</b>' +
         '<p class="lc-deal">Trả <b>một lần 49.000đ</b>, dùng trọn 100 ngày · <b>chưa tới 500đ mỗi ngày</b></p>' +
         '<ul><li>Flashcard Anh – Trung theo từng video</li><li>Game quiz vui, tích sao đổi quà</li><li>Worksheet bài tập để con ôn tập, ghi nhớ tốt hơn</li><li>Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung</li></ul></div>' +
@@ -515,7 +547,7 @@
 
     function reg() {
       var c = card("wide", BACK + X +
-        "<h2>Đăng ký thử thách lồng tiếng</h2><p>Anh – Trung Kids · Học 1 được 2</p>" + OFFER +
+        INTRO + '<h3 class="lc-sec">Thông tin của con</h3>' +
         (API ? "" : '<p class="lc-demo">Web đang chạy bản thử: thông tin chỉ lưu trên máy này, chưa gửi về BTC.</p>') +
         '<label data-f="kid">Tên của con<input name="kid" maxlength="40" autocomplete="off" placeholder="Ví dụ: Minh An"><span class="lc-hint">Dùng để in chứng nhận và để con đăng nhập vào học.</span></label>' +
         '<label data-f="age">Độ tuổi<select name="age">' + opts(AGES, "Chọn tuổi của con") + "</select></label>" +
@@ -525,9 +557,6 @@
           DAYS.map(function (d) { return '<label><input type="radio" name="days" value="' + d + '"><span>' + d + "</span></label>"; }).join("") + "</div></div>" +
         '<label data-f="parent">Tên phụ huynh<input name="parent" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Thu Hà"></label>' +
         '<label data-f="phone">Số điện thoại<input name="phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="09xx xxx xxx"><span class="lc-hint">Cũng là mật khẩu để con vào học.</span></label>' +
-        '<div class="lc-q"><span>Chọn gói cho con</span>' +
-          '<label class="lc-choice"><input type="radio" name="pkg" value="0" checked><span><b>Lồng tiếng miễn phí</b><small>Video Anh – Trung + lồng tiếng trên website</small></span></label>' +
-          '<label class="lc-choice hot"><input type="radio" name="pkg" value="1"><span><b>Thêm gói học liệu 100 ngày · 49K</b><small>Flashcard, Game quiz, Worksheet, Zoom cùng cô · chưa tới 500đ/ngày</small></span></label></div>' +
         '<div class="lc-err" aria-live="polite"></div>' +
         '<button class="lc-go" type="submit">Đăng ký cho con ▶</button>' +
         '<p class="lc-reg">Đã đăng ký rồi? <a href="#" data-go="login">Đăng nhập cho con học</a></p>');
@@ -537,7 +566,7 @@
       c.addEventListener("submit", function (e) {
         e.preventDefault();
         var d = { kid: c.kid.value, age: c.age.value, en: c.en.value, zh: c.zh.value, days: (c.querySelector("input[name=days]:checked") || {}).value || "",
-          parent: c.parent.value, phone: c.phone.value, pkg: (c.querySelector("input[name=pkg]:checked") || {}).value === "1" };
+          parent: c.parent.value, phone: c.phone.value };
         [].forEach.call(c.querySelectorAll("[data-f]"), function (x) { x.classList.remove("bad"); });
         err.textContent = ""; btn.disabled = true; btn.textContent = "Đang gửi…";
         LC.register(d).then(function (u) { done(u, d); }).catch(function (x) {
@@ -554,11 +583,19 @@
       card("wide", '<img src="' + ROOT + 'assets/nv/huou_huou2_a.webp" alt="" style="width:84px">' +
         "<h2>Chào mừng " + esc(name) + "!</h2><p>Con đã sẵn sàng lồng tiếng. Máy này đã nhớ con, lần sau bấm Vào học là được.</p>" +
         '<dl class="lc-acct"><dt>Tên của con</dt><dd>' + esc(name) + "</dd><dt>Mật khẩu</dt><dd>số điện thoại " + esc(phone(d.phone)) + "</dd></dl>" +
-        (d.pkg ? payBox(ck) : "") +
+        '<h3 class="lc-sec">Ưu đãi cho bố mẹ muốn con học sâu hơn</h3>' + OFFER +
+        '<button class="lc-buy" type="button" data-buy>MUA TRỌN BỘ 49K ▶</button>' +
+        '<div data-pay hidden>' + payBox(ck) + '</div>' +
         '<button class="lc-go" type="button" data-start>Vào học ngay ▶</button>' +
+        '<p class="lc-note">Chưa cần mua cũng được: con vẫn lồng tiếng miễn phí cả hành trình.</p>' +
         '<p class="lc-reg"><a href="#" data-go="reg">Đăng ký thêm cho anh chị em của con</a></p>');
       try { LC.cheer(); } catch (x) {}
       ov.querySelector("[data-start]").onclick = function () { close(); location.href = ROOT + "hoc/"; };
+      ov.querySelector("[data-buy]").onclick = function () {
+        this.hidden = true; var pb = ov.querySelector("[data-pay]"); pb.hidden = false; pb.scrollIntoView({ behavior: "smooth", block: "start" });
+        /* ghi nhận mẹ quan tâm gói 49K (cột "Đăng ký gói học liệu" trong file Mùa 3) */
+        if (API && u && !/^thu-/.test(u.id)) post({ action: "ks", id: u.id, ans: { pkg: "Có, mình đăng ký gói học liệu bổ trợ" } }, 12000).catch(function () {});
+      };
     }
 
     function go(s) { if (s === "reg") reg(); else if (s === "login") login(); else start(); }
