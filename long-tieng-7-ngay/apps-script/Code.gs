@@ -25,10 +25,11 @@ var SH_MA = 'Mã học liệu', MA_HEAD = ['Mã', 'Trạng thái', 'SĐT phụ h
 var NT_HEAD = ['Mã bé', 'Tên bé', 'Cập nhật', 'Dữ liệu nông trại'];
 var TZ = 'Asia/Ho_Chi_Minh', CAP_DAY = 40, SAT_STARS = 5;
 var EV_HEAD = ['Thời gian', 'Mã bé', 'Tên bé', 'Unit', 'Mục', 'Loại', 'Trò', 'Điểm', 'Tổng', '%', 'Giây', 'Ghi chú', 'Phiên'];
-var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú', 'Độ tuổi', 'Tên phụ huynh', 'Muốn gói 49k', 'Nguồn đăng ký'];
+var HS_HEAD = ['Mã bé', 'Tên bé', 'SĐT phụ huynh', 'Lớp', 'Ngày đăng ký', 'Lần học gần nhất', 'Ghi chú', 'Độ tuổi', 'Tên phụ huynh', 'Muốn gói 49k', 'Nguồn đăng ký', 'Trình độ Anh', 'Trình độ Trung', 'Muốn tham gia'];
 var TYPE = { open: 'Mở bài', time: 'Thời gian', score: 'Điểm', video: 'Video', audio: 'Ghi âm', game: 'Vào trò', gift: 'Tặng sao' };
 var GIFT_MAX = 20;  // tối đa số sao mỗi lần tặng
-/* Nơi đổ dữ liệu đăng ký (chị Duyên chốt 14/12/2026): file "Anh Trung Kids Mùa 3", trang tính gid 1406052818
+/* Đăng ký (sửa 14/12 trưa): thêm H Trình độ Anh, I Trình độ Trung, Q "Ba mẹ muốn con tham gia (số ngày)" (7/21/50/100 ngày).
+   Nơi đổ dữ liệu đăng ký (chị Duyên chốt 14/12/2026): file "Anh Trung Kids Mùa 3", trang tính gid 1406052818
    (cùng trang nhận câu trả lời Google Form thử thách). Cột: A Dấu thời gian · B Họ tên bé · C Độ tuổi · D Tên Zalo của Mẹ
    (web ghi Tên phụ huynh) · E SĐT · F–L để trống (web không hỏi) · M Gói 49k (đúng chữ của form) · N Nguồn đăng ký. */
 var MUA3_ID = '1Icr3Kq4J77v4VMmu-CEbCFWQtSxnufAvZ5FEQGsjXH8', MUA3_GID = 1406052818;
@@ -224,33 +225,36 @@ function flat_(id) { return String(id || '').replace(/-/g, ''); }
 function register_(b) {
   var name = cleanName_(b.name), phone = phone_(b.phone);
   var age = str_(b.age, 30).trim(), parent = cleanName_(b.parent), want = b.pkg ? 'Có' : 'Không';
+  var en = str_(b.en, 80).trim(), zh = str_(b.zh, 80).trim(), days = str_(b.days, 20).trim();
   if (!name || !slug_(name)) throw new Error('Bố mẹ điền tên của con nhé.');
   if (!age) throw new Error('Bố mẹ chọn độ tuổi của con nhé.');
   if (!parent) throw new Error('Bố mẹ điền tên phụ huynh nhé.');
   if (phone.length !== 10) throw new Error('Số điện thoại gồm 10 số, bố mẹ kiểm tra lại nhé.');
   var st = students_(), id = phone + '-' + slug_(name), now = new Date(), hit = null;
   var sh = st.sh;
-  if (!sh.getRange(1, 8).getValue()) sh.getRange(1, 8, 1, 4).setValues([HS_HEAD.slice(7, 11)]).setFontWeight('bold').setBackground('#FFF1D6');
+  for (var hc = 8; hc <= HS_HEAD.length; hc++) if (!sh.getRange(1, hc).getValue()) sh.getRange(1, hc).setValue(HS_HEAD[hc - 1]).setFontWeight('bold').setBackground('#FFF1D6');
   st.list.forEach(function (k) { if (!hit && flat_(k.id) === flat_(id)) hit = k; });
   if (hit) {
     sh.getRange(hit.row, 6).setValue(now);
     sh.getRange(hit.row, 8, 1, 3).setValues([[age, parent, want]]);
+    sh.getRange(hit.row, 12, 1, 3).setValues([[en, zh, days]]);
   } else {
-    sh.appendRow([id, name, "'" + phone, '', now, now, '', age, parent, want, 'Web']);
+    sh.appendRow([id, name, "'" + phone, '', now, now, '', age, parent, want, 'Web', en, zh, days]);
     hit = { id: id, name: name, lop: '' };
-    ghiMua3_(now, name, age, parent, phone, !!b.pkg);   /* chỉ lượt đăng ký mới, đăng ký lại không ghi trùng */
+    ghiMua3_(now, name, age, parent, phone, !!b.pkg, en, zh, days);   /* chỉ lượt đăng ký mới, đăng ký lại không ghi trùng */
   }
   return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', age: age, pkg: pkg_(phone) };
 }
 
 /* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé. */
-function ghiMua3_(when, name, age, parent, phone, pkg) {
+function ghiMua3_(when, name, age, parent, phone, pkg, en, zh, days) {
   try {
     var ss = SpreadsheetApp.openById(MUA3_ID), sh = null;
     ss.getSheets().forEach(function (x) { if (x.getSheetId() === MUA3_GID) sh = x; });
     if (!sh) { Logger.log('Không thấy trang gid ' + MUA3_GID + ' trong file Mùa 3'); return false; }
     if (!sh.getRange(1, 14).getValue()) sh.getRange(1, 14).setValue('Nguồn đăng ký').setFontWeight('bold');
-    var row = [when, name, age, parent, "'" + phone, '', '', '', '', '', '', '', pkg ? PKG_YES : PKG_NO, 'Web lồng tiếng'];
+    if (!sh.getRange(1, 17).getValue()) sh.getRange(1, 17).setValue('Ba mẹ muốn con tham gia (số ngày)').setFontWeight('bold');
+    var row = [when, name, age, parent, "'" + phone, '', '', en || '', zh || '', '', '', '', pkg ? PKG_YES : PKG_NO, 'Web lồng tiếng', '', '', days || ''];
     sh.getRange(sh.getLastRow() + 1, 1, 1, row.length).setValues([row]);
     return true;
   } catch (e) { Logger.log('Ghi file Mùa 3 lỗi: ' + e); return false; }

@@ -1,21 +1,18 @@
 /* Câu hỏi nhanh cho bố mẹ: hỏi dần từ Ngày 2, mỗi ngày 2–3 câu (chị Duyên chốt 14/12/2026).
+   Trình độ Anh/Trung đã hỏi lúc đăng ký nên không hỏi lại. Ngày 2: khu vực, mong muốn · Ngày 3: biết qua đâu, dùng video, Lead Mom.
    Câu chưa trả lời được dồn sang ngày sau (mỗi lần tối đa 3 câu). Câu mẹ đã trả lời trong Google Form thì không hỏi lại.
    Trả lời lưu trên máy (lt7-ks:<mã bé>) và gửi về máy chủ (action "ks") → file Anh Trung Kids Mùa 3. */
 (function () {
   "use strict";
   var Q = [
-    { k: "en", d: 2, t: "Trình độ tiếng Anh hiện tại của con", s: "Theo khung Cambridge", type: "one",
-      o: ["Chưa biết gì (Bắt đầu từ số 0)", "Mới làm quen cơ bản (Chưa theo khung trình độ)", "Pre-Starters (Làm quen từ vựng & câu đơn giản)", "Starters (Pre A1 Starters)", "Movers (A1 Movers)", "Flyers (A2 Flyers trở lên)"] },
-    { k: "zh", d: 2, t: "Trình độ tiếng Trung hiện tại của con", s: "Theo khung YCT", type: "one",
-      o: ["Chưa biết gì (Bắt đầu từ số 0)", "Mới làm quen cơ bản (Nghe/nhại vài từ chào hỏi đơn giản)", "YCT Cấp 1 (Khoảng 80 từ vựng cơ bản)", "YCT Cấp 2 (Khoảng 150 từ vựng)", "YCT Cấp 3 (Khoảng 300 từ vựng)", "YCT Cấp 4 trở lên (Từ 600 từ vựng trở lên)"] },
-    { k: "area", d: 3, t: "Gia đình mình đang sống ở tỉnh/thành nào?", type: "text", ph: "Ví dụ: Hà Nội" },
-    { k: "wish", d: 3, t: "Mẹ mong con được gì khi tham gia thử thách?", s: "Chọn được nhiều ý", type: "many", other: true,
+    { k: "area", d: 2, t: "Gia đình mình đang sống ở tỉnh/thành nào?", type: "text", ph: "Ví dụ: Hà Nội" },
+    { k: "wish", d: 2, t: "Mẹ mong con được gì khi tham gia thử thách?", s: "Chọn được nhiều ý", type: "many", other: true,
       o: ["Con tăng vốn từ, nói được câu đơn và rèn kỹ năng đọc Anh – Trung", "Làm quen và thực hành song ngữ Anh – Trung tự nhiên", "Tạo thói quen học mỗi ngày (15 phút/ngày)", "Có thêm môi trường và tài liệu chuẩn để mẹ đồng hành cùng con"] },
-    { k: "src", d: 4, t: "Mẹ biết thử thách qua đâu?", s: "Chọn được nhiều ý", type: "many",
+    { k: "src", d: 3, t: "Mẹ biết thử thách qua đâu?", s: "Chọn được nhiều ý", type: "many",
       o: ["Cộng đồng Facebook", "Cộng đồng Zalo", "Người quen giới thiệu", "Đã tham gia mùa 2", "Đã tham gia mùa 3"] },
-    { k: "video", d: 4, t: "Về việc dùng video lồng tiếng của con để lan toả niềm vui học tập", type: "one",
+    { k: "video", d: 3, t: "Về việc dùng video lồng tiếng của con để lan toả niềm vui học tập", type: "one",
       o: ["Cho phép CES cứ dùng video của bé để đăng truyền thông và dựng video recap cuối chặng nhé!", "Dạ chưa, mình chỉ lưu trong nhóm để cô nhận xét cho bé thôi ạ."] },
-    { k: "lead", d: 4, t: "Mẹ có muốn thử làm \"Lead Mom\" đồng hành mở bài và truyền lửa cùng nhóm không ạ?", type: "one",
+    { k: "lead", d: 3, t: "Mẹ có muốn thử làm \"Lead Mom\" đồng hành mở bài và truyền lửa cùng nhóm không ạ?", type: "one",
       s: "Lead Mom hướng dẫn một nhóm mẹ, đăng bài lúc 9h sáng mỗi ngày để các mẹ nhận tài liệu và bình luận video của con, động viên các mẹ cùng về đích. Quyền lợi: FREE trọn bộ tài liệu cả chặng và được hướng dẫn phương pháp đồng hành cùng con.",
       o: ["Dạ có, Mẹ đăng ký làm Lead Mom đồng hành cùng nhóm nhé!", "Dạ thôi, lần này Mẹ xin tham gia như các mẹ khác để đồng hành cùng con."] }
   ];
