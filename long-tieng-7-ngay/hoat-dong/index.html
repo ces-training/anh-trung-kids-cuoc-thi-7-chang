@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
 /* VOICE parents and children; same picture-book desk as the lesson pages
-   IDEA activity showcase: one hero card, then the steps of a study day in order, locked extras last
+   IDEA activity showcase: one hero card, then the steps of a study day in order; the 49K steps look like any other step and only open a buy dialog when tapped
    PICTURE hero scene with the four CES kids, free cards numbered 1-6, a quieter shelf for the 49K pack
-   COLOUR sky ground, white paper, ink navy, green = free, orange = dubbing, slate = locked, gold = pack
+   COLOUR sky ground, white paper, ink navy, green = free, orange = dubbing, one hue per extra step, gold = pack dialog
    TYPE Baloo 2 + Nunito + Noto Sans SC
-   LAYOUT laptop: hero left, 3x2 free cards right, 5 locked cards below; phone: hero, 2-column cards */
+   LAYOUT laptop: hero left, 3x2 free cards right, 5 extra cards below; phone: hero, 2-column cards */
 :root{color-scheme:light;--sky:#E9F3FF;--paper:#fff;--ink:#1F2D45;--muted:#5A6882;--line:#D5E2F3;--sun:#FFC83D;--boy:#2A78F0;--girl:#EE4E8A;
- --good:#3BA776;--good-d:#23805A;--orange:#F28C1B;--orange-d:#C96F0B;--lock:#6B7893;--lock-d:#4F5B75;--gold:#7A4F00;--gold-bg:#FFE9A8;--accent:#E4473B;
+ --good:#3BA776;--good-d:#23805A;--orange:#F28C1B;--orange-d:#C96F0B;--gold:#7A4F00;--gold-bg:#FFE9A8;--accent:#E4473B;
  --f-display:"Baloo 2","Nunito",system-ui,sans-serif;--f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--f-zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
  --r-lg:28px;--r-md:18px;--r-sm:12px;--shadow:0 6px 0 rgba(31,45,69,.08),0 14px 30px rgba(31,45,69,.08)}
 *{box-sizing:border-box;min-width:0}
@@ -133,25 +133,35 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .a-dub .s-r{right:4%;width:23%}
 .a-dub .mic{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;width:13%;aspect-ratio:1;border-radius:50%;background:var(--sun);color:#5A3B00;display:grid;place-items:center;font-size:clamp(14px,5.4cqw,22px);box-shadow:0 3px 0 #D9A21A}
 
-/* ---------- phần khoá ---------- */
-.locked{background:rgba(255,255,255,.65);border:3px dashed #B9C8E0;border-radius:var(--r-lg);padding:20px 20px 24px;display:flex;flex-direction:column;gap:16px}
-.lock-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.lock-head .txt{flex:1 1 420px;display:flex;flex-direction:column;gap:6px}
-.lock-head h2{font-size:26px;font-weight:800;display:flex;align-items:center;gap:10px}
-.lock-head h2 svg.i{color:var(--gold);font-size:.9em}
-.lock-head p{color:var(--muted);font-weight:700;font-size:15px}
-.lock-head p b{color:var(--ink)}
-.btn.gold{background:var(--sun);color:#5A3B00;box-shadow:0 5px 0 #D9A21A;font-size:18px}
-.btn.gold:active{box-shadow:0 2px 0 #D9A21A}
-.lock-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-.card.lock{--c:var(--lock);--cd:var(--lock-d);box-shadow:0 4px 0 rgba(31,45,69,.08),0 10px 22px rgba(31,45,69,.07)}
-.card.lock .art::after{content:"";position:absolute;inset:0;background:rgba(31,45,69,.16);z-index:3}
-.card.lock .lab h3{font-size:21px}
-.card.lock .lab p{font-size:13px}
-.lockic{position:absolute;top:9px;left:9px;z-index:4;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--lock-d);display:grid;place-items:center;font-size:18px;box-shadow:0 3px 0 rgba(31,45,69,.16)}
-.pk{display:inline-block;background:var(--gold-bg);color:var(--gold);font-family:var(--f-display);font-weight:800;font-size:12.5px;line-height:1;padding:4px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
-.lab small .try{opacity:.95;white-space:nowrap}
+/* ---------- tiếp theo trong chương trình (bấm thẻ mới hiện hộp thoại mua) ---------- */
+.more-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.more-grid .card{transition:transform .15s}
+.more-grid .card:hover{transform:translateY(-3px)}
+.more-grid .lab h3{font-size:22px}
+.more-grid .lab p{font-size:13px}
+.c1{--c:#5B6EE0;--cd:#3F4FB8}.c2{--c:#E0567E;--cd:#B83A60}.c3{--c:#2F8FCB;--cd:#1F6C9E}.c4{--c:#12A19A;--cd:#0C7A74}.c5{--c:#8A4FD0;--cd:#6A34A9}
+.hit{all:unset;font:inherit;color:inherit;cursor:pointer}
+.hit::after{content:"";position:absolute;inset:0;z-index:6}
+.card:has(.hit:focus-visible){outline:3px solid var(--boy);outline-offset:3px}
 
+/* hộp thoại mời mua */
+button{font:inherit;color:inherit;cursor:pointer}
+body:has(dialog[open]){overflow:hidden}
+dialog#pk{border:0;padding:0;border-radius:var(--r-lg);width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(31,45,69,.35)}
+dialog#pk::backdrop{background:rgba(31,45,69,.55)}
+.pk-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#EEF3FB;font-size:24px;line-height:1}
+.pk-body{padding:26px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.pk-chip{align-self:flex-start;background:var(--gold-bg);color:var(--gold);font-family:var(--f-display);font-weight:800;font-size:14px;line-height:1;padding:7px 12px;border-radius:999px}
+#pk-t{font-size:30px;font-weight:800;padding-right:34px}
+.pk-note{font-weight:700;color:var(--muted)}
+.pk-list{list-style:none;margin:2px 0;padding:12px 14px;background:#F4F8FE;border-radius:var(--r-md);display:grid;gap:6px;font-weight:700;font-size:15px}
+.pk-list li{display:flex;gap:9px;align-items:center;padding:3px 6px;border-radius:10px;margin-inline:-6px}
+.pk-list li::before{content:"✓";width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.pk-list li.on{background:var(--gold-bg);font-weight:800}
+.pk-price{font-weight:700;font-size:15px;color:var(--muted)}
+.pk-price b{color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 #CBD8EC;border:2px solid #CBD8EC}
+.btn.ghost:active{box-shadow:0 2px 0 #CBD8EC}
 .a-tug img{position:absolute;bottom:0;height:auto}
 .a-tug .kid{left:3%;width:42%}
 .a-tug .mon{right:2%;width:46%}
@@ -193,28 +203,28 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   .board{grid-template-columns:1fr}
   .hero{display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr}
   .hero .scene{aspect-ratio:auto;min-height:100%}
-  .lock-grid{grid-template-columns:repeat(3,1fr)}
+  .more-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media(min-width:701px) and (max-width:1020px){
-  .lock-grid{grid-template-columns:repeat(6,1fr)}
-  .lock-grid>.card{grid-column:span 2}
-  .lock-grid>.card:nth-child(4){grid-column:2/4}
-  .lock-grid>.card:nth-child(5){grid-column:4/6}
+  .more-grid{grid-template-columns:repeat(6,1fr)}
+  .more-grid>.card{grid-column:span 2}
+  .more-grid>.card:nth-child(4){grid-column:2/4}
+  .more-grid>.card:nth-child(5){grid-column:4/6}
 }
 @media(max-width:700px){
   .hero{display:flex}
   .hero .scene{aspect-ratio:1/.9;min-height:0}
   .free{grid-template-columns:repeat(2,1fr);gap:12px}
-  .lock-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .lock-grid>.card:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+  .more-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .more-grid>.card:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
   .lab{padding:9px 11px 13px}
   .lab h3{font-size:20px}
   .lab p{font-size:12.5px}
-  .card.lock .lab h3{font-size:18px}
-  .sec-title h2,.lock-head h2{font-size:22px}
-  .locked{padding:16px 14px 20px}
+  .more-grid .lab h3{font-size:18px}
+  .sec-title h2{font-size:22px}
   .btn{font-size:18px;padding:13px 18px}
   .bdg{font-size:13px;padding:6px 9px;top:8px;right:8px}
+  #pk-t{font-size:26px}
   .ribbon{display:none}
 }
 @media(max-width:420px){
@@ -225,7 +235,6 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-2a2 2 0 0 1 4 0v2h-4V7Zm3 9.7V18h-2v-1.3a2 2 0 1 1 2 0Z"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></symbol>
   <symbol id="i-head" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9Z"/></symbol>
@@ -311,7 +320,7 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
             <img class="rock" src="../assets/games/duck/rock.webp" alt="" width="258" height="260" loading="lazy">
             <img class="duck" src="../assets/games/duck/cape-full.webp" alt="" width="332" height="360" loading="lazy">
           </div>
-          <div class="lab"><small>Bước 5 · Chơi</small><h3>Đua vịt</h3><p>Trả lời đúng để vịt nhảy qua đá. Từ buổi 4 cần Gói 49K.</p></div>
+          <div class="lab"><small>Bước 5 · Chơi</small><h3>Đua vịt</h3><p>Trả lời đúng để vịt nhảy qua đá.</p></div>
         </article>
 
         <article class="card main">
@@ -329,31 +338,22 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
     </section>
   </div>
 
-  <!-- PHẦN KHOÁ: GÓI 49K -->
-  <section class="locked" aria-labelledby="h-lock">
-    <div class="lock-head">
-      <div class="txt">
-        <h2 id="h-lock"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Mở thêm với Gói học liệu 49K</h2>
-        <p>Trả <b>một lần</b>, dùng cho cả chặng 100 ngày, chưa tới 500đ mỗi ngày. Gói cũng mở game Đua vịt từ buổi 4 trở đi.</p>
-      </div>
-      <a class="btn gold" href="../dang-ky/">Đăng ký để mua gói</a>
-    </div>
+  <!-- TIẾP THEO TRONG CHƯƠNG TRÌNH: bấm thẻ thì hiện hộp thoại mời mua Gói 49K -->
+  <section aria-labelledby="h-more">
+    <div class="sec-title"><h2 id="h-more">Học tiếp cùng chương trình</h2><span>Bước 7 → 10 mỗi buổi, cuối chặng có buổi Zoom cùng cô</span></div>
+    <div class="more-grid">
 
-    <div class="lock-grid">
-
-      <article class="card lock">
+      <article class="card c1">
         <div class="art a-tug">
-          <span class="lockic" aria-label="Cần Gói 49K"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
           <img class="fill" src="../assets/games/tug/bg.jpg" alt="" width="960" height="408" loading="lazy">
           <img class="kid" src="../assets/games/tug/kid.webp" alt="" width="301" height="317" loading="lazy">
           <img class="mon" src="../assets/games/tug/monster.webp" alt="" width="396" height="416" loading="lazy">
         </div>
-        <div class="lab"><small><span class="pk">Gói 49K</span><span class="try">Xem thử 2 câu</span></small><h3>Game Kéo co</h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
+        <div class="lab"><small>Bước 7 · Chơi</small><h3><button type="button" class="hit" data-pk="Game Kéo co" data-note="Con được xem thử 2 câu. Muốn chơi cả game thì mở gói nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
       </article>
 
-      <article class="card lock">
+      <article class="card c2">
         <div class="art a-quiz">
-          <span class="lockic" aria-label="Cần Gói 49K"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
           <div class="opts" aria-hidden="true">
             <div class="opt"><i>A</i>love</div>
             <div class="opt ok"><i>✓</i>dad</div>
@@ -361,38 +361,35 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
           </div>
           <img class="leo" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
         </div>
-        <div class="lab"><small><span class="pk">Gói 49K</span><span class="try">Xem thử 2 câu</span></small><h3>Quiz</h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
+        <div class="lab"><small>Bước 8 · Kiểm tra</small><h3><button type="button" class="hit" data-pk="Quiz" data-note="Con được xem thử 2 câu. Mỗi câu đúng được +1★.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
       </article>
 
-      <article class="card lock">
+      <article class="card c3">
         <div class="art a-audio">
-          <span class="lockic" aria-label="Cần Gói 49K"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
           <div class="ring" aria-hidden="true"><svg class="i"><use href="#i-head"/></svg></div>
           <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <img class="dog" src="../assets/nv/pets_cun_dung_a.webp" alt="" width="298" height="349" loading="lazy">
         </div>
-        <div class="lab"><small><span class="pk">Gói 49K</span></small><h3>Audio nghe ngấm</h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
+        <div class="lab"><small>Bước 9 · Nghe ngấm</small><h3><button type="button" class="hit" data-pk="Audio nghe ngấm" data-note="Mỗi buổi có một bản audio để con nghe lặp lại cả bài.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
       </article>
 
-      <article class="card lock">
+      <article class="card c4">
         <div class="art a-sheet">
-          <span class="lockic" aria-label="Cần Gói 49K"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
           <img class="pg p2" src="../res/ngay1/pg-2.webp" alt="" width="496" height="702" loading="lazy">
           <img class="pg p1" src="../res/ngay1/pg-1.webp" alt="" width="496" height="702" loading="lazy">
           <span class="pdf">PDF</span>
         </div>
-        <div class="lab"><small><span class="pk">Gói 49K</span><span class="try">Xem thử trang 1</span></small><h3>Phiếu bài tập</h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
+        <div class="lab"><small>Bước 10 · Ôn tập</small><h3><button type="button" class="hit" data-pk="Phiếu bài tập" data-note="Con được xem thử trang 1. Mở gói để tải về và in cả phiếu.">Phiếu bài tập</button></h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
       </article>
 
-      <article class="card lock">
+      <article class="card c5">
         <div class="art a-zoom">
-          <span class="lockic" aria-label="Cần Gói 49K"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span>
           <div class="win"><img src="../assets/nv/huou_huou1_a.webp" alt="" width="283" height="617" loading="lazy"></div>
           <div class="mini m1"><img src="../assets/nv/kids_bong_a.webp" alt="" width="293" height="665" loading="lazy"></div>
           <div class="mini m2"><img src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy"></div>
           <div class="mini m3"><img src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy"></div>
         </div>
-        <div class="lab"><small><span class="pk">Gói 49K</span></small><h3>Buổi Zoom</h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
+        <div class="lab"><small>Cuối chặng · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
       </article>
 
     </div>
@@ -404,5 +401,46 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
   </footer>
 
 </main>
+
+  <dialog id="pk" aria-labelledby="pk-t">
+    <button type="button" class="pk-x" data-close aria-label="Đóng">×</button>
+    <div class="pk-body">
+      <span class="pk-chip">Có trong Gói học liệu 49K</span>
+      <h2 id="pk-t"></h2>
+      <p class="pk-note" id="pk-note"></p>
+      <ul class="pk-list">
+        <li data-k="Game Kéo co">Game Kéo co</li>
+        <li data-k="Quiz">Quiz sau mỗi video</li>
+        <li data-k="Audio nghe ngấm">Audio nghe ngấm</li>
+        <li data-k="Phiếu bài tập">Phiếu bài tập</li>
+        <li data-k="Buổi Zoom">Buổi Zoom cuối chặng</li>
+        <li data-k="dua-vit">Game Đua vịt từ buổi 4</li>
+      </ul>
+      <p class="pk-price"><b>Trả một lần</b>, dùng cho cả chặng 100 ngày, chưa tới 500đ mỗi ngày.</p>
+      <div class="btns">
+        <a class="btn" href="../dang-ky/">Đăng ký để mua gói</a>
+        <button type="button" class="btn ghost" data-close>Để sau</button>
+      </div>
+    </div>
+  </dialog>
+
+<script>
+(function(){
+  var d=document.getElementById('pk'); if(!d) return;
+  var t=document.getElementById('pk-t'), n=document.getElementById('pk-note'), li=d.querySelectorAll('.pk-list li'), last=null;
+  function show(b){
+    t.textContent=b.getAttribute('data-pk'); n.textContent=b.getAttribute('data-note'); last=b;
+    for(var i=0;i<li.length;i++) li[i].classList.toggle('on', li[i].getAttribute('data-k')===b.getAttribute('data-pk'));
+    if(d.showModal) d.showModal(); else d.setAttribute('open','');
+  }
+  function hide(){ if(d.close) d.close(); else d.removeAttribute('open'); }
+  var hits=document.querySelectorAll('.hit');
+  for(var i=0;i<hits.length;i++) hits[i].addEventListener('click',function(e){ show(e.currentTarget); });
+  var xs=d.querySelectorAll('[data-close]');
+  for(var j=0;j<xs.length;j++) xs[j].addEventListener('click',hide);
+  d.addEventListener('click',function(e){ if(e.target===d) hide(); });
+  d.addEventListener('close',function(){ if(last) last.focus(); });
+})();
+</script>
 </body>
 </html>
