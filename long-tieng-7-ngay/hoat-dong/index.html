@@ -133,12 +133,12 @@ svg.i{width:1em;height:1em;fill:currentColor;flex:none}
 .a-dub .s-r{right:4%;width:23%}
 .a-dub .mic{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;width:13%;aspect-ratio:1;border-radius:50%;background:var(--sun);color:#5A3B00;display:grid;place-items:center;font-size:clamp(14px,5.4cqw,22px);box-shadow:0 3px 0 #D9A21A}
 
-/* ---------- tiếp theo trong chương trình (bấm thẻ mới hiện hộp thoại mua) ---------- */
-.more-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.more-grid .card{transition:transform .15s}
-.more-grid .card:hover{transform:translateY(-3px)}
-.more-grid .lab h3{font-size:22px}
-.more-grid .lab p{font-size:13px}
+/* ---------- thẻ bấm được (bước 7 → 10, Zoom): bấm mới hiện hộp thoại mua ---------- */
+.card:has(.hit){transition:transform .15s}
+.card:has(.hit):hover{transform:translateY(-3px)}
+.card.wide{grid-column:span 2;flex-direction:row}
+.card.wide .art{flex:0 0 46%;aspect-ratio:auto;align-self:stretch;min-height:170px;border-radius:calc(var(--r-lg) - 6px) 0 0 calc(var(--r-lg) - 6px)}
+.card.wide .lab{display:flex;flex-direction:column;justify-content:center;padding:14px 18px}
 .c1{--c:#5B6EE0;--cd:#3F4FB8}.c2{--c:#E0567E;--cd:#B83A60}.c3{--c:#2F8FCB;--cd:#1F6C9E}.c4{--c:#12A19A;--cd:#0C7A74}.c5{--c:#8A4FD0;--cd:#6A34A9}
 .hit{all:unset;font:inherit;color:inherit;cursor:pointer}
 .hit::after{content:"";position:absolute;inset:0;z-index:6}
@@ -203,24 +203,19 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
   .board{grid-template-columns:1fr}
   .hero{display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr}
   .hero .scene{aspect-ratio:auto;min-height:100%}
-  .more-grid{grid-template-columns:repeat(3,1fr)}
 }
-@media(min-width:701px) and (max-width:1020px){
-  .more-grid{grid-template-columns:repeat(6,1fr)}
-  .more-grid>.card{grid-column:span 2}
-  .more-grid>.card:nth-child(4){grid-column:2/4}
-  .more-grid>.card:nth-child(5){grid-column:4/6}
+@media(min-width:1021px) and (min-height:800px){
+  .hero{position:sticky;top:16px}
 }
 @media(max-width:700px){
   .hero{display:flex}
   .hero .scene{aspect-ratio:1/.9;min-height:0}
   .free{grid-template-columns:repeat(2,1fr);gap:12px}
-  .more-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .more-grid>.card:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
   .lab{padding:9px 11px 13px}
   .lab h3{font-size:20px}
   .lab p{font-size:12.5px}
-  .more-grid .lab h3{font-size:18px}
+  .card.wide .art{flex-basis:44%;min-height:150px}
+  .card.wide .lab{padding:10px 12px}
   .sec-title h2{font-size:22px}
   .btn{font-size:18px;padding:13px 18px}
   .bdg{font-size:13px;padding:6px 9px;top:8px;right:8px}
@@ -265,13 +260,13 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
           <a class="btn" href="../dang-ky/">Đăng ký tham gia</a>
           <a class="btn sun" href="../hoc/">Vào học</a>
         </div>
-        <p class="note"><b>Mở ngày mới:</b> lồng tiếng xong ngày nào là mở ngày kế tiếp. Con làm lần lượt các bước 1 → 6 bên cạnh.</p>
+        <p class="note"><b>Mở ngày mới:</b> lồng tiếng xong ngày nào là mở ngày kế tiếp. Con làm lần lượt các bước bên cạnh.</p>
       </div>
     </aside>
 
-    <!-- CÁC BƯỚC MIỄN PHÍ -->
+    <!-- CÁC HOẠT ĐỘNG THEO THỨ TỰ THAM GIA (một lưới chung) -->
     <section aria-labelledby="h-free">
-      <div class="sec-title"><h2 id="h-free">Miễn phí cho mọi bé</h2><span>Làm theo thứ tự từ bước 1 đến bước 6</span></div>
+      <div class="sec-title"><h2 id="h-free">Hoạt động của mỗi buổi học</h2><span>Làm lần lượt từ bước 1 đến bước 10, cuối chặng có buổi Zoom cùng cô</span></div>
       <div class="free">
 
         <article class="card">
@@ -334,66 +329,61 @@ dialog#pk::backdrop{background:rgba(31,45,69,.55)}
           <div class="lab"><small>Bước 6 · Nói</small><h3>Lồng tiếng</h3><p>Bật camera, nói theo video rồi xem lại, tải về. Xong là mở ngày kế.</p></div>
         </article>
 
+
+        <!-- BƯỚC 7 → 10 + ZOOM: nằm chung lưới; bấm vào thẻ mới hiện hộp thoại mời mua Gói 49K -->
+
+        <article class="card c1">
+          <div class="art a-tug">
+            <img class="fill" src="../assets/games/tug/bg.jpg" alt="" width="960" height="408" loading="lazy">
+            <img class="kid" src="../assets/games/tug/kid.webp" alt="" width="301" height="317" loading="lazy">
+            <img class="mon" src="../assets/games/tug/monster.webp" alt="" width="396" height="416" loading="lazy">
+          </div>
+          <div class="lab"><small>Bước 7 · Chơi</small><h3><button type="button" class="hit" data-pk="Game Kéo co" data-note="Con được xem thử 2 câu. Muốn chơi cả game thì mở gói nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
+        </article>
+
+        <article class="card c2">
+          <div class="art a-quiz">
+            <div class="opts" aria-hidden="true">
+              <div class="opt"><i>A</i>love</div>
+              <div class="opt ok"><i>✓</i>dad</div>
+              <div class="opt"><i>C</i>mom</div>
+            </div>
+            <img class="leo" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
+          </div>
+          <div class="lab"><small>Bước 8 · Kiểm tra</small><h3><button type="button" class="hit" data-pk="Quiz" data-note="Con được xem thử 2 câu. Mỗi câu đúng được +1★.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
+        </article>
+
+        <article class="card c3">
+          <div class="art a-audio">
+            <div class="ring" aria-hidden="true"><svg class="i"><use href="#i-head"/></svg></div>
+            <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <img class="dog" src="../assets/nv/pets_cun_dung_a.webp" alt="" width="298" height="349" loading="lazy">
+          </div>
+          <div class="lab"><small>Bước 9 · Nghe ngấm</small><h3><button type="button" class="hit" data-pk="Audio nghe ngấm" data-note="Mỗi buổi có một bản audio để con nghe lặp lại cả bài.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
+        </article>
+
+        <article class="card c4">
+          <div class="art a-sheet">
+            <img class="pg p2" src="../res/ngay1/pg-2.webp" alt="" width="496" height="702" loading="lazy">
+            <img class="pg p1" src="../res/ngay1/pg-1.webp" alt="" width="496" height="702" loading="lazy">
+            <span class="pdf">PDF</span>
+          </div>
+          <div class="lab"><small>Bước 10 · Ôn tập</small><h3><button type="button" class="hit" data-pk="Phiếu bài tập" data-note="Con được xem thử trang 1. Mở gói để tải về và in cả phiếu.">Phiếu bài tập</button></h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
+        </article>
+
+        <article class="card c5 wide">
+          <div class="art a-zoom">
+            <div class="win"><img src="../assets/nv/huou_huou1_a.webp" alt="" width="283" height="617" loading="lazy"></div>
+            <div class="mini m1"><img src="../assets/nv/kids_bong_a.webp" alt="" width="293" height="665" loading="lazy"></div>
+            <div class="mini m2"><img src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy"></div>
+            <div class="mini m3"><img src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy"></div>
+          </div>
+          <div class="lab"><small>Cuối chặng · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
+        </article>
+
       </div>
     </section>
   </div>
-
-  <!-- TIẾP THEO TRONG CHƯƠNG TRÌNH: bấm thẻ thì hiện hộp thoại mời mua Gói 49K -->
-  <section aria-labelledby="h-more">
-    <div class="sec-title"><h2 id="h-more">Học tiếp cùng chương trình</h2><span>Bước 7 → 10 mỗi buổi, cuối chặng có buổi Zoom cùng cô</span></div>
-    <div class="more-grid">
-
-      <article class="card c1">
-        <div class="art a-tug">
-          <img class="fill" src="../assets/games/tug/bg.jpg" alt="" width="960" height="408" loading="lazy">
-          <img class="kid" src="../assets/games/tug/kid.webp" alt="" width="301" height="317" loading="lazy">
-          <img class="mon" src="../assets/games/tug/monster.webp" alt="" width="396" height="416" loading="lazy">
-        </div>
-        <div class="lab"><small>Bước 7 · Chơi</small><h3><button type="button" class="hit" data-pk="Game Kéo co" data-note="Con được xem thử 2 câu. Muốn chơi cả game thì mở gói nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
-      </article>
-
-      <article class="card c2">
-        <div class="art a-quiz">
-          <div class="opts" aria-hidden="true">
-            <div class="opt"><i>A</i>love</div>
-            <div class="opt ok"><i>✓</i>dad</div>
-            <div class="opt"><i>C</i>mom</div>
-          </div>
-          <img class="leo" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
-        </div>
-        <div class="lab"><small>Bước 8 · Kiểm tra</small><h3><button type="button" class="hit" data-pk="Quiz" data-note="Con được xem thử 2 câu. Mỗi câu đúng được +1★.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
-      </article>
-
-      <article class="card c3">
-        <div class="art a-audio">
-          <div class="ring" aria-hidden="true"><svg class="i"><use href="#i-head"/></svg></div>
-          <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <img class="dog" src="../assets/nv/pets_cun_dung_a.webp" alt="" width="298" height="349" loading="lazy">
-        </div>
-        <div class="lab"><small>Bước 9 · Nghe ngấm</small><h3><button type="button" class="hit" data-pk="Audio nghe ngấm" data-note="Mỗi buổi có một bản audio để con nghe lặp lại cả bài.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
-      </article>
-
-      <article class="card c4">
-        <div class="art a-sheet">
-          <img class="pg p2" src="../res/ngay1/pg-2.webp" alt="" width="496" height="702" loading="lazy">
-          <img class="pg p1" src="../res/ngay1/pg-1.webp" alt="" width="496" height="702" loading="lazy">
-          <span class="pdf">PDF</span>
-        </div>
-        <div class="lab"><small>Bước 10 · Ôn tập</small><h3><button type="button" class="hit" data-pk="Phiếu bài tập" data-note="Con được xem thử trang 1. Mở gói để tải về và in cả phiếu.">Phiếu bài tập</button></h3><p>Worksheet PDF để con ôn tập, tải về và in.</p></div>
-      </article>
-
-      <article class="card c5">
-        <div class="art a-zoom">
-          <div class="win"><img src="../assets/nv/huou_huou1_a.webp" alt="" width="283" height="617" loading="lazy"></div>
-          <div class="mini m1"><img src="../assets/nv/kids_bong_a.webp" alt="" width="293" height="665" loading="lazy"></div>
-          <div class="mini m2"><img src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy"></div>
-          <div class="mini m3"><img src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy"></div>
-        </div>
-        <div class="lab"><small>Cuối chặng · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
-      </article>
-
-    </div>
-  </section>
 
   <footer class="foot">
     <img src="../assets/pixel/ces-logo.webp" alt="CES" width="63" height="34">
