@@ -326,9 +326,9 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Quay xong, bấm <b>Tải video &amp; gửi cô</b>: video về máy ba mẹ (gửi qua Zalo được) và tự gửi cho cô giáo CES.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
- d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Tải video &amp; gửi cô</b>.']};
+ d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
@@ -506,7 +506,7 @@ function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const 
 function stopAll(){bgmStop(true);if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);}
 vid.addEventListener('ended',finish);
 
-/* Tên tệp video: ngày quay + tên bé (không dấu) + bài, ví dụ 2026-12-14_Minh-An_ngay3.mp4. Dùng chung cho tệp lưu về máy ba mẹ và tệp gửi cô trên Drive. */
+/* Tên tệp video lưu về máy: ngày quay + tên bé (không dấu) + bài, ví dụ 2026-12-14_Minh-An_ngay3.mp4 */
 function clipSlug(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);}
 function clipName(type){const d=new Date(),p=n=>String(n).padStart(2,'0');let u=null;try{u=window.LC&&LC.user&&LC.user();}catch(e){}
  return [d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),clipSlug(u&&u.name),'ngay'+day+(ISON()?'-video'+vDay():'')].filter(Boolean).join('_')+'.'+(String(type||'').includes('mp4')?'mp4':'webm');}
@@ -514,7 +514,7 @@ function showReview(blob,type){if(clip)URL.revokeObjectURL(clip.url);
  clip={blob,url:URL.createObjectURL(blob),name:clipName(type),type};
  const r=$('#review');r.hidden=false;
  r.innerHTML=`<h3 style="font-size:22px">Xem lại phần lồng tiếng của con</h3><video id="rv" controls playsinline src="${clip.url}"></video>
-  <div class="row"><button class="pill save" id="rSave">Tải video &amp; gửi cô</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note">Khi ba mẹ bấm nút, video được lưu về máy và gửi cho cô giáo CES để cô theo dõi, nhận xét cho con.</p><p class="note" id="rSend" hidden></p><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
+  <div class="row"><button class="pill save" id="rSave">Lưu / Gửi ba mẹ</button><button class="pill" id="rPlay">Xem lại</button><button class="pill" id="rAgain">Lồng tiếng lại</button></div><p class="note" id="rMsg" hidden></p>${fbHTML()}`;
  wireFb();
  $('#rPlay').onclick=()=>{const v=$('#rv');v.currentTime=0;v.play().catch(()=>{});};
  $('#rAgain').onclick=()=>{r.hidden=true;begin();};$('#rSave').onclick=saveClip;
@@ -532,7 +532,7 @@ function fbCaption(){const d=DAYS[day-1]||{};
 function fbGot(){try{return !!(window.LC&&(LC.get(LC.doneKey(day),{})||{}).fb);}catch(e){return false;}}
 function fbHTML(){const got=fbGot(),tv=fbTuViet(),gy=tv?FBMAU.taoGoiYTuViet({ten:fbWho().ten,ngay:day}):null;
  return `<div class="fb" id="fb"><h3>Gửi bài lên nhóm Facebook <span class="star">+5★ thưởng thêm</span></h3>
-  <ol><li>Ba mẹ bấm <b>Tải video &amp; gửi cô</b> ở trên để lưu video của con về máy (cô cũng nhận được video).</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
+  <ol><li>Ba mẹ bấm <b>Lưu / Gửi ba mẹ</b> ở trên để tải video của con về máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
   ${tv?`<div class="fbhint"><b>${esc(gy.tieuDe)}</b><ul>${gy.goiY.map(g=>'<li>'+esc(g)+'</li>').join('')}</ul></div>`:''}
   <textarea id="fbText" aria-label="Nội dung đăng bài, ba mẹ có thể sửa">${esc(fbCaption())}</textarea>
   <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button>${tv||!window.FBMAU?'':'<button class="pill" id="fbNext" type="button">🔄 Chọn mẫu khác</button>'}<a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
@@ -555,19 +555,8 @@ function wireFb(){const say=t=>{const m=$('#fbMsg');m.hidden=!t;m.textContent=t|
   d.fb=true;LC.set(k,d);LC.score('Gửi nhóm Facebook',5,5,'Gửi nhóm Facebook ngày '+day+(ISON()?' · video ngày '+vDay():''));
   const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn ba mẹ! Con được thưởng thêm 5 sao. 太棒了！');
  }catch(e){say('Chưa ghi được sao, ba mẹ thử lại giúp con nhé.');}};}
-/* Gửi video lên Drive của dự án (thư mục riêng của bé). Chạy song song với việc lưu về máy; lỗi mạng thì ba mẹ bấm lại nút để gửi lại. */
-function sendToTeacher(c){const m=$('#rSend');if(!m)return;const say=t=>{m.hidden=!t;m.textContent=t||'';};
- if(c.sent){say('Cô đã nhận video này rồi ✓');return;}
- if(c.sending||!(window.LC&&LC.sendVideo))return;
- if(!(LC.user&&LC.user())){say('Con đăng nhập thì video mới gửi được cho cô. Video vẫn được lưu về máy ba mẹ.');return;}
- const warn=e=>{e.preventDefault();e.returnValue='';},wait=' Ba mẹ đừng đóng trang nhé.';
- c.sending=true;window.addEventListener('beforeunload',warn);say('Đang gửi video cho cô… 0%.'+wait);
- LC.sendVideo(c.blob,{fileName:c.name,onProgress:p=>{if(c===clip)say('Đang gửi video cho cô… '+Math.round(p*100)+'%.'+wait);}})
-  .then(()=>{c.sent=true;if(c===clip)say('Cô đã nhận video của con ✓');})
-  .catch(e=>{try{console.warn('gửi video cho cô lỗi:',e&&e.show||e);}catch(x){}if(c!==clip)return;say(e&&e.show==='login'?'Con đăng nhập thì video mới gửi được cho cô. Video vẫn được lưu về máy ba mẹ.':'Chưa gửi được cho cô. Video vẫn ở máy ba mẹ. Ba mẹ bấm lại nút này để gửi lại, hoặc gửi cô qua Zalo nhé.');})
-  .finally(()=>{c.sending=false;window.removeEventListener('beforeunload',warn);});}
 async function saveClip(){const say=t=>{const m=$('#rMsg');m.hidden=false;m.textContent=t;};
- clip.name=clipName(clip.type);sendToTeacher(clip);
+ clip.name=clipName(clip.type);
  const file=new File([clip.blob],clip.name,{type:clip.type.split(';')[0]});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});return;}}catch(e){if(e&&e.name==='AbortError')return;}
  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
