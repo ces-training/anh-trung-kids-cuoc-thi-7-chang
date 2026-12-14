@@ -94,6 +94,8 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .pick button[aria-pressed=true]{border-color:var(--accent)}
 .review{display:flex;flex-direction:column;gap:12px;margin-top:6px}
 .review video{width:100%;max-height:70svh;border-radius:var(--r-md);background:#000}
+.camframe{position:relative;width:min(100%,calc((min(76svh,740px) - 128px)*3/4));aspect-ratio:3/4;margin-inline:auto;border-radius:var(--r-md);border:6px solid var(--sun);background:#FFF4DB;overflow:hidden;box-shadow:var(--shadow)}
+.camframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.rec-dot::before{animation:none}}
 /* tab mới: thẻ lật, sách đọc, quiz, phiếu (theo trang Truyện Little Seed) */
@@ -225,6 +227,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
           <button class="ibtn" id="stop" hidden aria-label="Dừng"><svg class="i" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
           <span class="time" id="tm"></span>
         </div>
+        <div class="camframe" id="camframe" hidden aria-label="Camera của con"></div>
         <p class="note" id="msg" hidden></p>
         <div class="review" id="review" hidden></div>
       </div>
@@ -242,14 +245,14 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy không tiếng. Mặt con hiện trong vòng tròn vàng ở góc.','Thấy <b>micro vàng nhấp nháy</b> thì con nói câu trên thẻ trắng. Thẻ xanh là tiếng Anh, thẻ hồng là tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>, cho phép trang dùng camera và micro.','Đếm 3-2-1 xong, video chạy không tiếng. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Thấy <b>micro vàng nhấp nháy</b> thì con nói câu trên thẻ trắng. Thẻ xanh là tiếng Anh, thẻ hồng là tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
  d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn thẻ trắng và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi bố mẹ</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
 const vid=document.createElement("video");vid.playsInline=true;vid.preload='auto';vid.muted=true;
-let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','quiz','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null;
+let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','quiz','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null,sideCam=false,rc=null,rx=null;
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const done=new Set(LS('lt7_done',[]));
@@ -269,7 +272,7 @@ function renderPanel(){
  const isX=XT.includes(tab);$('#mp').hidden=isX;$('#xp').hidden=!isX;if(isX){renderX();return;}
  const d7=ISON(),isDub=tab==='dub';
  $('#pTitle').textContent=isDub?(d7?'Lồng tiếng tự do':'Lồng tiếng cùng video'):'Video mẫu';
- $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát không tiếng, camera ở góc. Khi micro vàng nhấp nháy, con nói câu trên thẻ. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
+ $('#pHint').textContent=isDub?(d7?'Con chọn video con thích. Video không có tiếng, con tự lồng tiếng cả bài.':'Video phát không tiếng, mặt con hiện ở khung camera bên cạnh (điện thoại: vòng tròn ở góc video). Khi micro vàng nhấp nháy, con nói câu trên thẻ. Hết video sẽ có nút xem lại.'):'Con xem và nghe video có tiếng trước, rồi sang tab Lồng tiếng.';
  $('#help').hidden=true;
  $('#parts').innerHTML=PARTS.map(([k,l])=>`<button class="lang-btn" data-k="${k}" aria-pressed="${String(k)===String(part)}">${l}</button>`).join('');
  $('#parts').querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{if(mode==='rec')return;part=b.dataset.k==='all'?'all':+b.dataset.k;stopAll();renderPanel();seek();});
@@ -292,6 +295,14 @@ function dubDone(how){try{if(window.LC){const k=LC.doneKey(day),d=LC.get(k,{})||
 const ZHF='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h);}
 function ruby(L){const cs=[...L.zh],ps=L.py.split(/\s+/);let k=0;return cs.map(c=>/[。，！？、.,!?]/.test(c)?[c,'']:[c,ps[k++]||'']);}
+/* máy tính: video lưu gồm 2 khung song song (video bài | camera của con), giống màn hình đang xem */
+function rrc(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);}
+function compose(){const CW=rc.width-W;
+ rx.fillStyle='#FFF4DB';rx.fillRect(0,0,rc.width,rc.height);rx.drawImage(cv,0,0);
+ const x=W+12,y=12,w=CW-24,h=H-24,vw=camV.videoWidth,vh=camV.videoHeight,s=Math.max(w/vw,h/vh);
+ rx.save();rrc(rx,x,y,w,h,28);rx.fillStyle='#fff';rx.fill();rx.clip();
+ rx.translate(x+w/2,y+h/2);rx.scale(-1,1);rx.drawImage(camV,-vw*s/2,-vh*s/2,vw*s,vh*s);rx.restore();
+ rx.lineWidth=10;rx.strokeStyle='#FFC83D';rrc(rx,x,y,w,h,28);rx.stroke();}
 function draw(){
  cx.fillStyle='#FFF4DB';cx.fillRect(0,0,W,H);
  if(vid.videoWidth){const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;cx.drawImage(vid,(W-w)/2,(H-h)/2,w,h);}
@@ -312,9 +323,10 @@ function draw(){
   cx.fillStyle='#FFC83D';cx.beginPath();cx.arc(mx,my,28*pu,0,7);cx.fill();
   cx.fillStyle='#1F2D45';rr(mx-7,my-17,14,22,7);cx.fill();cx.fillRect(mx-2,my+8,4,8);
   cx.lineWidth=3;cx.strokeStyle='#1F2D45';cx.beginPath();cx.arc(mx,my-3,12,.15*Math.PI,.85*Math.PI);cx.stroke();cx.restore();}
- if(camV&&camV.videoWidth){const r=82,ccx=W-r-16,ccy=r+66;cx.save();cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.closePath();cx.fillStyle='#fff';cx.fill();cx.clip();
+ if(!sideCam&&camV&&camV.videoWidth){const r=82,ccx=W-r-16,ccy=r+66;cx.save();cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.closePath();cx.fillStyle='#fff';cx.fill();cx.clip();
   const s=Math.max(2*r/camV.videoWidth,2*r/camV.videoHeight);cx.translate(ccx,ccy);cx.scale(-1,1);cx.drawImage(camV,-camV.videoWidth*s/2,-camV.videoHeight*s/2,camV.videoWidth*s,camV.videoHeight*s);cx.restore();
   cx.lineWidth=8;cx.strokeStyle='#FFC83D';cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.stroke();}
+ if(rx&&camV&&camV.videoWidth)compose();
  if(mode!=='idle'){const[a,b]=range(vid);$('#tm').textContent=`${Math.max(0,Math.floor(vid.currentTime-a))}s / ${Math.floor(b-a)}s`;if(vid.currentTime>=b)finish();}
  requestAnimationFrame(draw);}
 
@@ -329,11 +341,14 @@ async function begin(){
  try{actx=actx||new AudioContext();await actx.resume();}catch(e){}
  try{cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
  catch(e){cam=null;msg('Trang chưa mở được camera và micro (máy chưa cho phép, hoặc đang xem trong khung thử). Con vẫn tập lồng tiếng được, chỉ là không quay video. Mở trang trên web thật bằng Chrome hoặc Safari để quay.',true);return run(false);}
- camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.srcObject=cam;await camV.play().catch(()=>{});
- const mime=pickMime(),vs=cv.captureStream?cv.captureStream(30):null;
+ camV=document.createElement('video');camV.muted=true;camV.playsInline=true;camV.srcObject=cam;
+ sideCam=window.matchMedia('(min-width:820px)').matches;
+ if(sideCam){rc=document.createElement('canvas');rc.width=W+720;rc.height=H;rx=rc.getContext('2d');const f=$('#camframe');f.appendChild(camV);f.hidden=false;}
+ await camV.play().catch(()=>{});
+ const src=rc||cv,mime=pickMime(),vs=src.captureStream?src.captureStream(30):null;
  if(!vs||!window.MediaRecorder){msg('Trình duyệt này chưa ghi được video. Hãy dùng Chrome, Edge hoặc Safari bản mới.',true);stopCam();return run(false);}
  const dest=actx.createMediaStreamDestination(),g=actx.createGain();g.gain.value=1.4;actx.createMediaStreamSource(cam).connect(g).connect(dest);
- const chunks=[];rec=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]),mime?{mimeType:mime,videoBitsPerSecond:2000000}:undefined);
+ const chunks=[];rec=new MediaRecorder(new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]),mime?{mimeType:mime,videoBitsPerSecond:sideCam?3000000:2000000}:undefined);
  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
  rec.onstop=()=>{const type=(rec&&rec.mimeType)||mime||'video/webm';rec=null;stopCam();const b=new Blob(chunks,{type});if(b.size)showReview(b,type);};
  run(true);}
@@ -347,7 +362,7 @@ function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();$
  if(m==='rec'&&rec&&rec.state!=='inactive')setTimeout(()=>{try{rec.stop()}catch(e){}},300);
  dubDone(m==='rec'?'Quay video':'Tập không quay');
  if(m==='practice')msg('Con giỏi quá! Con đã lồng tiếng xong.');}
-function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}camV=null;}
+function stopCam(){if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const f=$('#camframe');if(camV&&camV.parentNode===f)f.removeChild(camV);f.hidden=true;camV=null;sideCam=false;rc=null;rx=null;}
 function stopAll(){if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}rec=null;stopCam();mode='idle';vid.pause();mv.pause();$('#recdot')?.remove();setBusy(false);}
 vid.addEventListener('ended',finish);
 
