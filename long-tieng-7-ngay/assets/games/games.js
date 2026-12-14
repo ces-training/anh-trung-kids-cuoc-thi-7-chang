@@ -1,4 +1,5 @@
-/* Trò chơi trong trang bài lồng tiếng: ĐUA VỊT (miễn phí) và KÉO CO (gói 49K, xem thử 2 câu).
+/* Trò chơi trong trang bài lồng tiếng: ĐUA VỊT (miễn phí 3 buổi đầu, từ buổi 4 cần gói 49K) và KÉO CO (gói 49K).
+   Chưa mua gói thì vẫn thấy thẻ trò chơi, bấm chơi mới mời mở khoá cho cả 100 bài học.
    Cách chơi và nét vẽ theo hai trò Đua vịt, Kéo co của Little Seed / Lingo Cub; câu hỏi lấy từ chính bài hôm nay
    (từ, cụm từ, giọng thật trong video). Trang bài gọi: LTGAMES.render({...}) khi bé bấm tab "Trò chơi".
    Đổi GAME_STARS thành true nếu muốn trò chơi cộng sao vào Nông trại như Quiz (mặc định: chỉ ghi điểm lên Sheet). */
@@ -6,6 +7,7 @@
   "use strict";
   if (window.LTGAMES) return;
   var GAME_STARS = false;
+  var FREE_DUCK_DAYS = 3;   /* Đua vịt miễn phí ở 3 buổi đầu; từ buổi 4 cần gói 49K */
   var BASE = new URL("./", document.currentScript.src).href;
 
   /* ---------- tiện ích ---------- */
@@ -105,19 +107,23 @@
   /* ---------- màn chọn trò ---------- */
   function menu() {
     stopSession();
-    var X = C.X, paid = C.PAID(), pool = makePool();
+    var X = C.X, paid = C.PAID(), pool = makePool(), duckFree = paid || C.day <= FREE_DUCK_DAYS;
     if (pool.length < 3) { X.innerHTML = '<p class="note">Bài này chưa đủ từ để chơi. Con xem video và lồng tiếng trước nhé.</p>'; return; }
     X.innerHTML = '<div class="x-head"><p class="hint">Chơi mà học: trả lời đúng các từ và cụm từ của bài hôm nay. Bấm loa để nghe giọng thật trong video.</p></div>' +
-      '<div class="gm-menu"><button class="gm-card" data-g="duck" type="button"><img src="' + BASE + 'duck/cape-full.webp" alt=""><span class="gm-t"><b>Đua vịt</b><small>Bơi thật nhanh, gặp đá thì trả lời để nhảy qua.</small><span class="gm-tag free">Miễn phí</span></span></button>' +
+      '<div class="gm-menu"><button class="gm-card" data-g="duck" type="button"><img src="' + BASE + 'duck/cape-full.webp" alt=""><span class="gm-t"><b>Đua vịt</b><small>Bơi thật nhanh, gặp đá thì trả lời để nhảy qua.</small>' + (C.day <= FREE_DUCK_DAYS ? '<span class="gm-tag free">Miễn phí · 3 buổi đầu</span>' : paid ? '<span class="gm-tag">Gói 49K</span>' : '<span class="gm-tag lock">' + C.LOCK + " Gói 49K · mở khoá 100 bài học</span>") + '</span></button>' +
       '<button class="gm-card" data-g="tug" type="button"><img src="' + BASE + 'tug/kid.webp" alt=""><span class="gm-t"><b>Kéo co</b><small>Trả lời đúng để kéo quái vật ngã.</small>' + (paid ? '<span class="gm-tag">Gói 49K</span>' : '<span class="gm-tag lock">' + C.LOCK + " Gói 49K · mở khoá 100 bài học</span>") + "</span></button></div>";
-    [].forEach.call(X.querySelectorAll(".gm-card"), function (b) { b.onclick = function () { prime(); if (b.dataset.g === "duck") S = duck(); else if (!paid) lockedTug(); else S = tug(); }; });
+    [].forEach.call(X.querySelectorAll(".gm-card"), function (b) { b.onclick = function () { prime(); if (b.dataset.g === "duck") { if (duckFree) S = duck(); else lockedGame("duck"); } else if (!paid) lockedGame("tug"); else S = tug(); }; });
   }
-  /* chưa có gói: xem được trò Kéo co nhưng không chơi; bấm chơi thì mời mở khoá cho cả 100 bài học */
-  function lockedTug() {
-    var X = C.X;
+  /* chưa có gói: xem được thẻ trò chơi nhưng không chơi; bấm chơi thì mời mở khoá cho cả 100 bài học */
+  var LOCKED_GAME = {
+    tug: { name: "Kéo co", img: "tug/kid.webp", desc: "Trả lời đúng để kéo quái vật ngã. Mỗi từ và cụm từ của bài là một lượt kéo." },
+    duck: { name: "Đua vịt", img: "duck/cape-full.webp", desc: "Bơi thật nhanh, gặp đá thì trả lời để nhảy qua. 3 buổi đầu chơi miễn phí, từ buổi 4 cần mở gói." }
+  };
+  function lockedGame(kind) {
+    var X = C.X, g = LOCKED_GAME[kind];
     X.innerHTML = backBar() +
-      '<div class="gm-menu"><div class="gm-card" aria-label="Game Kéo co"><img src="' + BASE + 'tug/kid.webp" alt=""><span class="gm-t"><b>Kéo co</b><small>Trả lời đúng để kéo quái vật ngã. Mỗi từ và cụm từ của bài là một lượt kéo.</small><span class="gm-tag lock">' + C.LOCK + " Chơi cần mở khoá</span></span></div></div>" +
-      C.paywall("Game Kéo co", "Mở khoá game Kéo co cho cả 100 bài học, không chỉ buổi này");
+      '<div class="gm-menu"><div class="gm-card" aria-label="Game ' + g.name + '"><img src="' + BASE + g.img + '" alt=""><span class="gm-t"><b>' + g.name + '</b><small>' + g.desc + '</small><span class="gm-tag lock">' + C.LOCK + " Chơi cần mở khoá</span></span></div></div>" +
+      C.paywall("Game " + g.name, "Mở khoá game " + g.name + " cho cả 100 bài học, không chỉ buổi này");
     wireBack(X); C.wirePaywall(X);
     var p = X.querySelector(".pw"); if (p) { try { p.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} }
   }
