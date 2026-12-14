@@ -4,7 +4,7 @@
   "use strict";
 
   // ▼▼▼ Dán link Ứng dụng web của Apps Script (kết thúc bằng /exec) vào giữa hai dấu ngoặc kép ▼▼▼
-  var API = "";
+  var API = "https://script.google.com/macros/s/AKfycbygRjzqol_-Xtq-SOZm2wPvdLmVYQjA6SWLN-Pe9A6T-shmzjgNgJNuz6e-_cHcgcv0/exec";
   // ▲▲▲
 
   if (window.LC) return;
