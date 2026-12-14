@@ -16,6 +16,10 @@
  *     Chạy thử hàm "thuGhiMua3" một lần để cấp quyền và kiểm tra (nó ghi 1 dòng thử, chị xoá dòng đó đi).
  *  7. Khảo sát 3 mốc (Ngày 3, 7, 10) ghi vào trang "khảo sát" của cùng file Mùa 3 (KSV_ID, KSV_GID bên dưới).
  *     Chạy thử hàm "thuKhaoSat" một lần: nó ghi 1 dòng thử (cột Q = "Web lồng tiếng"), chị xoá dòng đó đi.
+ *  8. Video con quay được gửi về Drive (thư mục "Lồng tiếng", VID_ROOT_ID bên dưới). Tài khoản cài mã phải có quyền sửa thư mục đó.
+ *     ĐẶT thư mục gốc ở chế độ "Bị hạn chế" (không chia sẻ bằng đường link): thư mục con của bé thừa hưởng quyền này.
+ *     Chạy thử hàm "thuVideo" một lần (cấp quyền Drive, tải lên 1 tệp nhỏ vào thư mục "Bé thử - 0900000000", rồi xoá thư mục đó);
+ *     sau đó chạy "taoThuMucChoBeDaDangKy" để tạo thư mục cho các bé đã đăng ký trước. Bé đăng ký mới tự có thư mục.
  *
  * Khi sửa mã này về sau: Triển khai → Quản lý các bản triển khai → bút chì →
  * Phiên bản: Phiên bản mới → Triển khai (link /exec giữ nguyên).
@@ -169,6 +173,8 @@ function doGet(e) {
 function doPost(e) {
   var b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: 'Dữ liệu không đọc được' }); }
+  /* Gửi từng mảnh video lên Drive: không đụng tới Sheet nên không cần khoá, để không làm các bé khác phải chờ */
+  if (b.action === 'vidPut') { try { return json_(vidPut_(b)); } catch (pe) { return json_({ ok: false, error: String(pe.message || pe) }); } }
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(25000);
@@ -187,6 +193,7 @@ function doPost(e) {
     if (b.action === 'giftUndo') { checkKey_(b.key); return json_({ ok: true, removed: giftUndo_(b.gid) }); }
     if (b.action === 'farmSave') return json_(farmSave_(b.id, b.name, b.state));
     if (b.action === 'unlock') { try { return json_(unlock_(b.id, b.code)); } catch (er) { return json_({ ok: false, error: er.message }); } }
+    if (b.action === 'vidStart') { try { return json_(vidStart_(b)); } catch (ve) { return json_({ ok: false, error: String(ve.message || ve) }); } }
     return json_({ ok: false, error: 'Không rõ yêu cầu' });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
@@ -246,7 +253,112 @@ function register_(b) {
     hit = { id: id, name: name, lop: '' };
     ghiMua3_(now, name, age, parent, phone, !!b.pkg, en, zh, days);
   }
+  try { vidFolder_(name, phone); } catch (fe) { /* thư mục Drive lỗi thì bé vẫn đăng ký được; thư mục sẽ được tạo lại khi gửi video */ }
   return { id: hit.id, name: hit.name, phone: phone, lop: hit.lop || '', age: age, pkg: pkg_(phone) };
+}
+
+/* ---------- Video con quay → Drive của dự án (chị Duyên chốt 14/12/2026) ----------
+   Thư mục gốc "Lồng tiếng" (VID_ROOT_ID). Mỗi bé có một thư mục con tên "Tên con - SĐT ba mẹ", tạo ngay lúc đăng ký
+   (bé đăng ký trước đó thì tạo khi gửi video đầu tiên, hoặc chạy tay hàm taoThuMucChoBeDaDangKy).
+   Web gửi video theo từng mảnh 3 MB (action vidStart rồi nhiều vidPut) vì một lần gửi cả video dễ vượt giới hạn của Apps Script.
+   Máy chủ mở "phiên tải lên có thể tiếp tục" của Drive, rồi chuyển từng mảnh vào đó. */
+var VID_ROOT_ID = '1qSfHjnfWZ7N3YZKrX31n6yemNVQGdzUN';   /* thư mục "Lồng tiếng" trên Drive */
+var VID_CHUNK = 3 * 1024 * 1024;                          /* 12 × 256 KB, đúng bội số Drive yêu cầu */
+var VID_MAX = 200 * 1024 * 1024;                          /* video lớn hơn 200 MB thì từ chối */
+var VID_BURST = 20;                                       /* tối đa 20 lượt bắt đầu gửi / bé / 6 giờ */
+var VID_UP = 'https://www.googleapis.com/upload/drive/v3/files?';
+
+function vidFolder_(name, phone) {
+  var fn = (cleanName_(name).replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() || 'Bé') + ' - ' + phone;
+  var root = DriveApp.getFolderById(VID_ROOT_ID), it = root.getFoldersByName(fn);
+  return it.hasNext() ? it.next() : root.createFolder(fn);
+}
+function vidKid_(id) {
+  id = String(id || '');
+  if (!id) throw new Error('Bé chưa đăng nhập.');
+  var list = students_().list, hit = null;
+  list.forEach(function (k) { if (!hit && k.id === id) hit = k; });
+  if (!hit) list.forEach(function (k) { if (!hit && flat_(k.id) === flat_(id)) hit = k; });
+  if (!hit) throw new Error('Chưa thấy tài khoản của bé.');
+  if (!hit.phone) hit.phone = phone_(String(hit.id).split('-')[0]);
+  return hit;
+}
+function vidFile_(fn, mime) {
+  var ext = mime === 'video/mp4' ? 'mp4' : mime === 'video/quicktime' ? 'mov' : 'webm';
+  var s = String(fn || '').replace(/\.[A-Za-z0-9]{2,4}$/, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
+  return (s || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd_HHmmss')) + '.' + ext;
+}
+function vidUnique_(folder, name) {
+  if (!folder.getFilesByName(name).hasNext()) return name;
+  var dot = name.lastIndexOf('.');
+  return name.slice(0, dot) + '_' + Utilities.formatDate(new Date(), TZ, 'HHmmss') + name.slice(dot);
+}
+/* mở phiên tải lên; trả về địa chỉ phiên (Location) */
+function vidSession_(folderId, name, mime, size) {
+  var res = UrlFetchApp.fetch(VID_UP + 'uploadType=resumable&supportsAllDrives=true', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true, followRedirects: false,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': mime, 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, parents: [folderId], mimeType: mime })
+  });
+  var h = res.getAllHeaders(), loc = h['Location'] || h['location'];
+  if (res.getResponseCode() !== 200 || !loc) throw new Error('Drive chưa mở được phiên tải lên (mã ' + res.getResponseCode() + ').');
+  return String(loc);
+}
+/* gửi một mảnh vào phiên; bytes = null thì chỉ hỏi Drive đã nhận tới đâu */
+function vidSend_(up, start, total, mime, bytes) {
+  if (String(up).indexOf(VID_UP) !== 0) throw new Error('Phiên tải lên không hợp lệ.');
+  var opt = { method: 'put', muteHttpExceptions: true, followRedirects: false };
+  if (bytes) {
+    opt.contentType = mime || 'video/webm'; opt.payload = bytes;
+    opt.headers = { 'Content-Range': 'bytes ' + start + '-' + (start + bytes.length - 1) + '/' + total };
+  } else {
+    opt.payload = ''; opt.headers = { 'Content-Range': 'bytes */' + total };
+  }
+  var res = UrlFetchApp.fetch(up, opt), code = res.getResponseCode();
+  if (code === 200 || code === 201) {
+    var j = {}; try { j = JSON.parse(res.getContentText()); } catch (x) {}
+    return { ok: true, done: true, id: j.id || '' };
+  }
+  if (code === 308) {
+    var h = res.getAllHeaders(), rg = String(h['Range'] || h['range'] || ''), m = rg.match(/-(\d+)$/);
+    return { ok: true, next: m ? Number(m[1]) + 1 : 0 };
+  }
+  throw new Error('Drive báo lỗi ' + code + '.');
+}
+function vidStart_(b) {
+  var kid = vidKid_(b.id), size = Number(b.size), mime = String(b.mime || '').split(';')[0];
+  if (!(size > 0) || size > VID_MAX) throw new Error('Video rỗng hoặc quá lớn (tối đa 200 MB).');
+  if (!/^video\/(webm|mp4|quicktime)$/.test(mime)) throw new Error('Định dạng video chưa được hỗ trợ.');
+  var cache = CacheService.getScriptCache(), ck = 'vid:' + flat_(kid.id), n = Number(cache.get(ck) || 0);
+  if (n >= VID_BURST) throw new Error('Gửi nhiều lần quá, ba mẹ chờ một lúc rồi thử lại nhé.');
+  cache.put(ck, String(n + 1), 21600);
+  var folder = vidFolder_(kid.name, kid.phone), name = vidUnique_(folder, vidFile_(b.filename, mime));
+  return { ok: true, up: vidSession_(folder.getId(), name, mime, size), chunk: VID_CHUNK, name: name, folder: folder.getName() };
+}
+function vidPut_(b) {
+  var total = Number(b.total), start = Number(b.start) || 0;
+  if (!(total > 0) || total > VID_MAX) throw new Error('Dữ liệu video không hợp lệ.');
+  if (b.probe) return vidSend_(b.up, 0, total, '', null);
+  var bytes = Utilities.base64Decode(String(b.data || ''));
+  if (!bytes.length || start < 0 || start + bytes.length > total) throw new Error('Mảnh video không hợp lệ.');
+  var r = vidSend_(b.up, start, total, String(b.mime || '').split(';')[0], bytes);
+  if (!r.done && !r.next) r.next = start + bytes.length;
+  return r;
+}
+/* Chạy tay MỘT LẦN sau khi dán mã: cấp quyền Drive + tạo thư mục cho các bé đã đăng ký từ trước */
+function taoThuMucChoBeDaDangKy() {
+  var n = 0, st = students_().list;
+  st.forEach(function (k) { var ph = k.phone || phone_(String(k.id).split('-')[0]); if (k.name && ph) { vidFolder_(k.name, ph); n++; } });
+  Logger.log('Đã có thư mục cho ' + n + ' bé.');
+}
+/* Chạy tay để thử: tạo thư mục "Bé thử", tải lên một video nhỏ, rồi báo kết quả. Chị xoá thư mục "Bé thử" sau khi thử. */
+function thuVideo() {
+  var root = DriveApp.getFolderById(VID_ROOT_ID);
+  Logger.log('Thư mục gốc: ' + root.getName() + ' · chia sẻ: ' + root.getSharingAccess() + ' (nên là PRIVATE)');
+  var folder = vidFolder_('Bé thử', '0900000000'), bytes = Utilities.newBlob('thu video ' + new Date(), 'video/webm').getBytes();
+  var up = vidSession_(folder.getId(), 'thu-' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd-HHmmss') + '.webm', 'video/webm', bytes.length);
+  var r = vidSend_(up, 0, bytes.length, 'video/webm', bytes);
+  Logger.log(r.done ? 'OK: đã tải lên thư mục "' + folder.getName() + '", mã tệp ' + r.id : 'Chưa xong: ' + JSON.stringify(r));
 }
 
 /* Ghi một lượt đăng ký web vào trang thử thách của file Mùa 3. Lỗi ở đây không làm hỏng đăng ký của bé.

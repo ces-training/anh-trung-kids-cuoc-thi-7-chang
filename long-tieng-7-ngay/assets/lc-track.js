@@ -213,10 +213,62 @@
     applause(2000); fireworks(2000);
   }
 
+  /* ---------- gửi video con quay lên Drive của dự án ----------
+     Máy chủ mở một phiên tải lên (vidStart), rồi web gửi từng mảnh ~3 MB (vidPut). Lỗi mạng giữa chừng: hỏi lại máy chủ đã nhận tới đâu rồi gửi tiếp.
+     LC.sendVideo(blob, {fileName, onProgress(0..1)}) → Promise; lỗi có dạng {show: "login" | "noapi" | "<thông báo>"}. */
+  function readB64(part) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result).split(",")[1] || ""); };
+      r.onerror = function () { rej(new Error("read")); };
+      r.readAsDataURL(part);
+    });
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sendVideo(blob, opt) {
+    opt = opt || {};
+    var u = user(), total = blob && blob.size, prog = opt.onProgress || function () {};
+    if (!u) return Promise.reject({ show: "login" });
+    if (!API) return Promise.reject({ show: "noapi" });
+    if (!total) return Promise.reject({ show: "Video rỗng." });
+    var mime = String(blob.type || "video/webm").split(";")[0];
+    return post({ action: "vidStart", id: u.id, filename: opt.fileName || "", mime: mime, size: total }, 45000).then(function (j) {
+      if (!j || !j.ok || !j.up) throw { show: (j && j.error) || "Máy chủ chưa nhận video." };
+      var up = j.up, chunk = j.chunk || 3145728, off = 0;
+      function sendChunk() {
+        var end = Math.min(off + chunk, total);
+        return readB64(blob.slice(off, end)).then(function (data) {
+          return post({ action: "vidPut", up: up, start: off, total: total, mime: mime, data: data }, 90000);
+        }).then(function (r) {
+          if (!r || !r.ok) throw new Error((r && r.error) || "put");
+          r.end = end;
+          return r;
+        });
+      }
+      function put(tries) {
+        return sendChunk().then(function (r) {
+          if (r.done) { prog(1); return r; }
+          off = Number(r.next) > 0 ? Math.min(Number(r.next), total) : r.end;
+          prog(off / total);
+          return put(0);
+        }, function (err) {
+          if (tries >= 3) throw { show: (err && err.message) || "Mạng chưa ổn định." };
+          return wait(1500 * (tries + 1)).then(function () {
+            return post({ action: "vidPut", up: up, total: total, probe: 1 }, 30000).then(function (r) {
+              if (r && r.ok) { if (r.done) { prog(1); return r; } off = Number(r.next) || 0; }
+              return put(tries + 1);
+            }, function () { return put(tries + 1); });
+          });
+        });
+      }
+      return put(0);
+    });
+  }
+
   var last = {};
   var LC = window.LC = {
     api: API, root: ROOT, unit: UNIT, section: SEC, page: PAGE,
-    user: user, doneKey: doneKey, gameName: gameName, post: post, slug: slug, phone: phone,
+    user: user, doneKey: doneKey, gameName: gameName, post: post, slug: slug, phone: phone, sendVideo: sendVideo,
     /* gọi khi bé chơi xong một trò */
     score: function (game, score, total, note) {
       game = String(game || gameName() || "Trò chơi");
