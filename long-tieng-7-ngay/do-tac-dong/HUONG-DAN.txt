@@ -1,0 +1,28 @@
+WEB ĐO TÁC ĐỘNG ANH – TRUNG 7 NGÀY (Đầu vào / Đầu ra), nối Google Sheet
+
+CÁCH CHẠY
+- Ba mẹ hoặc cô nhập TÊN BÉ và SỐ ĐIỆN THOẠI BA MẸ (10 số) mới vào được bài. Thiếu một trong hai thì web không cho đi tiếp.
+- Mỗi lần vào, web xáo lại thứ tự các mục trong từng ngày và chọn lại các tranh gây nhiễu, nên bé nhận một bài khác lần trước.
+- Bé làm bằng cách nghe rồi chạm tranh; bé chưa biết thì nghe giọng mẫu và nhắc lại. Kết quả tự gửi lên Google Sheet sau phần tiếng Anh, sau mỗi ngày và khi xong.
+- Mất mạng vẫn làm được: kết quả giữ trên máy và tự gửi lại khi có mạng (hoặc bấm "Gửi lại ngay").
+
+CÀI GOOGLE SHEET (làm một lần, khoảng 5 phút)
+1. Tạo Google Sheet mới (ví dụ "Đo tác động – Chặng 1"). Tiện ích mở rộng → Apps Script.
+2. Xoá hết mã có sẵn, dán toàn bộ tệp apps-script/Code.gs vào, bấm Lưu.
+3. Chọn hàm caiDat → Chạy → cho phép quyền. Hàm tạo 4 trang tính: Học sinh, Bài làm, Điểm từng mục, Tổng hợp.
+4. Triển khai → Tùy chọn triển khai mới → Loại: Ứng dụng web → Thực thi với tư cách: Tôi, Người có quyền truy cập: Bất kỳ ai → Triển khai → sao chép link kết thúc bằng /exec.
+5. Mở tệp config.js, dán link vào giữa hai dấu ngoặc kép: window.DTD_API = "https://script.google.com/macros/s/.../exec";
+6. Đặt cả thư mục do-tac-dong lên trang HTTPS (ví dụ GitHub Pages). Cần HTTPS thì micro mới bật được để bé nghe lại giọng mình.
+
+TRONG SHEET CÓ GÌ
+- Học sinh: mỗi bé một dòng (mã bé = SĐT + tên không dấu), số lượt làm bài.
+- Bài làm: mỗi lượt vào làm một dòng (cập nhật nhiều lần trong lượt, không trùng dòng); có cả chi tiết bé chọn tranh nào.
+- Điểm từng mục: mỗi bé × mỗi lần (Đầu vào/Đầu ra) một dòng, 1 = đúng, 0 = chưa, trống = chưa làm. Làm lại mục nào thì mục đó ghi đè.
+- Tổng hợp: mỗi bé một dòng, tự tính Đầu vào, Đầu ra và MỨC TĂNG trên các mục cả hai lần đều đã làm.
+
+LƯU Ý
+- Mã Apps Script mới chỉ chạy thử trên Google Sheet giả trong máy, chưa chạy trên Google thật. Cô triển khai xong nên làm thử 1 bé (tên thử) rồi xoá dòng thử.
+- Sửa Code.gs về sau: Triển khai → Quản lý các bản triển khai → bút chì → Phiên bản mới → Triển khai (link /exec giữ nguyên).
+- Ai có link /exec và biết cả tên bé lẫn SĐT ba mẹ thì lấy được điểm của bé đó; không có chức năng nào liệt kê tất cả các bé.
+- Giọng bé nhắc lại chỉ nằm trong bộ nhớ trình duyệt tới khi bé nghe lại xong, không lưu, không gửi đi.
+- Không dán mật khẩu hay khoá API vào thư mục này.
