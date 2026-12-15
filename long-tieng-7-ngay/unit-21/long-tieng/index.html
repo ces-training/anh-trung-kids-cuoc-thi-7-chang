@@ -390,7 +390,9 @@ const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>. Lần đầu má
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
-const vid=document.createElement("video");vid.playsInline=true;vid.preload='auto';vid.muted=true;
+const vid=document.createElement("video");vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('webkit-playsinline','');vid.disablePictureInPicture=true;vid.preload='auto';vid.muted=true;
+/* báo lỗi thật 15/12/2026: tệp quay trên iPad có nửa video bài ĐỨNG YÊN ở thẻ mở đầu suốt 69 giây, chỉ camera chạy. Safari chỉ cho phát và đổi khung hình ổn định với video nằm trong trang (video tạo rời, không gắn vào trang, hay bị từ chối phát hoặc đứng ở khung đầu): gắn vào trang, nhỏ xíu, gần như trong suốt, không chặn chạm */
+vid.style.cssText='position:fixed;left:0;top:0;width:8px;height:8px;opacity:.02;pointer-events:none;z-index:-1';vid.setAttribute('aria-hidden','true');document.body.appendChild(vid);
 let day=Math.min(DAYS.length,Math.max(1,+((location.pathname.match(/unit-(\d+)\//)||[])[1])||+(new URLSearchParams(location.search).get('ngay'))||1)),pickDay=1,part='all',tab=(['video','dub','words','en','zh','games','quiz','audio','ws'].includes(location.hash.slice(1))?location.hash.slice(1):'video'),mode='idle',cam=null,camV=null,rec=null,clip=null,actx=null,sideCam=false,rc=null,rx=null;
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -431,9 +433,10 @@ function seek(){[vid,mv].forEach(v=>{const go=()=>{v.currentTime=range(v)[0]+.05
 function applySpeed(){mv.playbackRate=mv.defaultPlaybackRate=speed;mv.preservesPitch=true;vid.playbackRate=vid.defaultPlaybackRate=dspeed;vid.preservesPitch=true;
  $('#speed').value=speed;$('#speedV').textContent=String(speed).replace('.',',')+'×';$('#dspeed').value=dspeed;$('#dspeedV').textContent=String(dspeed).replace('.',',')+'×';paintVol();}
 /* âm lượng tiếng gốc: đường cong bình phương cho khớp tai nghe. iPhone/iPad không cho đổi video.volume (luôn 100%), nên khi đọc lại thấy không đổi thì dẫn tiếng qua Web Audio và chỉnh bằng GainNode */
-let gnode=null;
-function applyVol(){const g=Math.pow(dvol/100,2);try{vid.volume=g;}catch(e){}
- if(gnode||Math.abs(vid.volume-g)>.02){try{if(!gnode){actx=actx||new(window.AudioContext||window.webkitAudioContext)();const s=actx.createMediaElementSource(vid);gnode=actx.createGain();s.connect(gnode);gnode.connect(actx.destination);}gnode.gain.value=g;vid.volume=1;}catch(e){}}}
+let gnode=null,noVol=false;
+/* AudioContext không chạy (iPad hay tạm dừng nó sau khi bật micro) thì KHÔNG nối video vào: video nối vào AudioContext đang dừng sẽ đứng im. Khi đó không hạ được âm lượng nên run() tắt tiếng gốc (noVol) và báo ba mẹ */
+function applyVol(){const g=Math.pow(dvol/100,2);noVol=false;try{vid.volume=g;}catch(e){}
+ if(gnode||Math.abs(vid.volume-g)>.02){try{if(!gnode){actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running'){noVol=true;return;}const s=actx.createMediaElementSource(vid);gnode=actx.createGain();s.connect(gnode);gnode.connect(actx.destination);}gnode.gain.value=g;vid.volume=1;}catch(e){}}}
 function paintVol(){$('#dvol').value=dvol;$('#dvolV').textContent=dvol+'%';$('#volRow').classList.toggle('off',!$('#guide').checked);$('#dvol').disabled=!$('#guide').checked;}
 mv.addEventListener('timeupdate',()=>{if(part!=='all'&&mv.currentTime>=range(mv)[1]){mv.pause();watched();}});
 mv.addEventListener('ended',watched);
@@ -560,6 +563,8 @@ function setBusy(b){$('#bp').hidden=b||tab!=='dub';$('#go').hidden=b;$('#stop').
 function stopArmReset(){stopArm=0;const b=$('#stop');if(!b)return;b.classList.remove('arm');$('#stopTxt').textContent='Dừng';}
 async function begin(){
  if(mode!=='idle')return;$('#review').hidden=true;$('#recover').hidden=true;msg('');camFail='';recWarn='';
+ /* "mở khoá" video bài ngay trong lúc con bấm nút: iPad chỉ cho video phát có tiếng khi lệnh play() đến từ một lần chạm; sau khi chờ cấp camera và đếm 3-2-1 thì lần chạm đã hết hạn. Phát không tiếng một nhịp rồi dừng (chỉ dừng nếu chưa vào chế độ quay) */
+ try{vid.muted=true;const p=vid.play();if(p&&p.then)p.then(()=>{if(mode==='idle')vid.pause();}).catch(()=>{});}catch(e){}
  try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();await actx.resume();}catch(e){}
  const bgP=$('#bgm').checked?bgmLoad():null;
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoMedia'};cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});}
@@ -584,15 +589,52 @@ async function begin(){
  micVoice=0;micHinted=false;micN=-1;micT0=0;$('#mic').hidden=!an;micUI(0);
  wlOn();
  run(true);}
+function recNote(t){recWarn=(recWarn?recWarn+' ':'')+t;}
+/* người gác video bài. Báo lỗi 15/12/2026: video bài đứng im suốt 69 giây mà trang vẫn ghi tiếp, ra video hỏng. Nay video bài phải thật sự chạy: (1) thời gian không tăng thì phát lại + đánh thức AudioContext, (2) vẫn không thì tắt tiếng gốc rồi phát lại, (3) vẫn không thì dừng hẳn, KHÔNG lưu video hỏng, KHÔNG cộng sao. Cũng dò trường hợp thời gian vẫn chạy nhưng không có khung hình mới (requestVideoFrameCallback không nổ VÀ hình không đổi suốt 2,5 giây; video bài có đoạn tĩnh dài tới 12 giây nên chỉ coi là nghi ngờ): phóng khung video lên một chút, vẫn vậy thì chỉ nhắc ba mẹ xem lại, KHÔNG dừng quay (tránh dừng nhầm video tốt). */
+let guardId=0,vfn=0,vfOn=false;
+function vfArm(){if(vfOn||!vid.requestVideoFrameCallback)return;vfOn=true;const f=()=>{vfn++;try{vid.requestVideoFrameCallback(f);}catch(e){}};try{vid.requestVideoFrameCallback(f);}catch(e){vfOn=false;}}
+function guardAbort(why){if(mode==='idle')return;stopAll();msg(why,true);}
+async function guardVideo(){
+ const my=++guardId,live=()=>my===guardId&&mode!=='idle';vfArm();
+ const gc=document.createElement('canvas');gc.width=16;gc.height=28;const gx=gc.getContext('2d',{willReadFrequently:true});
+ const sig=()=>{try{gx.drawImage(vid,0,0,16,28);const d=gx.getImageData(0,0,16,28).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]*3+d[i+1]*5+d[i+2]*7;return s;}catch(e){return-1;}};
+ let n=performance.now(),lastT=vid.currentTime,lastAt=n,vf0=vfn,vfAt=n,px0=sig(),pxAt=n,bufAt=0,step=0,fstep=0,fwarned=false;
+ const STOP='Video bài chưa chạy được trên máy này nên mình dừng, không lưu video hỏng. Ba mẹ làm mới trang (đóng tab rồi mở lại), tắt các ứng dụng khác đang mở, rồi cho con quay lại nhé.';
+ while(true){
+  await wait(400);if(!live())return;
+  if(vid.ended)return;
+  const now=performance.now(),t=vid.currentTime,playing=!vid.paused,buf=playing&&vid.readyState<3,moving=playing&&t>lastT+.03;
+  if(moving||buf){lastT=Math.max(lastT,t);lastAt=now;}
+  if(buf){bufAt=bufAt||now;if(now-bufAt>12000){guardAbort('Mạng đang chậm nên video bài chưa tải xong. Mình dừng, không lưu video hỏng. Ba mẹ kiểm tra mạng rồi cho con quay lại nhé.');return;}}else bufAt=0;
+  /* 1) thời gian video không chạy */
+  if(!moving&&!buf&&now-lastAt>1300){
+   step++;lastAt=now;lastT=Math.max(lastT,t);
+   if(step===1){try{if(actx&&actx.state!=='running')await Promise.race([actx.resume(),wait(700)]);}catch(e){}if(!live())return;vid.play().catch(()=>{});}
+   else if(step===2){if(!vid.muted){vid.muted=true;recNote('Lần này iPad không cho video bài phát cùng lúc với micro nên mình tắt tiếng gốc của video bài. Con vẫn đọc theo chữ sáng nhé.');}vid.play().catch(()=>{});}
+   else{guardAbort(STOP);return;}
+   continue;}
+  if(moving)step=0;
+  /* 2) thời gian chạy nhưng không có khung hình mới */
+  if(moving){
+   if(vfn!==vf0||!vid.requestVideoFrameCallback){vf0=vfn;vfAt=now;}
+   const s=sig();if(s!==px0||s<0){px0=s;pxAt=now;}
+   if(now-vfAt>2500&&now-pxAt>2500&&!fwarned){fstep++;vfAt=pxAt=now;
+    if(fstep===1){vid.style.width='160px';vid.style.height='284px';vid.style.opacity='.05';}
+    else{fwarned=true;recNote('Video bài có vẻ bị đứng hình trong lần quay này. Con xem lại video: nếu thấy video bài đứng yên thì bấm Lồng tiếng lại nhé.');}}}
+  else{vfAt=pxAt=now;}}}
 async function run(recording){mode=recording?"rec":"practice";setBusy(true);vid.pause();vid.currentTime=range(vid)[0];
- vid.muted=ISON()||!$('#guide').checked;applyVol();applySpeed();
+ vid.muted=ISON()||!$('#guide').checked;
+ /* iPad hay tạm dừng AudioContext sau khi bật micro: đánh thức trước khi nối tiếng video vào */
+ if(actx&&actx.state!=='running'){try{await Promise.race([actx.resume(),wait(800)]);}catch(e){}if(mode==='idle')return;}
+ applyVol();applySpeed();
+ if(noVol&&!vid.muted){vid.muted=true;recNote('Lần này iPad không hạ nhỏ được tiếng gốc nên mình tắt tiếng gốc của video bài. Con vẫn đọc theo chữ sáng nhé.');}
  if(!recording)wlOn();
  await countdown();if(mode==='idle')return;
  if(recording){const d=document.createElement('div');d.className='rec-dot';d.id='recdot';d.textContent='Đang ghi';$('#stage').appendChild(d);rec.start(500);micT0=performance.now();{const [a,b]=range(vid);bgmStart(BGD,(b-a)/(vid.playbackRate||1));}}
- vid.play().catch(()=>{});}
+ vid.play().catch(()=>{});guardVideo();}
 function finish(){if(mode==='idle')return;const m=mode;mode='idle';vid.pause();bgmStop();$('#recdot')?.remove();setBusy(false);wlOff();
  done.add(day);SS('lt7_done',[...done]);renderShelf();
- if(m==='rec'&&micOK&&micVoice<6)recWarn='Video này gần như chưa thu được tiếng của con. Con thử lồng tiếng lại: nói to hơn một chút, đưa máy lại gần hơn, và xem micro chưa bị tắt.';
+ if(m==='rec'&&micOK&&micVoice<6)recNote('Video này gần như chưa thu được tiếng của con. Con thử lồng tiếng lại: nói to hơn một chút, đưa máy lại gần hơn, và xem micro chưa bị tắt.');
  if(m==='rec'&&rec&&rec.state!=='inactive')setTimeout(()=>{try{rec.stop()}catch(e){}},300);
  dubDone(m==='rec'?'Quay video':'Tập không quay');
  if(m==='practice')msg((camFail?camFail+' ':'')+'Con giỏi quá! Con đã lồng tiếng xong.');}
