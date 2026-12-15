@@ -272,7 +272,8 @@ function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} 
 function drop(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 /* ---------- bé đang làm bài, nối Google Sheet ---------- */
-const CFG = String(window.DTD_API||'').trim();
+const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyjoPAK4M5KKMJiw8J97bZCOiKa7jsW3IWqxe4etVYKGbYcoAwiGJEaQ-NuGU5P9x5uZg/exec";   // dự phòng: tệp config.js trống hoặc cũ thì vẫn nối được
+const CFG = String(window.DTD_API||DEFAULT_API).trim();
 const QKEY = 'dtd-queue-v1';
 let KID = null;                         // {id,name,phone,age,who}
 const NET = {state:CFG?'idle':'unset', last:''};
@@ -339,7 +340,8 @@ function syncSession(final,stopped){
   enqueue({action:'save',sid:S.sid,rev:Date.now(),cv:CV,kid:{id:KID.id,name:KID.name,phone:KID.phone},age:S.age,who:S.tester||'',phase:S.phase,t0:S.t0,days:S.days,scores,picks,reps,final:!!final,stopped:!!stopped});
   flushQueue();
 }
-function netHtml(){
+function netHtml(){ return (location.protocol==='file:'?`<div class="micp warn"><div><b>Cô đang mở tệp trong máy.</b> Hãy mở web bằng đường link github.io của trang để micro và việc lưu vào Google Sheet chạy ổn định.</div></div>`:'')+netHtml0(); }
+function netHtml0(){
   const n=getQ().length;
   if(!CFG) return `<div class="micp warn"><div><b>Chưa nối với Google Sheet.</b> Kết quả chỉ lưu trên máy này cho đến khi nối xong (dán link /exec vào tệp config.js).</div></div>`;
   if(NET.state==='fail'||n) return `<div class="micp warn"><div><b>${n?`Có ${n} lượt chưa gửi lên Google Sheet.`:'Chưa kết nối được Google Sheet.'}</b> Bé vẫn làm bài bình thường. Kết quả được giữ trên máy và web tự gửi lại khi có mạng.</div><button class="btn small" data-act="retry-sync">Gửi lại ngay</button></div>`;
@@ -483,18 +485,22 @@ function distFor(id){        // id kiểu 'A3e'; trả về các mã tranh (mã 
 }
 function newSession(f,days){
   const post = f.phase==='sau';
+  const rec0=findRec(f.name,f.phase);
   let nb=0; const br=k=>'R'+k+(++nb);
   const seq=['W0'];
   days.forEach((d,di)=>{
     const w=ORDER.filter(t=>t.day===d&&t.id[0]!=='B').map(t=>t.id), p=ORDER.filter(t=>t.day===d&&t.id[0]==='B').map(t=>t.id);
-    ['en','zh'].forEach((l,li)=>{
+    const partial = rec0 && dayAny(rec0.scores,d) && !dayDone(rec0.scores,d);    // ngày làm dở: chỉ hỏi các mục còn thiếu
+    const parts=['en','zh'].map(l=>{
       const sf=l==='en'?'e':'z';
       const ws = (d===days[0]&&d===1) ? [...shuffle(w.slice(0,2)),...shuffle(w.slice(2))] : shuffle(w);   // mỗi lần vào đảo mới; ngày 1 mở bằng mom/dad cho dễ
-      const part=[...ws,...shuffle(p)].map(x=>x+sf);
+      const part=[...ws,...shuffle(p)].map(x=>x+sf).filter(id=>!(partial&&rec0.scores[id]!==undefined));
       if(part.length>=8) part.splice(Math.ceil(part.length/2),0,br('b'));
-      seq.push(...part);
-      if(li===0) seq.push(br('s'));
+      return part;
     });
+    seq.push(...parts[0]);
+    if(parts[0].length&&parts[1].length) seq.push(br('s'));
+    seq.push(...parts[1]);
     if(di<days.length-1) seq.push(br('d'));
   });
   const dist={}; ALL_IDS.forEach(id=>{ dist[id]=distFor(id); });
@@ -515,7 +521,7 @@ function selDays(){
   const rest = rec ? DAYS.filter(d=>!dayDone(rec.scores,d)) : DAYS;
   return rest.length?rest:DAYS;
 }
-function perItemCount(days){ return days.reduce((a,d)=>a+ORDER.filter(t=>t.day===d).length*2,0); }
+function perItemCount(days){ const rec=findRec(form.name,form.phase); return days.reduce((a,d)=>{ const all=dayIds(d), part=rec&&dayAny(rec.scores,d)&&!dayDone(rec.scores,d); return a+(part?all.filter(id=>rec.scores[id]===undefined).length:all.length); },0); }
 
 /* ---------- tính điểm ---------- */
 function tallyOn(sc,ids){
@@ -564,7 +570,7 @@ function refreshDays(){
   const g=$('#days'); if(g) g.innerHTML=daysHtml();
   const e=$('#est'); if(e) e.textContent=estText(selDays());
   const r=findRec(form.name,form.phase), m=$('#recnote');
-  if(m){ const t0=saved.find(x=>x.phase==='truoc'); m.innerHTML = (r ? `Bé <b>${esc(r.name)}</b> đã có bài ${form.phase==='truoc'?'Đầu vào':'Đầu ra'} (${esc(daysDoneText(r.scores))}). Làm thêm sẽ gộp vào bài đó; mục nào làm lại sẽ ghi đè.` : '') + (form.phase==='sau'&&!t0 ? ' <b>Bé chưa có bài Đầu vào</b> nên Đầu ra chưa so sánh được; vẫn làm được.' : ''); }
+  if(m){ const t0=saved.find(x=>x.phase==='truoc'); m.innerHTML = (r ? `Bé <b>${esc(r.name)}</b> đã có bài ${form.phase==='truoc'?'Đầu vào':'Đầu ra'} (${esc(daysDoneText(r.scores))}). Làm thêm sẽ gộp vào bài đó: ngày làm dở chỉ hỏi các mục còn thiếu, ngày đã xong mà chọn lại thì làm lại cả ngày và ghi đè.` : '') + (form.phase==='sau'&&!t0 ? ' <b>Bé chưa có bài Đầu vào</b> nên Đầu ra chưa so sánh được; vẫn làm được.' : ''); }
 }
 function wordsTable(){
   const rows=DAYS.map(d=>{
@@ -632,6 +638,24 @@ function needRep(id){ return isItem(id) && S.scores[id]===0 && S.reps[id]===unde
 function canNext(){ const id=cur(); return !isItem(id) || (scoredOf(id) && !needRep(id)); }
 function stars(){ return S.seq.filter(id=>isItem(id)&&scoredOf(id)).length; }
 function streak(){ let n=0; for(let i=S.idx;i>=0;i--){ const id=S.seq[i]; if(!isItem(id)) break; if(S.scores[id]===0) n++; else break; } return n; }
+let confirmEnd=false;
+function nextBreakIdx(){ for(let j=S.idx+1;j<S.seq.length;j++){ const x=S.seq[j]; if(isBreak(x)&&(x[1]==='s'||x[1]==='d')) return j; } return -1; }
+function skipHtml(){
+  const id=cur();
+  if(confirmEnd) return `<div class="skip"><span>Kết thúc bài ngay? Mục chưa làm không bị tính 0, lần sau làm tiếp các mục còn lại.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" data-act="end-yes">Kết thúc, xem kết quả</button><button class="btn small" data-act="end-no">Làm tiếp</button></span></div>`;
+  let btns='';
+  if(isItem(id)){
+    const j=nextBreakIdx();
+    if(j>=0) btns+=`<button class="btn small ghost" data-act="skip-block">${S.seq[j][1]==='s'?'Bỏ qua phần tiếng Anh, sang tiếng Trung':'Bỏ qua phần còn lại của ngày này, sang ngày sau'}</button>`;
+  }
+  btns+=`<button class="btn small ghost" data-act="end-ask">Kết thúc bài test</button>`;
+  return `<div class="nav skipbar" style="flex-wrap:wrap;justify-content:center">${btns}</div>`;
+}
+function goTo(j){
+  clearRep(); S.idx=Math.max(0,Math.min(S.seq.length-1,j)); flipped=false; confirmExit=false; confirmEnd=false; persist();
+  if(/^R[sd]/.test(cur())) syncSession(false);
+  renderTest(); window.scrollTo(0,0); autoplay();
+}
 function guardHtml(){
   const id=cur(); if(!isItem(id)||S.scores[id]!==0) return '';
   const n=streak(); if(n<3||n%3) return '';
@@ -745,6 +769,7 @@ function renderTest(){
   const face = rep ? repFace(it) : (item?itemFace(it):(brk?restFace(id):warmFace()));
   const back = item?backFace(it):'<div class="face back"><div class="hint">Không có mặt sau.</div></div>';
   const nextLabel = isLast()?'Kết quả ›':(id==='W0'?'Bắt đầu ›':'Tiếp ›');
+  const skipBar = (item||brk) ? skipHtml() : '';
   $('#app').innerHTML = `
     <div class="top">
       ${confirmExit?`<div class="confirm"><span>Thoát bài? Bài được lưu để làm tiếp.</span><button class="btn small primary" data-act="exit">Thoát</button><button class="btn small" data-act="stay">Ở lại</button></div>`:`<button class="btn small" data-act="ask-exit">‹ Thoát</button>`}
@@ -756,7 +781,7 @@ function renderTest(){
     ${part&&!rep?`<p class="hint how" style="margin:0 0 10px">${PARTS[part].how}</p>`:''}
     <div class="deck"><div class="card ${part||'W'} ${flipped?'flip':''}" id="card">${face}${back}</div></div>
     <div class="dock">
-      <div id="guard">${guardHtml()}</div>${dock}${repBtn}
+      <div id="guard">${guardHtml()}</div>${dock}${repBtn}${skipBar}
       <div class="nav">
         <button class="btn" data-act="prev" ${S.idx===0?'disabled':''}>‹ Trước</button>
         ${item?`<button class="btn mid" data-act="flip">${flipped?'Lật lại':'Xem đáp án'}</button>`:''}
@@ -927,7 +952,7 @@ function render(){
 }
 function go(delta){
   clearRep();
-  S.idx=Math.max(0,Math.min(S.seq.length-1,S.idx+delta)); flipped=false; confirmExit=false; persist(); if(/^R[sd]/.test(cur())) syncSession(false); renderTest(); window.scrollTo(0,0); autoplay();
+  S.idx=Math.max(0,Math.min(S.seq.length-1,S.idx+delta)); flipped=false; confirmExit=false; confirmEnd=false; persist(); if(/^R[sd]/.test(cur())) syncSession(false); renderTest(); window.scrollTo(0,0); autoplay();
 }
 function copy(text,msg){
   copyText=''; toast='';
@@ -1012,6 +1037,10 @@ document.addEventListener('click',e=>{
   else if(a==='copyrow'){ const rec=saved.find(r=>r.id===b.dataset.id)||resultRec; copy(tsv(rowOf(rec)),'Đã sao chép dòng kết quả.'); }
   else if(a==='copyhead'){ copy(tsv(HEAD),'Đã sao chép dòng tiêu đề.'); }
   else if(a==='switch-kid'){ clearRep(); S=null; KID=null; saved=[]; resultRec=null; gateF={name:'',phone:'',age:'5',who:gateF.who}; gateMsg=''; form={name:'',age:'5',phase:'truoc',tester:'',days:null}; view='gate'; render(); }
+  else if(a==='skip-block'){ const id=cur(), j=nextBreakIdx(); if(j<0) return; if(isItem(id)&&needRep(id)) S.reps[id]='skip'; goTo(j); }
+  else if(a==='end-ask'){ confirmEnd=true; renderTest(); }
+  else if(a==='end-no'){ confirmEnd=false; renderTest(); }
+  else if(a==='end-yes'){ confirmEnd=false; const id=cur(); if(isItem(id)&&needRep(id)) S.reps[id]='skip'; finish(true); }
   else if(a==='retry-sync'){ NET.state=CFG?'idle':'unset'; softStatus(); flushQueue(); }
 });
 document.addEventListener('submit',e=>{ if(e.target&&e.target.id==='gate'){ e.preventDefault(); if(!gateBusy) enterKid(); } });
