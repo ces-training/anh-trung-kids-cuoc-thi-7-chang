@@ -13,6 +13,13 @@
   var MODE = (me && me.getAttribute("data-mode")) || "kid";
   var NOCHIP = !!(me && me.getAttribute("data-chip") === "off");
   var NOLOGIN = !!(me && me.getAttribute("data-login") === "off");   /* trang Đăng ký: không bật bảng đăng nhập */
+  /* Bản xem thử (gửi giới thiệu): thêm ?xemtruoc=1 vào link. Không bật bảng đăng nhập, mở đủ 7 ngày, không ghi điểm/tiến độ nào.
+     Cờ chỉ nhớ trong tab đang xem (sessionStorage), không lưu vào máy để không cản đăng ký thật sau này. */
+  var PREVIEW = false;
+  try {
+    if (/[?&]xemtruoc(=1)?(&|#|$)/.test(location.search)) { PREVIEW = true; try { sessionStorage.setItem("lt7-xt", "1"); } catch (e) {} }
+    else PREVIEW = sessionStorage.getItem("lt7-xt") === "1";
+  } catch (e) { PREVIEW = /[?&]xemtruoc/.test(location.search); }
 
   try { var sx = document.createElement("script"); sx.src = ROOT + "assets/lc-sfx.js"; (document.head || document.documentElement).appendChild(sx); } catch (e) {}
 
@@ -216,7 +223,7 @@
   var last = {};
   var LC = window.LC = {
     api: API, root: ROOT, unit: UNIT, section: SEC, page: PAGE,
-    user: user, doneKey: doneKey, gameName: gameName, post: post, slug: slug, phone: phone,
+    preview: PREVIEW, user: user, doneKey: doneKey, gameName: gameName, post: post, slug: slug, phone: phone,
     /* gọi khi bé chơi xong một trò */
     score: function (game, score, total, note) {
       game = String(game || gameName() || "Trò chơi");
@@ -718,7 +725,7 @@
   function boot() {
     if (!TOP) { if (PAGE === "lesson" && user()) ev("open", { game: document.title.slice(0, 80) }); return; }
     if (/[?&]dk\b/.test(location.search) && !NOLOGIN) { location.replace(ROOT + "dang-ky/"); return; }
-    if (!user()) { if (!NOLOGIN) showLogin(false); return; }
+    if (!user()) { if (!NOLOGIN && !(PREVIEW && PAGE !== "farm")) showLogin(false); return; }
     migrate();
     if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
     /* vừa đăng ký xong (dang-ky/ chuyển sang hoc/?chao): hiện hộp chào mừng trên nền bản đồ, một lần */

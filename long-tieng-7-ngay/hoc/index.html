@@ -198,6 +198,8 @@ const CH = window.CHANG || [{s:1,a:1,b:7}];
 const WHO = ["kids_bong_a","kids_anna_a","kids_xiaomei_a","pets_cun_dung_a","huou_tho_a","kids_leo_a","huou_huou3_a"];
 const NS = DAYS.length, H = 372, YS = [346,298,250,202,154,106,58];
 const TEACH = new URLSearchParams(location.search).get("giaovien") === "1";   // không lưu cờ giáo viên vào máy gia đình
+const PREV = !!(window.LC && LC.preview);   // bản xem thử (?xemtruoc=1): mở đủ 7 ngày, không cần đăng nhập, không ghi điểm
+const pvURL = u => PREV ? u.replace(/(#.*)?$/, m => (u.indexOf("?") < 0 ? "?xemtruoc=1" : "&xemtruoc=1") + (m || "")) : u;
 const me = window.LC && LC.user();
 if(me){ $("kidName").textContent = me.name; FarmCore.init(me); }
 $("kid").addEventListener("click", () => window.LC && LC.login());
@@ -212,7 +214,7 @@ function dayDone(n, L){ return did(n, L, "Lồng tiếng", "long-tieng"); }
 function status(){
   let L = { d: {} }; try{ L = me ? FarmCore.ledger() : L; }catch(e){}
   const done = DAYS.map(x => dayDone(x.n, L));
-  const st = DAYS.map((x, i) => ({open: TEACH || i === 0 || done[i - 1], done: done[i]}));
+  const st = DAYS.map((x, i) => ({open: TEACH || (PREV && DAYS[i].stage === 1) || i === 0 || done[i - 1], done: done[i]}));
   const cur = st.findIndex(s => s.open && !s.done), n = done.filter(Boolean).length;
   return {st, cur: cur < 0 ? NS - 1 : cur, all: cur < 0, n};
 }
@@ -329,14 +331,15 @@ function paint(){
   const cs = (DAYS[S.cur] || DAYS[0]).stage, cc = CH.find(c => c.s === cs) || {a: 1, b: 7}, ca = cc.a, cb = Math.min(cc.b, NS), cn = S.st.slice(ca - 1, cb).filter(x => x.done).length;
   $("barFill").style.width = (cn / (cc.b - ca + 1) * 100) + "%"; $("barTxt").textContent = "Chặng " + cs + " · " + cn + "/" + (cc.b - ca + 1) + (cs === 1 ? " ngày" : " buổi");
   $("goTxt").textContent = S.all ? (NS === 7 ? "Xong cả 7 ngày!" : "Xong cả " + NS + " buổi!") : "Ngày " + (S.cur + 1) + " · " + DAYS[S.cur].tag;
-  $("tmode").hidden = !TEACH;
+  $("tmode").hidden = !(TEACH || PREV);
+  if(PREV && !TEACH) $("tmode").innerHTML = 'Bản xem thử · mở 7 ngày đầu · <a href="../dang-ky/">Đăng ký</a>';
   try{ $("starTxt").textContent = me ? FarmCore.stars().balance + " sao trong ví" : "Đăng nhập để tích sao"; }catch(e){}
 }
 
 let toastT = 0;
 function toast(t, win, ms){ const e = $("toast"); e.textContent = t; e.className = "toast pxf" + (win ? " win" : ""); e.hidden = false; e.onclick = () => e.hidden = true; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms || (win ? 3600 : 2600)); }
 function tap(i){
-  if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast("🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
+  if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast(PREV && !TEACH ? "🔒 Bản xem thử mở 7 ngày đầu. Đăng ký để con học tiếp nhé!" : "🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
   openDay(i);
 }
 /* Bấm Ngày N: buổi học mở trang hoạt động của ngày (bước 1 → 6, rồi hoạt động bổ trợ); buổi ôn chỉ có phần lồng tiếng nên vẫn mở bảng nhỏ */
@@ -372,7 +375,7 @@ function route(){
     const url = m[2] === "hd" ? "../hoat-dong/?ngay=" + n : "../unit-" + n + "/long-tieng/#" + m[2], key = n + "/" + m[2];
     if(frame.dataset.k !== key){ frame.src = url; frame.dataset.k = key; }
     $("vtitle").textContent = "Ngày " + n + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng", hd: "Hoạt động"}[m[2]]);
-    $("newtab").href = url;
+    $("newtab").href = pvURL(url);
     if(before === null) before = S.n;
     viewer.hidden = false; document.body.style.overflow = "hidden";
     if(window.LCMUSIC) LCMUSIC.hold(true);
@@ -392,7 +395,7 @@ frame.addEventListener("load", () => {
     if(!mm || p === "blank" || w.location.href === "about:blank") return;
     const tab = w.location.hash.slice(1);
     $("vtitle").textContent = "Ngày " + mm[1] + " · " + (/\/hoat-dong\//.test(p) ? "Hoạt động" : ({dub: "Lồng tiếng", quiz: "Quiz"}[tab] || "Học bài"));
-    $("newtab").href = w.location.href;
+    $("newtab").href = pvURL(w.location.href);
   }catch(e){}
 });
 function closeViewer(){ history.replaceState(null, "", location.pathname + location.search); route(); }
