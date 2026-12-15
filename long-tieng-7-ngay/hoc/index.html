@@ -339,7 +339,8 @@ function paint(){
 let toastT = 0;
 function toast(t, win, ms){ const e = $("toast"); e.textContent = t; e.className = "toast pxf" + (win ? " win" : ""); e.hidden = false; e.onclick = () => e.hidden = true; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms || (win ? 3600 : 2600)); }
 function tap(i){
-  if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast(PREV && !TEACH ? "🔒 Bản xem thử mở 7 ngày đầu. Đăng ký để con học tiếp nhé!" : "🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
+  if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if(PREV && !TEACH && window.LC){ LC.login(); return; }   /* bản xem thử: bấm ngày bị khoá thì mở bảng đăng ký / đăng nhập */
+    toast("🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
   openDay(i);
 }
 /* Bấm Ngày N: buổi học mở trang hoạt động của ngày (bước 1 → 6, rồi hoạt động bổ trợ); buổi ôn chỉ có phần lồng tiếng nên vẫn mở bảng nhỏ */
