@@ -350,6 +350,7 @@ body.focus .ctrl{order:-3}
           <label class="gs-row" id="volRow"><span>Âm lượng tiếng gốc</span><input type="range" id="dvol" min="0" max="100" step="5" value="35"><output id="dvolV">35%</output></label>
           <label class="gs-row" id="spdRow"><span>Tốc độ video</span><input type="range" id="dspeed" min="0.5" max="1" step="0.05" value="0.65"><output id="dspeedV">0,65×</output></label>
         </div>
+        <div class="fpick" id="fpick" hidden></div>
         <p class="note" id="permTip" hidden>Lần đầu, máy sẽ hỏi quyền dùng <b>camera</b> và <b>micro</b>. Ba mẹ bấm <b>Cho phép</b> giúp con nhé.</p>
         <div class="ctrl" id="ctrl">
           <button class="bigbtn" id="go"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg><span id="goTxt">Bật camera &amp; bắt đầu</span></button>
@@ -362,7 +363,7 @@ body.focus .ctrl{order:-3}
             <div class="tr-h"><b>Bản chép lời</b><span>Chữ sáng dần theo giọng đọc</span></div>
             <ol class="tr-l" id="trl"></ol>
           </div>
-          <div class="camframe" id="camframe" hidden aria-label="Camera của con"></div>
+          <div class="camframe" id="camframe" hidden aria-label="Camera của con"><img class="kf" id="kf" alt="" hidden></div>
         </div>
         <p class="note" id="msg" hidden></p>
       </div>
@@ -374,6 +375,7 @@ body.focus .ctrl{order:-3}
 
 <script src="../../assets/lich.js"></script>
 <script src="../../assets/games/games.js?v=4"></script>
+<script src="../../assets/khung-camera.js?v=1"></script>
 <script src="../../data.js"></script>
 <script src="../../bai.js"></script>
 <script>/* buổi 8–100: nạp phụ đề + học liệu từ kho long-tieng-100-buoi; buổi ôn nạp các buổi bài đã học trong chặng */
@@ -417,7 +419,7 @@ function renderPanel(){
  $('#parts').querySelectorAll('.lang-btn').forEach(b=>b.onclick=()=>{if(mode==='rec')return;part=b.dataset.k==='all'?'all':+b.dataset.k;stopAll();renderPanel();seek();});
  $('#parts').hidden=!isDub&&false;
  $('#cv').hidden=!isDub;$('#bp').hidden=!isDub||mode!=='idle';mv.hidden=isDub;
- $('#gset').hidden=!isDub;$('#guideWrap').hidden=!isDub||d7;$('#bgmWrap').hidden=!isDub;$('#volRow').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
+ $('#gset').hidden=!isDub;$('#fpick').hidden=!isDub;$('#guideWrap').hidden=!isDub||d7;$('#bgmWrap').hidden=!isDub;$('#volRow').hidden=!isDub||d7;$('#ctrl').hidden=!isDub;$('#pickWrap').hidden=!d7;
  $('#permTip').hidden=!permTipOn()||mode!=='idle';
  $('#bGear').hidden=isDub;if(isDub)$('#sets').hidden=true;/* tab lồng tiếng có thanh tốc độ riêng ở cột bên */
  if(isDub)trBuild();else{$('#tr').hidden=true;TR=null;}
@@ -450,7 +452,9 @@ function compose(){const CW=rc.width-W;
  const x=W+12,y=12,w=CW-24,h=H-24,vw=camV.videoWidth,vh=camV.videoHeight,s=Math.max(w/vw,h/vh);
  rx.save();rrc(rx,x,y,w,h,28);rx.fillStyle='#fff';rx.fill();rx.clip();
  rx.translate(x+w/2,y+h/2);rx.scale(-1,1);rx.drawImage(camV,-vw*s/2,-vh*s/2,vw*s,vh*s);rx.restore();
- rx.lineWidth=10;rx.strokeStyle='#FFC83D';rrc(rx,x,y,w,h,28);rx.stroke();}
+ /* khung bé chọn (assets/khung-camera.js): vẽ đè lên camera; khung vàng mặc định thì vẽ viền vàng như cũ */
+ let themed=false;try{themed=!!(window.LTKHUNG&&LTKHUNG.draw(rx,x,y,w,h));}catch(e){}
+ if(!themed){rx.lineWidth=10;rx.strokeStyle='#FFC83D';rrc(rx,x,y,w,h,28);rx.stroke();}}
 function draw(){
  cx.fillStyle='#FFF4DB';cx.fillRect(0,0,W,H);
  if(vid.videoWidth){const s=Math.min(W/vid.videoWidth,H/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;cx.drawImage(vid,(W-w)/2,(H-h)/2,w,h);}
@@ -464,7 +468,8 @@ function draw(){
   cx.lineWidth=4;cx.strokeStyle='#1F2D45';cx.beginPath();cx.arc(mx,my-4,15,.15*Math.PI,.85*Math.PI);cx.stroke();cx.restore();}
  if(!sideCam&&camV&&camV.videoWidth){const r=82,ccx=W-r-16,ccy=r+66;cx.save();cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.closePath();cx.fillStyle='#fff';cx.fill();cx.clip();
   const s=Math.max(2*r/camV.videoWidth,2*r/camV.videoHeight);cx.translate(ccx,ccy);cx.scale(-1,1);cx.drawImage(camV,-camV.videoWidth*s/2,-camV.videoHeight*s/2,camV.videoWidth*s,camV.videoHeight*s);cx.restore();
-  cx.lineWidth=8;cx.strokeStyle='#FFC83D';cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.stroke();}
+  cx.lineWidth=8;cx.strokeStyle=(window.LTKHUNG&&LTKHUNG.ring())||'#FFC83D';cx.beginPath();cx.arc(ccx,ccy,r,0,7);cx.stroke();
+  try{window.LTKHUNG&&LTKHUNG.topper(cx,ccx,ccy,r);}catch(e){}}
  if(rx&&camV&&camV.videoWidth)compose();
  if(mode!=='idle'){const[a,b]=range(vid);$('#tm').textContent=`${Math.max(0,Math.floor(vid.currentTime-a))}s / ${Math.floor(b-a)}s`;if(vid.currentTime>=b)finish();}
  requestAnimationFrame(draw);}
