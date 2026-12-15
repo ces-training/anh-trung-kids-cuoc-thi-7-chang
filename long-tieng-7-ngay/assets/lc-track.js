@@ -500,13 +500,13 @@
   /* Màn vào web: 2 hướng — Đăng ký (lần đầu) · Đăng nhập cho con học (chị Duyên chốt 14/12/2026) */
   var EN_LV = ["Chưa biết gì (Bắt đầu từ số 0)", "Mới làm quen cơ bản (Chưa theo khung trình độ)", "Pre-Starters (Làm quen từ vựng & câu đơn giản)", "Starters (Pre A1 Starters)", "Movers (A1 Movers)", "Flyers (A2 Flyers trở lên)"];
   var ZH_LV = ["Chưa biết gì (Bắt đầu từ số 0)", "Mới làm quen cơ bản (Nghe/nhại vài từ chào hỏi đơn giản)", "YCT Cấp 1 (Khoảng 80 từ vựng cơ bản)", "YCT Cấp 2 (Khoảng 150 từ vựng)", "YCT Cấp 3 (Khoảng 300 từ vựng)", "YCT Cấp 4 trở lên (Từ 600 từ vựng trở lên)"];
-  var AGES = ["3 tuổi (2023)", "4 tuổi (2022)", "5 tuổi (2021)", "6 tuổi (2020)", "7 tuổi (2019)", "8 tuổi (2018)", "9 tuổi (2017)", "10 tuổi (2016)", "11 tuổi (2015)", "12 tuổi (2014)", "Trên 12 tuổi"];
+  var AGES = ["4 tuổi (2022)", "5 tuổi (2021)", "6 tuổi (2020)", "7 tuổi (2019)", "8 tuổi (2018)", "9 tuổi (2017)", "10 tuổi (2016)", "11 tuổi (2015)", "12 tuổi (2014)"];
   var DAYS = ["7 ngày", "21 ngày", "50 ngày", "100 ngày"];
   function opts(list, ph) { return '<option value="">' + ph + '</option>' + list.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join(""); }
   var INTRO =
     '<div class="lc-intro">' +
       '<span class="lc-stage">Chặng 1 · 14/12 – 20/12/2026</span>' +
-      '<p class="lc-kick">Chuỗi thử thách</p><h2 class="lc-big">LỒNG TIẾNG<br><span>ANH – TRUNG KIDS</span></h2>' +
+      '<p class="lc-kick">Cuộc thi cho bé 4–12 tuổi</p><h2 class="lc-big">LỒNG TIẾNG<br><span>ANH – TRUNG KIDS</span></h2>' +
       '<div class="lc-badges"><span class="lc-h12">HỌC 1 <em>ĐƯỢC 2</em></span><span class="lc-freeb">MIỄN PHÍ THAM GIA</span></div>' +
       '<p class="lc-lead"><b>Miễn phí 7 – 21 – 50 – 100 ngày</b>: video hoạt hình Anh – Trung, con lồng tiếng trực tiếp trên website, từ vựng, đọc tiếng Anh, đọc tiếng Trung và game Đua vịt (3 buổi đầu).</p>' +
       '<div class="lc-pil"><div class="r"><i>💬</i><b>1 bối cảnh – 2 ngôn ngữ</b><span>Anh – Trung trong cùng một video hoạt hình</span></div>' +
