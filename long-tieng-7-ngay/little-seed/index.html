@@ -107,7 +107,7 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;max-width:90vw;z-index:9}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="ls-extra.css?v=1">
+<link rel="stylesheet" href="ls-extra.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -120,7 +120,10 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 <div id="fpHold" hidden><div id="fpick" class="fpick"></div></div>
 <script src="ls-bai.js"></script>
 <script src="../assets/khung-camera.js?v=1"></script>
-<script src="ls-dub.js?v=1"></script>
+<script src="ls-py.js?v=1"></script>
+<script src="ls-dub.js?v=2"></script>
+<script src="../assets/games/games.js?v=5"></script>
+<script src="ls-play.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -171,9 +174,14 @@ let LS = null, TAB = "truyen";
 
 function tabsFor(L){
   if(L.kind === "on") return [];
-  const t = [["truyen", L.kind === "bb" ? "Big Book" : "Truyện"]];
+  const inf = window.LSPLAY ? LSPLAY.info(L) : {}, t = [];
+  if(window.LSPLAY) t.push(["hd", "Hoạt động"]);
+  t.push(["truyen", L.kind === "bb" ? "Big Book" : "Truyện"]);
   if(L.cards.length || L.sents.length) t.push(["tu", "Từ · Cụm từ · Câu"]);
+  if(inf.games) t.push(["games", "Trò chơi"]);
   t.push(["dub", "Lồng tiếng"]);
+  if(inf.quiz) t.push(["quiz", "Quiz"]);
+  if(inf.audio) t.push(["audio", "Audio nghe ngấm"]);
   if(L.wb.length) t.push(["phieu", "Phiếu bài tập"]);
   return t;
 }
@@ -247,10 +255,11 @@ function viewCards(L){
     h += '</div>';
   }
   $("main").innerHTML = h;
+  const seenC = new Set(), tapC = k => { seenC.add(k); if(seenC.size >= Math.min(L.cards.length, 4)) markDone("tu"); };
   $("main").querySelectorAll(".card").forEach(el => { const c = L.cards[+el.dataset.k];
-    el.querySelector(".f").onclick = async () => { stopAll(); await say(c[4], c[0], "en"); };
+    el.querySelector(".f").onclick = async () => { tapC(el.dataset.k); stopAll(); await say(c[4], c[0], "en"); };
     el.querySelector(".f").addEventListener("dblclick", () => el.classList.add("flip"));
-    el.onclick = async e => { if(e.detail > 1) return; stopAll(); const flipped = el.classList.toggle("flip"); await say(flipped ? c[5] : c[4], flipped ? c[1] : c[0], flipped ? "zh" : "en"); }; });
+    el.onclick = async e => { if(e.detail > 1) return; tapC(el.dataset.k); stopAll(); const flipped = el.classList.toggle("flip"); await say(flipped ? c[5] : c[4], flipped ? c[1] : c[0], flipped ? "zh" : "en"); }; });
   $("main").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { stopAll(); const s = L.sents[+b.dataset.e]; say(s[2], s[1], "en"); });
   $("main").querySelectorAll("[data-z]").forEach(b => b.onclick = () => { stopAll(); const s = L.sents[+b.dataset.z]; say(s[4], s[3], "zh"); });
 }
@@ -286,6 +295,12 @@ function viewDub(L, i){
   if($("dFile")) $("dFile").onchange = e => { const f = e.target.files && e.target.files[0]; if(!f) return; stopAll(); const old = T[pg.k]; T[pg.k] = URL.createObjectURL(f); if(old) try{ URL.revokeObjectURL(old); }catch(x){} afterTake(L, T); viewDub(L, DUB.i); };
 }
 let DUBMODE = "video";
+/* trang Hoạt động, Trò chơi, Quiz, Audio nghe ngấm: ls-play.js */
+function playEnv(L){
+  const k = (D.items || []).indexOf(L.id) + 1;
+  return {L, ROOT, esc, clean, pos: k || 1, chip: POS(L.id) || L.chip, preview: PREV, toast, done: markDone, open: t => open(L.id, t), rerender: () => render(),
+    flags: () => { try{ return (window.LC && LC.get(LC.doneKey("ls" + L.id), {})) || {}; }catch(e){ return {}; } }};
+}
 function dubEnv(L){
   const k = (D.items || []).indexOf(L.id) + 1;
   return {L, ROOT, esc, clean, pos: k || 1, chipText: POS(L.id) || L.chip, color: L.color, title: L.title, preview: PREV, toast,
@@ -347,6 +362,7 @@ let ON_FROM = "";
 /* ---------- vẽ trang ---------- */
 function render(){
   if(window.LSDUB) LSDUB.unmount();
+  if(window.LSPLAY) LSPLAY.unmount();
   const id = ID(); const L = lessonOf(id); LS = L;
   if(!L){ $("ttl").textContent = "Bài chưa có"; $("main").innerHTML = '<p class="hint">Không tìm thấy bài này.</p>'; $("tabs").innerHTML = ""; return; }
   document.title = L.chip + " · " + L.title + " · Little Seed";
@@ -360,12 +376,17 @@ function render(){
     (ON_FROM ? '<button class="tab" type="button" id="backOn">← Về ôn</button>' : "");
   $("tabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => open(id, b.dataset.t));
   const bo = $("backOn"); if(bo) bo.onclick = () => { const f = ON_FROM; ON_FROM = ""; open(f, ""); };
-  if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDubTab(L); else if(TAB === "phieu") viewWs(L); else viewBook(L, 0);
+  if(window.LSPLAY) LSPLAY.paintLocks();
+  { const sel = $("tabs").querySelector('[aria-selected="true"]'); if(sel) $("tabs").scrollLeft = Math.max(0, sel.offsetLeft - 18); }
+  if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDubTab(L); else if(TAB === "phieu") viewWs(L);
+  else if(TAB === "hd" || TAB === "games" || TAB === "quiz" || TAB === "audio"){ stopAll(); LSPLAY.mount(TAB, $("main"), playEnv(L)); }
+  else viewBook(L, 0);
 }
 function open(id, tab){ stopAll(); setHash(id, tab); render(); window.scrollTo(0, 0); }
 addEventListener("hashchange", render);
 addEventListener("keydown", e => { if(!LS || TAB !== "truyen" || LS.kind === "on") return; if(e.key === "ArrowRight") $("bNext") && $("bNext").click(); if(e.key === "ArrowLeft") $("bPrev") && !$("bPrev").disabled && $("bPrev").click(); });
 document.addEventListener("visibilitychange", () => { if(document.hidden) stopAll(); });
+if(window.LSPLAY) LSPLAY.arm(render);
 render();
 })();
 </script>

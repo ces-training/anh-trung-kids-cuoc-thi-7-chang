@@ -67,9 +67,12 @@
     return m;
   }
   function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+  /* pinyin ghép theo từng chữ Hán nhờ ls-py.js (dữ liệu ghi pinyin theo TỪ: "zǎoshang hǎo"). Tên riêng Latin tách từng ký tự để vẽ vào ô chữ. */
   function ruby(txt, py) {
-    var cs = Array.from(txt || ""), ps = String(py || "").split(/\s+/).filter(Boolean), k = 0, hasPy = ps.length > 0;
-    return { hasPy: hasPy, u: cs.map(function (c) { return /[。，！？、.,!?\s]/.test(c) ? [c, ""] : [c, hasPy ? (ps[k++] || "") : ""]; }) };
+    var a = window.LSPY ? LSPY.align(txt || "", py) : null, u = [];
+    if (a && a.ok) a.u.forEach(function (x) { if (x[1] || Array.from(x[0]).length < 2) u.push(x); else Array.from(x[0]).forEach(function (ch) { u.push([ch, ""]); }); });
+    else u = Array.from(txt || "").map(function (ch) { return [ch, ""]; });
+    return { hasPy: u.some(function (x) { return !!x[1]; }), u: u };
   }
   function layoutEn(c, txt) {
     var n = txt.length, fs = n <= 12 ? 64 : n <= 28 ? 48 : n <= 50 ? 38 : 32, maxW = 480;

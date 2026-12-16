@@ -89,7 +89,7 @@
         var ok = q.opts[i] === w;
         opts.forEach(function (e2, k) { e2.classList.add(q.opts[k] === w ? "good" : (k === i ? "bad" : "dim")); });
         var r = box.querySelector(".qres"); r.hidden = false;
-        r.innerHTML = '<img src="' + C.MR(C.day) + w.img + '" alt=""><div><b class="' + (ok ? "g" : "b") + '">' + (ok ? "Đúng rồi! 太棒了！" : "Chưa đúng, con xem đáp án nhé.") + "</b><p>" + C.esc(w.en) + " · " + C.esc(w.zh) + " (" + C.esc(w.py) + ") · " + C.esc(w.vi) + "</p></div>";
+        r.innerHTML = '<img src="' + C.MR(C.day) + w.img + '" alt=""><div><b class="' + (ok ? "g" : "b") + '">' + (ok ? "Đúng rồi! 太棒了！" : "Chưa đúng, con xem đáp án nhé.") + "</b><p>" + C.esc(w.en) + " · " + C.esc(w.zh) + " (" + C.esc(w.py) + ")" + (w.vi ? " · " + C.esc(w.vi) : "") + "</p></div>";
         setTimeout(function () { say(en2zh ? w.azh : w.aen); }, ok ? 450 : 800);
         if (cp) {
           box.querySelector(".qtext").hidden = true;   /* kết quả thay chỗ câu hỏi để khung không cao thêm */
