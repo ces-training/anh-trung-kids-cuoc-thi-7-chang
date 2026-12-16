@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little Seed bài 1</title>
+<meta name="claude:search" content="Bài học Little Seed cho bé 4–8 tuổi học tiếng Anh và tiếng Trung: truyện lật trang có tiếng, thẻ từ, cụm từ, câu, lồng tiếng bằng giọng của bé, phiếu bài tập in được. Giống một cuốn truyện tranh song ngữ có nút nghe.">
+<link rel="icon" href="../assets/pixel/sun.png">
+<script src="../assets/lc-track.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+/* Trang bài của đường Little Seed (đọc truyện lật trang có tiếng, từ – cụm từ – câu, lồng tiếng, phiếu bài tập).
+   Cùng bộ màu và chữ với trang bài lồng tiếng: nền trời, giấy trắng, xanh = tiếng Anh, hồng = tiếng Trung. */
+:root{color-scheme:light;--sky:#E9F3FF;--paper:#FFFFFF;--ink:#1F2D45;--muted:#5A6882;--line:#D5E2F3;--sun:#FFC83D;--boy:#2A78F0;--girl:#EE4E8A;--good:#22A565;--bad:#E5484D;--accent:#E4473B;
+ --f-display:"Baloo 2","Nunito",system-ui,sans-serif;--f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--f-zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+ --r-lg:26px;--r-md:16px;--shadow:0 6px 0 rgba(31,45,69,.08),0 14px 30px rgba(31,45,69,.08)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--sky);color:var(--ink)}
+body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.5;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,rgba(42,120,240,.10) 1.5px,transparent 0);background-size:26px 26px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.12}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid #2b6fd6;outline-offset:2px}
+.zh{font-family:var(--f-zh)}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{display:inline-block;font-family:var(--f-display);font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--c,#E9771A);border-radius:999px;padding:3px 12px}
+.head h1{font-size:clamp(22px,4.4vw,32px);font-weight:800}
+.head h1 small{font-family:var(--f-zh);font-weight:700;font-size:.62em;color:var(--girl);margin-left:8px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--paper);font-family:var(--f-display);font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--line)}
+.tab:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.tab[aria-selected=true]{background:var(--accent);color:#fff;box-shadow:0 4px 0 #A8261F}
+.panel{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;font-family:var(--f-display);font-weight:800;font-size:17px;background:var(--sun);box-shadow:0 4px 0 #E3A912;color:var(--ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #E3A912}
+.btn.b{background:var(--boy);color:#fff;box-shadow:0 4px 0 #1B54AD}.btn.g{background:var(--good);color:#fff;box-shadow:0 4px 0 #17804C}
+.btn.p{background:var(--girl);color:#fff;box-shadow:0 4px 0 #B3316A}.btn.r{background:var(--bad);color:#fff;box-shadow:0 4px 0 #A82E33}
+.btn.w{background:#fff;box-shadow:0 4px 0 var(--line)}.btn[disabled]{opacity:.45;cursor:default}
+/* sách lật */
+.book{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.pic{position:relative;border-radius:var(--r-md);overflow:hidden;background:#F4F8FF;border:3px solid var(--line);aspect-ratio:4/3;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pic .pg{position:absolute;right:8px;bottom:8px;background:rgba(31,45,69,.78);color:#fff;border-radius:999px;font-size:13px;font-weight:800;padding:2px 10px}
+.pic .who{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:999px;padding:2px 10px 2px 3px;font-weight:800;font-size:13px}
+.pic .who img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#fff}
+.tx{display:flex;flex-direction:column;gap:10px}
+.line{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:12px 14px;border-radius:var(--r-md);background:#F4F8FF;border:3px solid transparent;width:100%}
+.line i{font-style:normal;font-size:22px;line-height:1.2}
+.line.en{border-color:#CFE0FF}.line.zhl{background:#FFF1F7;border-color:#FFD0E3}
+.line .t{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,3.6vw,28px);line-height:1.2;color:var(--boy)}
+.line.zhl .t{font-family:var(--f-zh);color:var(--girl);font-size:clamp(24px,4.4vw,34px);line-height:1.25}
+.line .py{display:block;font-weight:700;font-size:15px;color:var(--muted);opacity:0;transition:opacity .4s}
+.line .py.on{opacity:1}
+.line.talk{border-color:var(--sun);background:#FFF9E3}
+.nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dots button{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots button.on{background:var(--accent);transform:scale(1.25)}.dots button.d{background:var(--good)}
+.auto{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.book{grid-template-columns:minmax(0,1fr)}}
+/* thẻ từ */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{perspective:700px;aspect-ratio:1/1.05}
+.card>div{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flip>div{transform:rotateY(180deg)}
+.card .f,.card .k{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r-md);background:#fff;border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;overflow:hidden}
+.card .f img{width:100%;height:62%;object-fit:contain}
+.card .f b{font-family:var(--f-display);font-size:20px;color:var(--boy);line-height:1.1}
+.card .k{transform:rotateY(180deg);background:#FFF1F7;border-color:#FFD0E3}
+.card .k .z{font-family:var(--f-zh);font-weight:700;font-size:34px;color:var(--girl);line-height:1.15}
+.card .k small{font-weight:700;color:var(--muted);font-size:16px}
+.sents{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.sent{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:8px;border-radius:var(--r-md);background:#F8FBFF;border:2px solid var(--line)}
+.sent img{width:96px;height:72px;object-fit:contain;border-radius:10px;background:#fff}
+.sent .l{display:flex;flex-wrap:wrap;gap:8px}
+.sent .l button{padding:6px 12px;border-radius:12px;text-align:left;font-weight:800;line-height:1.25}
+.sent .e{background:#E8F0FF;color:var(--boy);font-family:var(--f-display);font-size:18px}.sent .z{background:#FFE8F1;color:var(--girl);font-family:var(--f-zh);font-size:20px}
+h3.sec{font-size:20px;margin:16px 0 6px}
+/* lồng tiếng */
+.langs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.lang{padding:8px 16px;border-radius:999px;background:var(--sky);font-family:var(--f-display);font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.lang[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:0 3px 0 #A8261F}
+.rec.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(229,72,77,.25)}}
+.meter{height:12px;border-radius:999px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+.win{background:#EFFFF6;border:3px solid var(--good);border-radius:var(--r-md);padding:10px 14px;font-weight:800;color:#17804C}
+/* phiếu bài tập */
+.ws{position:relative;max-width:560px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
+.ws img{display:block;width:100%;height:auto}
+.ws .qr{position:absolute;left:60.5%;top:3.4%;width:17%;height:5.2%;white-space:nowrap;line-height:1;background:var(--sun);color:var(--ink);border-radius:10px;box-shadow:0 3px 0 #E3A912;font-family:var(--f-display);font-weight:800;font-size:clamp(10px,2.5vw,16px);display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid #fff}
+.pager{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pager button{padding:6px 14px;border-radius:999px;background:var(--sky);font-weight:800;box-shadow:0 3px 0 var(--line)}
+.pager button[aria-pressed=true]{background:var(--boy);color:#fff;box-shadow:0 3px 0 #1B54AD}
+/* ôn tự chọn */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pick button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border-radius:var(--r-md);background:#F8FBFF;border:3px solid var(--line);font-weight:800}
+.pick button:hover{border-color:var(--boy)}.pick button[disabled]{opacity:.45;cursor:default}
+.pick img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#fff;flex:none}
+.pick small{display:block;color:var(--muted);font-weight:700}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;max-width:90vw;z-index:9}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><span class="chip" id="chip"></span><h1 id="ttl"></h1></div>
+  <p class="sub" id="sub"></p>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Các phần của bài"></div>
+  <main id="main" class="panel" aria-live="polite"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="ls-bai.js"></script>
+<script>
+(function(){
+"use strict";
+const D = window.LSB, $ = id => document.getElementById(id), ROOT = (window.LS_ROOT != null ? window.LS_ROOT : "../../");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const PREV = !!(window.LC && LC.preview);
+const nm = () => { try{ const u = window.LC && LC.user && LC.user(); return (u && u.name) || "bạn"; }catch(e){ return "bạn"; } };
+const clean = t => String(t || "").replace(/___/g, nm());
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let toastT = 0; function toast(t){ const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 2800); }
+
+/* ---------- âm thanh: phát tệp giọng đang dùng trên Little Seed; câu chưa có tệp thì để trình duyệt đọc ---------- */
+let RUN = 0, cur = null, curRes = null;
+function stopAll(){ RUN++; try{ cur && cur.pause(); }catch(e){} cur = null; try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} if(curRes){ const r = curRes; curRes = null; r(); } }
+function playUrl(u){ return new Promise(res => { try{ const a = new Audio(u); cur = a; curRes = res; a.onended = a.onerror = () => { if(curRes === res) curRes = null; res(); }; const p = a.play(); if(p && p.catch) p.catch(() => { if(curRes === res) curRes = null; res(); }); }catch(e){ res(); } }); }
+function speak(text, lang){ return new Promise(res => { try{ if(!window.speechSynthesis || !text){ res(); return; } const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = .85; curRes = res; u.onend = u.onerror = () => { if(curRes === res) curRes = null; res(); }; speechSynthesis.speak(u); }catch(e){ res(); } }); }
+async function say(spec, text, lang){
+  const my = RUN, parts = spec ? String(spec).split("|") : [];
+  if(!parts.length){ await speak(clean(text), lang === "zh" ? "zh-CN" : "en-US"); return; }
+  for(const p of parts){ if(my !== RUN) return; if(p === "@ten") await speak(nm(), "vi-VN"); else await playUrl(ROOT + p); }
+}
+const hushThen = f => { stopAll(); return f(); };
+
+/* ---------- bài: gom trang theo loại ---------- */
+const ID = () => (location.hash.replace(/^#/, "").split("/")[0] || "d1");
+const TABQ = () => location.hash.replace(/^#/, "").split("/")[1] || "";
+const POS = id => { const k = (D.items || []).indexOf(id); return k < 0 ? "" : "Bài " + (k + 1); };   /* số thứ tự trong lộ trình, giống số trên bản đồ */
+function lessonOf(id){
+  let m;
+  if((m = id.match(/^d(\d+)$/))){ const r = D.days[+m[1]]; if(!r) return null;
+    const st = (r.story || "").split("|");
+    return {id, kind: "bai", chip: POS(id) || "Ngày " + r.n, title: (/[\u4e00-\u9fff]/.test(r.t.split(" – ")[1] || "") ? r.t.split(" – ")[0] : r.t), zh: (/[\u4e00-\u9fff]/.test(r.t.split(" – ")[1] || "") ? r.t.split(" – ")[1] : ""), sub: "Unit " + r.u + " · " + (D.units[r.u] || "") + " · ngày " + r.n + " của lớp" + (r.goal ? " · " + r.goal : ""), u: r.u, color: "#E9771A",
+      pages: r.scenes.map(s => ({who: s[0], img: s[1], en: s[2], zh: s[3], py: s[4], ae: s[5], az: s[6]})), cards: r.cards, sents: r.sents, story: st[0] || "", wb: D.wb[id] || []}; }
+  if((m = id.match(/^rd(\d+)$/))){ const R = D.readers[m[1]]; if(!R) return null;
+    return {id, kind: "rd", chip: (POS(id) ? POS(id) + " · " : "") + "Reader", title: R.t, zh: R.zh, sub: "Unit " + m[1] + " · " + (D.units[m[1]] || "") + " · " + R.pages.length + " trang", u: +m[1], color: "#C9302C",
+      pages: R.pages.map(p => ({who: p[0], img: p[1], en: p[2], zh: p[3], py: p[4], ae: p[5], az: p[6], part: p[7]})), cards: [], sents: [], wb: D.wb[id] || []}; }
+  if((m = id.match(/^bb(\d+)$/))){ const B = D.bigbooks[m[1]]; if(!B) return null;
+    return {id, kind: "bb", chip: (POS(id) ? POS(id) + " · " : "") + "Big Book", title: B.t || "Unit " + m[1], zh: B.zh, sub: "Unit " + m[1] + " · " + (D.units[m[1]] || "") + " · " + B.pages.length + " trang" + (B.text ? "" : " · tranh và tiếng, lời đang soạn"), u: +m[1], color: "#2A78F0",
+      pages: B.pages.map(p => ({img: p[0], en: p[1], zh: p[2], py: p[3], ae: p[4], az: p[5], cover: p[6]})), cards: [], sents: [], wb: []}; }
+  if((m = id.match(/^on(\d+)$/))){ const L = D.on[id]; if(!L) return null;
+    return {id, kind: "on", chip: (POS(id) ? POS(id) + " · " : "") + "Ôn tự chọn", title: "Ôn tự chọn " + m[1], zh: "", sub: "Con chọn bài muốn ôn lại trong 6 bài vừa học", u: 0, color: "#22A565", pages: [], cards: [], sents: [], wb: [], from: L}; }
+  return null;
+}
+const isReady = id => D.ready.indexOf(id) >= 0;
+let LS = null, TAB = "truyen";
+
+function tabsFor(L){
+  if(L.kind === "on") return [];
+  const t = [["truyen", L.kind === "bb" ? "Big Book" : "Truyện"]];
+  if(L.cards.length || L.sents.length) t.push(["tu", "Từ · Cụm từ · Câu"]);
+  t.push(["dub", "Lồng tiếng"]);
+  if(L.wb.length) t.push(["phieu", "Phiếu bài tập"]);
+  return t;
+}
+function setHash(id, tab){ history.replaceState(null, "", "#" + id + (tab && tab !== "truyen" ? "/" + tab : "")); }
+
+/* ---------- sách lật ---------- */
+const BK = {i: 0, auto: ""};
+function img(src, alt){ return '<img src="' + ROOT + src + '" alt="' + esc(alt || "") + '" decoding="async">'; }
+function viewBook(L, i){
+  stopAll(); const P = L.pages, n = P.length; if(!n){ $("main").innerHTML = '<p class="hint">Bài này đang được dựng.</p>'; return; }
+  BK.i = Math.max(0, Math.min(n - 1, i || 0)); const pg = P[BK.i], W = pg.who && D.who[pg.who];
+  const hasEn = !!pg.en, hasZh = !!pg.zh;
+  $("main").innerHTML =
+   '<div class="hint">' + (L.kind === "bb" ? "Con nghe cô đọc từng trang: tiếng Anh, rồi tiếng Trung." : "Chạm vào câu để nghe. Hoặc bấm “Tự đọc” để truyện tự lật trang.") + '</div>' +
+   '<div class="auto" style="margin-bottom:10px"><button class="btn b' + (BK.auto === "en" ? " r" : "") + '" data-a="en" type="button">' + (BK.auto === "en" ? "■ Dừng" : "▶ Tự đọc English") + '</button><button class="btn p' + (BK.auto === "zh" ? " r" : "") + '" data-a="zh" type="button">' + (BK.auto === "zh" ? "■ 停" : "▶ 自动读 中文") + '</button></div>' +
+   '<div class="book"><div class="pic">' + img(pg.img, "Trang " + (BK.i + 1)) + (W ? '<span class="who">' + (W[1] ? img(W[1]) : "") + esc(W[0]) + '</span>' : "") + '<span class="pg">' + (BK.i + 1) + ' / ' + n + '</span></div>' +
+   '<div class="tx">' +
+     (hasEn ? '<button class="line en" id="lEn" type="button"><i>🔊</i><span class="t">' + esc(clean(pg.en)) + '</span></button>' : '<button class="line en" id="lEn" type="button"><i>🔊</i><span class="t">English</span></button>') +
+     (hasZh ? '<button class="line zhl" id="lZh" type="button"><i>🔊</i><span><span class="t">' + esc(clean(pg.zh)) + '</span><span class="py" id="py">' + esc(clean(pg.py)) + '</span></span></button>' : '<button class="line zhl" id="lZh" type="button"><i>🔊</i><span class="t">中文</span></button>') +
+     '<div class="nav"><button class="btn w" id="bPrev" type="button"' + (BK.i ? "" : " disabled") + '>← Trang trước</button><button class="btn g" id="bNext" type="button">' + (BK.i < n - 1 ? "Trang sau →" : "✓ Hết rồi") + '</button></div>' +
+   '</div></div>' +
+   '<div class="dots" style="margin-top:12px">' + P.map((_, k) => '<button type="button" data-k="' + k + '" class="' + (k === BK.i ? "on" : "") + '" aria-label="Trang ' + (k + 1) + '"></button>').join("") + '</div>';
+  const py = $("py"); if(py) setTimeout(() => py.classList.add("on"), 900);
+  const play = async l => { stopAll(); const b = $(l === "en" ? "lEn" : "lZh"); b.classList.add("talk"); await say(l === "en" ? pg.ae : pg.az, l === "en" ? pg.en : pg.zh, l); b.classList.remove("talk"); };
+  $("lEn").onclick = () => { BK.auto = ""; play("en"); };
+  $("lZh").onclick = () => { BK.auto = ""; play("zh"); if(py) py.classList.add("on"); };
+  const go = k => { BK.auto = ""; viewBook(L, k); };
+  $("bPrev").onclick = () => go(BK.i - 1);
+  $("bNext").onclick = () => { if(BK.i < n - 1) go(BK.i + 1); else { stopAll(); toast("Con nghe hết rồi! 太棒了！"); } };
+  $("main").querySelectorAll(".dots button").forEach(b => b.onclick = () => go(+b.dataset.k));
+  $("main").querySelectorAll("[data-a]").forEach(b => b.onclick = () => { const a = b.dataset.a; BK.auto = BK.auto === a ? "" : a; if(BK.auto) viewBook(L, BK.i === n - 1 ? 0 : BK.i); else viewBook(L, BK.i); });
+  if(BK.auto){ const my = RUN; (async () => { await wait(350); await play(BK.auto); if(my !== RUN || !BK.auto) return; await wait(900); if(my !== RUN || !BK.auto) return;
+      if(BK.i < n - 1) viewBook(L, BK.i + 1); else { BK.auto = ""; viewBook(L, BK.i); toast("Con nghe hết rồi! 太棒了！"); } })(); }
+}
+
+/* ---------- từ · cụm từ · câu ---------- */
+function viewCards(L){
+  stopAll();
+  let h = '<p class="hint">Chạm thẻ để nghe tiếng Anh, thẻ lật sang tiếng Trung.</p><div class="cards">';
+  L.cards.forEach((c, k) => { h += '<div class="card" data-k="' + k + '"><div><button class="f" type="button" aria-label="' + esc(c[0]) + '">' + (c[3] ? img(c[3]) : "") + '<b>' + esc(clean(c[0])) + '</b></button><button class="k" type="button" aria-label="' + esc(c[1]) + '"><span class="z">' + esc(c[1]) + '</span><small>' + esc(c[2]) + '</small></button></div></div>'; });
+  h += '</div>';
+  if(L.sents.length){
+    h += '<h3 class="sec">Câu</h3><div class="sents">';
+    L.sents.forEach((s, k) => { h += '<div class="sent">' + (s[0] ? img(s[0]) : "<span></span>") + '<div class="l">' + (s[1] ? '<button class="e" type="button" data-e="' + k + '">🔊 ' + esc(clean(s[1])) + '</button>' : "") + (s[3] ? '<button class="z" type="button" data-z="' + k + '">🔊 ' + esc(clean(s[3])) + '</button>' : "") + '</div></div>'; });
+    h += '</div>';
+  }
+  $("main").innerHTML = h;
+  $("main").querySelectorAll(".card").forEach(el => { const c = L.cards[+el.dataset.k];
+    el.querySelector(".f").onclick = async () => { stopAll(); await say(c[4], c[0], "en"); };
+    el.querySelector(".f").addEventListener("dblclick", () => el.classList.add("flip"));
+    el.onclick = async e => { if(e.detail > 1) return; stopAll(); const flipped = el.classList.toggle("flip"); await say(flipped ? c[5] : c[4], flipped ? c[1] : c[0], flipped ? "zh" : "en"); }; });
+  $("main").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { stopAll(); const s = L.sents[+b.dataset.e]; say(s[2], s[1], "en"); });
+  $("main").querySelectorAll("[data-z]").forEach(b => b.onclick = () => { stopAll(); const s = L.sents[+b.dataset.z]; say(s[4], s[3], "zh"); });
+}
+
+/* ---------- lồng tiếng: con thu giọng mình đọc từng trang, rồi nghe cả truyện con lồng ---------- */
+const DUB = {lang: "en", takes: {}, rec: null, fin: {}, noMic: !(navigator.mediaDevices && window.MediaRecorder)};
+const need = L => Math.min(8, L.pages.filter(p => p.en || p.zh).length || 8);
+const lineOf = (pg, l) => l === "en" ? pg.en : pg.zh;
+function viewDub(L, i){
+  stopAll(); const P = L.pages.map((p, k) => Object.assign({k}, p)).filter(p => L.kind === "bb" && !D.bigbooks[L.u].text ? true : (p.en || p.zh));
+  if(!P.length){ $("main").innerHTML = '<p class="hint">Bài này chưa có lời để lồng tiếng.</p>'; return; }
+  const lang = DUB.lang, key = L.id + ":" + lang, T = DUB.takes[key] = DUB.takes[key] || {};
+  DUB.i = Math.max(0, Math.min(P.length - 1, i == null ? (DUB.i || 0) : i)); const pg = P[DUB.i], done = Object.keys(T).length, nd = need(L);
+  const txt = clean(lineOf(pg, lang)) || (lang === "en" ? "English" : "中文");
+  $("main").innerHTML =
+   '<div class="langs" role="group" aria-label="Chọn tiếng"><button class="lang" data-l="en" type="button" aria-pressed="' + (lang === "en") + '">English</button><button class="lang" data-l="zh" type="button" aria-pressed="' + (lang === "zh") + '">中文</button></div>' +
+   '<p class="hint">Con nghe cô đọc mẫu, rồi bấm ● và đọc theo. Con thu ít nhất ' + nd + ' trang là xong bài.</p>' +
+   '<div class="book"><div class="pic">' + img(pg.img) + '<span class="pg">' + (DUB.i + 1) + ' / ' + P.length + '</span></div><div class="tx">' +
+     '<div class="line ' + (lang === "en" ? "en" : "zhl") + '"><i>' + (lang === "en" ? "🇬🇧" : "🇨🇳") + '</i><span><span class="t">' + esc(txt) + '</span>' + (lang === "zh" && pg.py ? '<span class="py on">' + esc(clean(pg.py)) + '</span>' : "") + '</span></div>' +
+     '<div class="nav"><button class="btn b" id="dMod" type="button">🔊 Nghe mẫu</button>' + (DUB.noMic ? '<label class="btn r rec" for="dFile">● Thu bằng máy ghi âm</label><input type="file" accept="audio/*" capture="user" id="dFile" hidden>' : '<button class="btn r rec" id="dRec" type="button">● Thu âm</button>') + '<button class="btn w" id="dBack" type="button"' + (T[pg.k] ? "" : " disabled") + '>▶ Nghe lại</button></div>' +
+     '<p class="hint" id="dMsg">' + (T[pg.k] ? "Con đã thu trang này rồi. Thu lại cũng được." : "Bấm ● rồi đọc thật to nhé.") + '</p>' +
+     '<div class="meter" aria-hidden="true"><i style="width:' + Math.min(100, done / nd * 100) + '%"></i></div><p class="sub">Con đã thu ' + done + '/' + nd + ' trang' + (done >= nd ? " ✓" : "") + '</p>' +
+     '<div class="nav"><button class="btn w" id="dPrev" type="button"' + (DUB.i ? "" : " disabled") + '>← Trước</button><button class="btn g" id="dNext" type="button"' + (DUB.i < P.length - 1 ? "" : " disabled") + '>Sau →</button><button class="btn p" id="dAll" type="button"' + (done ? "" : " disabled") + '>▶ Nghe truyện con lồng</button></div>' +
+     (DUB.fin[L.id] ? '<div class="win">⭐ Con lồng tiếng xong bài rồi! 太棒了！</div>' : "") +
+   '</div></div>';
+  $("main").querySelectorAll(".lang").forEach(b => b.onclick = () => { DUB.lang = b.dataset.l; viewDub(L, DUB.i); });
+  $("dMod").onclick = async () => { stopAll(); await say(lang === "en" ? pg.ae : pg.az, lineOf(pg, lang), lang); };
+  $("dPrev").onclick = () => viewDub(L, DUB.i - 1); $("dNext").onclick = () => viewDub(L, DUB.i + 1);
+  $("dBack").onclick = async () => { stopAll(); if(T[pg.k]) await playUrl(T[pg.k]); };
+  $("dAll").onclick = async () => { stopAll(); const my = RUN; for(let q = 0; q < P.length; q++){ if(my !== RUN) return; if(!T[P[q].k]) continue; DUB.i = q; viewDub(L, q); RUN = my; await playUrl(T[P[q].k]); await wait(250); } };
+  if($("dRec")) $("dRec").onclick = () => toggleRec(L, P, pg, T);
+  if($("dFile")) $("dFile").onchange = e => { const f = e.target.files && e.target.files[0]; if(!f) return; stopAll(); const old = T[pg.k]; T[pg.k] = URL.createObjectURL(f); if(old) try{ URL.revokeObjectURL(old); }catch(x){} afterTake(L, T); viewDub(L, DUB.i); };
+}
+function afterTake(L, T){ const nd = need(L); if(Object.keys(T).length >= nd && !DUB.fin[L.id]){ DUB.fin[L.id] = true; finishLesson(L, "Lồng tiếng"); } }
+async function toggleRec(L, P, pg, T){
+  const btn = $("dRec"), msg = $("dMsg");
+  if(DUB.rec){ try{ DUB.rec.stop(); }catch(e){} return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ DUB.noMic = true; viewDub(L, DUB.i); return; }
+  stopAll();
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio: true}), mr = new MediaRecorder(st), ch = []; DUB.rec = mr;
+    mr.ondataavailable = e => { if(e.data && e.data.size) ch.push(e.data); };
+    mr.onstop = () => { st.getTracks().forEach(t => t.stop()); DUB.rec = null; clearTimeout(DUB.t);
+      if(ch.length){ const old = T[pg.k]; T[pg.k] = URL.createObjectURL(new Blob(ch, {type: mr.mimeType || "audio/webm"})); if(old) try{ URL.revokeObjectURL(old); }catch(e){} }
+      afterTake(L, T);
+      viewDub(L, DUB.i); };
+    mr.start(); btn.classList.add("on"); btn.textContent = "■ Xong"; msg.textContent = "Cô đang nghe… con đọc nhé!";
+    DUB.t = setTimeout(() => { try{ mr.stop(); }catch(e){} }, 15000);
+  }catch(e){ DUB.rec = null; DUB.noMic = true; viewDub(L, DUB.i); const m2 = $("dMsg"); if(m2) m2.textContent = "Trang này chưa cho thu trực tiếp. Con bấm nút ● bên trên để mở máy ghi âm của điện thoại nhé."; }
+}
+function finishLesson(L, how){
+  toast("⭐ Giỏi quá! Con xong bài rồi!");
+  try{ if(window.LC && !PREV){ const k = LC.doneKey("ls" + L.id), d = LC.get(k, {}) || {}; d["long-tieng"] = true; LC.set(k, d); LC.score("Lồng tiếng", 5, 5, "Little Seed " + L.id + " · " + how); } }catch(e){}
+}
+
+/* ---------- phiếu bài tập: trang workbook (bản sửa gần nhất), nút nghe thay cho mã QR ---------- */
+let WS = 0;
+function viewWs(L){
+  stopAll(); const W = L.wb; WS = Math.max(0, Math.min(W.length - 1, WS)); const w = W[WS], nn = String(w.p).padStart(2, "0");
+  const audio = w.b ? "nghe/audio/ls-s" + w.b + ".mp3" : "";
+  $("main").innerHTML = '<p class="hint">Phiếu bài tập của ' + esc(w.lab) + '. Ba mẹ in ra cho con làm, hoặc con xem trên màn hình.</p>' +
+    (W.length > 1 ? '<div class="pager" role="group" aria-label="Các trang">' + W.map((x, k) => '<button type="button" data-w="' + k + '" aria-pressed="' + (k === WS) + '">' + esc(x.lab) + '</button>').join("") + '</div>' : "") +
+    '<div class="ws"><img src="wb/ws' + nn + '.webp" alt="Phiếu bài tập ' + esc(w.lab) + '">' + (audio ? '<button class="qr" id="wsPlay" type="button" aria-label="Nghe bài của phiếu">▶ Nghe</button>' : "") + '</div>' +
+    '<p class="hint" style="text-align:center;margin-top:10px"><a href="wb/ws' + nn + '.webp" target="_blank" rel="noopener">Mở trang to để in</a></p>';
+  $("main").querySelectorAll("[data-w]").forEach(b => b.onclick = () => { WS = +b.dataset.w; viewWs(L); });
+  const pl = $("wsPlay"); if(pl) pl.onclick = () => { stopAll(); playUrl(ROOT + audio); };
+}
+
+/* ---------- ôn tự chọn ---------- */
+function viewOn(L){
+  stopAll();
+  $("main").innerHTML = '<p class="hint">Chọn một bài con muốn ôn lại. Ôn xong bấm “Con ôn xong rồi”.</p><div class="pick">' +
+    L.from.map(id => { const X = lessonOf(id), ok = isReady(id); const th = X && (X.kind === "bai" ? (X.pages[0] && X.pages[0].img) : X.pages[0] && (X.pages[0].img)); return '<button type="button" data-id="' + id + '"' + (ok ? "" : " disabled") + '>' + (th ? img(th) : "<span style='width:64px;height:64px;flex:none'></span>") + '<span>' + esc(X ? X.title : id) + '<small>' + esc(X ? X.chip : "") + (ok ? "" : " · sắp có") + '</small></span></button>'; }).join("") +
+    '</div><div class="nav" style="margin-top:14px"><button class="btn g" id="onDone" type="button">⭐ Con ôn xong rồi</button></div>';
+  $("main").querySelectorAll(".pick button").forEach(b => b.onclick = () => { ON_FROM = L.id; open(b.dataset.id, "truyen"); });
+  $("onDone").onclick = () => { DUB.fin[L.id] = true; finishLesson(L, "Ôn tự chọn"); };
+}
+let ON_FROM = "";
+
+/* ---------- vẽ trang ---------- */
+function render(){
+  const id = ID(); const L = lessonOf(id); LS = L;
+  if(!L){ $("ttl").textContent = "Bài chưa có"; $("main").innerHTML = '<p class="hint">Không tìm thấy bài này.</p>'; $("tabs").innerHTML = ""; return; }
+  document.title = L.chip + " · " + L.title + " · Little Seed";
+  $("chip").textContent = L.chip; $("chip").style.setProperty("--c", L.color);
+  $("ttl").innerHTML = esc(L.title) + (L.zh ? '<small>' + esc(L.zh) + '</small>' : "");
+  $("sub").textContent = L.sub;
+  if(!isReady(id)){ $("tabs").innerHTML = ""; $("main").innerHTML = '<p class="hint">Bài này đang được dựng, sắp mở!</p>'; return; }
+  if(L.kind === "on"){ $("tabs").innerHTML = ""; if(ON_FROM && ON_FROM !== id){} viewOn(L); return; }
+  const T = tabsFor(L); TAB = T.some(t => t[0] === TABQ()) ? TABQ() : "truyen";
+  $("tabs").innerHTML = T.map(t => '<button class="tab" role="tab" type="button" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '">' + esc(t[1]) + '</button>').join("") +
+    (ON_FROM ? '<button class="tab" type="button" id="backOn">← Về ôn</button>' : "");
+  $("tabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => open(id, b.dataset.t));
+  const bo = $("backOn"); if(bo) bo.onclick = () => { const f = ON_FROM; ON_FROM = ""; open(f, ""); };
+  BK.auto = "";
+  if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDub(L, 0); else if(TAB === "phieu") viewWs(L); else viewBook(L, 0);
+}
+function open(id, tab){ stopAll(); setHash(id, tab); render(); window.scrollTo(0, 0); }
+addEventListener("hashchange", render);
+addEventListener("keydown", e => { if(!LS || TAB !== "truyen" || LS.kind === "on") return; if(e.key === "ArrowRight") $("bNext") && $("bNext").click(); if(e.key === "ArrowLeft") $("bPrev") && !$("bPrev").disabled && $("bPrev").click(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden) stopAll(); });
+render();
+})();
+</script>
+</body>
+</html>
