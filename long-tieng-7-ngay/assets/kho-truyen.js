@@ -19,7 +19,7 @@
     {id: "bat", ten: "Bat and Friends", zh: "小蝙蝠和朋友们", sub: "Little Fox · Level 1", so: "72 bài", n: 72, img: "kho/bat.webp", cc: "#7d4fd0"},
     {id: "car", ten: "Car School", zh: "汽车学校", sub: "Little Fox · Level 1", so: "72 bài", n: 72, img: "kho/car.webp", cc: "#d63c65"},
     {id: "where", ten: "Where Am I", zh: "我在哪里？", sub: "Little Fox · Level 1", so: "20 bài", n: 20, img: "kho/where.webp", cc: "#e07aa0"},
-    {id: "rainbow", ten: "Rainbow Dragon", sub: "WAWAYAYA · Level 1", so: "75 bài · 15 chủ đề", n: 75, img: "kho/rainbow.webp", cc: "#d63c65"},
+    {id: "rainbow", ten: "Rainbow Dragon", sub: "WAWAYAYA · Level 1", so: "75 bài", n: 75, img: "kho/rainbow.webp", cc: "#d63c65"},
     {id: "single-1", ten: "Single Stories", sub: "Little Fox · Level 1", so: "71 bài", n: 71, img: "kho/single-1.webp", cc: "#3fae6a"},
     {id: "single-2", ten: "Single Stories", sub: "Little Fox · Level 2", so: "49 bài", n: 49, img: "kho/single-2.webp", cc: "#e07aa0"},
     {id: "single-3", ten: "Single Stories", sub: "Little Fox · Level 3", so: "25 bài", n: 25, img: "kho/single-3.webp", cc: "#3fae6a"},
