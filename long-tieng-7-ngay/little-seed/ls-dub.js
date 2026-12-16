@@ -411,6 +411,8 @@
   /* bị ngắt giữa chừng (chuyển ứng dụng, cuộc gọi, camera bị ứng dụng khác lấy): dừng, giữ phần đã quay, không cộng sao */
   function interrupt(why) {
     if (!S || S.mode === "idle") return; var m = S.mode; S.mode = "idle"; S.gen++; stopGuide(); bgmStop(true); var d = document.getElementById("ldRecDot"); if (d) d.remove(); setBusy(false); wlOff();
+    /* về trang đầu: khung truyện không kẹt ở trang đang dở, bản chép lời hết dòng mờ */
+    S.cur = { i: 0, j: -1 }; S.trKey = ""; trSet();
     if (m === "rec" && S.rec && S.rec.state !== "inactive") { S.recWarn = why; try { S.rec.stop(); } catch (e) { S.rec = null; stopCam(); msg(why, true); } } else { halt(); msg(why, true); }
   }
   function stopCam() {
@@ -422,7 +424,7 @@
   function halt() {
     if (!S) return; S.gen++; stopGuide(); bgmStop(true);
     if (S.rec && S.rec.state !== "inactive") { S.rec.onstop = null; try { S.rec.stop(); } catch (e) {} } S.rec = null;
-    stopCam(); S.mode = "idle"; var d = document.getElementById("ldRecDot"); if (d) d.remove(); if (HOST) setBusy(false); wlOff(); S.recWarn = ""; S.trKey = ""; if (HOST) trSet();
+    stopCam(); S.mode = "idle"; var d = document.getElementById("ldRecDot"); if (d) d.remove(); if (HOST) setBusy(false); wlOff(); S.recWarn = ""; S.cur = { i: 0, j: -1 }; S.trKey = ""; if (HOST) trSet();
   }
   function onHide() { if (document.hidden && S && S.mode !== "idle") interrupt("Con vừa chuyển sang ứng dụng khác nên mình dừng quay. Con quay lại từ đầu nhé."); }
 
