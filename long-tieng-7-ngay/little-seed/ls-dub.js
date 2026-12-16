@@ -186,8 +186,13 @@
 
   /* ---------- bản chép lời bên cạnh: dòng đang đọc sáng dần như karaoke (DOM, không lọt vào video) ---------- */
   function rubyHTML(txt, py) {
-    var r = ruby(txt, py);
-    return r.u.map(function (p) { return /[。，！？、.,!?\s]/.test(p[0]) ? '<span class="rb k"><i></i><b>' + esc(p[0]) + '</b></span>' : '<span class="rb k"><i>' + esc(p[1]) + '</i><b>' + esc(p[0]) + '</b></span>'; }).join("");
+    var r = ruby(txt, py), g = [];
+    /* dấu câu đi liền chữ đứng trước (nhóm .rw không xuống dòng), để "！" không rớt xuống một dòng riêng */
+    r.u.forEach(function (p) {
+      var pu = /[。，！？、.,!?\s]/.test(p[0]), h = '<span class="rb k"><i>' + (pu ? "" : esc(p[1])) + '</i><b>' + esc(p[0]) + '</b></span>';
+      if (pu && g.length) g[g.length - 1] += h; else g.push(h);
+    });
+    return g.map(function (h) { return '<span class="rw">' + h + "</span>"; }).join("");
   }
   function trBuild() {
     var ol = $("#ldTrl"), h = "", lg = "", names = { story: "Truyện", card: "Từ · Cụm từ", sent: "Câu" };

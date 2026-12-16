@@ -35,8 +35,8 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .big-play:hover span{transform:scale(1.06)}
 .big-play svg{width:52px;height:52px;fill:var(--ink)}
 .cd{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:150px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.25);background:rgba(31,45,69,.25);pointer-events:none}
-.rec-dot{position:absolute;bottom:34px;left:12px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--bad);color:#fff;font-weight:800;font-size:14px}
-.rec-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+.rec-dot{position:absolute;bottom:34px;bottom:clamp(12px,4.3%,34px);left:12px;left:clamp(6px,2.7%,12px);display:flex;align-items:center;gap:.57em;padding:.43em .86em;border-radius:999px;background:var(--bad);color:#fff;font-weight:800;font-size:14px;font-size:clamp(9px,1.45svh,14px)}
+.rec-dot::before{content:"";width:.71em;height:.71em;border-radius:50%;background:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .side{display:flex;flex-direction:column;gap:14px}
 .ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -63,10 +63,11 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .tr-l li.now .t-en:not(.on),.tr-l li.now .t-zh:not(.on){opacity:.4}
 .tg{position:absolute;top:-11px;left:12px;font-family:var(--f-display);font-weight:800;font-size:13px;line-height:1;letter-spacing:.3px;padding:4px 10px;border-radius:999px;color:#fff;white-space:nowrap}
 .tg.t-en2{background:var(--boy)}.tg.t-zh2{background:var(--girl)}
-.t-line{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:14px;row-gap:2px;min-height:44px}
-.t-en{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.15;color:var(--boy);border-radius:10px;padding:0 6px;margin-inline:-6px}
-.t-zh{display:inline-flex;flex-wrap:wrap;font-family:var(--f-zh);font-size:28px;line-height:1;color:var(--girl);border-radius:10px;padding:0 6px;margin-inline:-6px}
-.t-zh .rb{line-height:1}.t-zh .rb i{font-size:14px;min-height:0;line-height:1.1;margin-bottom:1px}
+.t-line{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:14px;row-gap:8px;min-height:44px}
+.t-en{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.15;color:var(--boy);border-radius:10px;padding:0 6px;margin-inline:-6px;overflow-wrap:anywhere}
+.t-zh{display:inline-flex;flex-wrap:wrap;row-gap:7px;font-family:var(--f-zh);font-size:28px;line-height:1;color:var(--girl);border-radius:10px;padding:0 6px;margin-inline:-6px}
+.t-zh .rb{line-height:1}.t-zh .rb i{font-size:14px;min-height:0;line-height:1.1;margin-bottom:2px}.t-zh .rb b{line-height:1.12}
+.rw{display:inline-flex;flex-wrap:nowrap;align-items:flex-end}
 .t-en.on{background:#DCE8FF}.t-zh.on{background:#FFDDEB}
 .t-en.on .k,.t-zh.on .k{color:#7D8BA6}.t-zh.on .k i{color:#7D8BA6}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
@@ -130,6 +131,37 @@ body.focus .ctrl{order:-3}
  input[type=range]:disabled::-webkit-slider-thumb{background:#9AA7BD}
 }
 .ld-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+/* ===== bản chép lời + camera: chia theo bề rộng THẬT của cột bên phải, không theo bề rộng màn hình =====
+   (16/12/2026: khung bài rộng tối đa 1000px nên cột phải chỉ ~490px; camera 300px bóp bản chép lời còn ~180px,
+   chữ xuống dòng chồng pinyin, dấu câu rớt dòng.) Trình duyệt cũ chưa có container query dùng khối @supports not ở dưới. */
+@supports (container-type:inline-size){
+ .side{container:side/inline-size}
+ .tr{container:tr/inline-size}
+ .t-en{font-size:clamp(19px,8.4cqw,26px)}
+ .t-zh{font-size:clamp(21px,9.4cqw,28px)}
+ .t-zh .rb i{font-size:clamp(11px,.5em,14px)}
+ @media(min-width:820px){
+  @container side (min-width:430px) and (max-width:619px){
+   .under.cam{grid-template-columns:minmax(0,1fr) clamp(150px,34cqw,200px)}
+   .under.cam .camframe{order:0;width:100%;margin:0}
+   body.focus .tr{max-height:max(240px,calc(100vh - 130px));max-height:max(240px,calc(100svh - 130px))}
+  }
+  @container side (min-width:620px){
+   .under.cam{grid-template-columns:minmax(0,1fr) 300px}
+   .under.cam .camframe{order:0;width:100%;margin:0}
+   body.focus .tr{max-height:max(240px,calc(100vh - 130px));max-height:max(240px,calc(100svh - 130px))}
+  }
+  @container side (max-width:429px){
+   .under.cam{grid-template-columns:minmax(0,1fr)}
+   .under.cam .camframe{order:-1;width:min(100%,200px);margin-inline:auto}
+   body.focus .tr{max-height:max(240px,calc(100vh - 470px));max-height:max(240px,calc(100svh - 470px))}
+  }
+ }
+}
+@supports not (container-type:inline-size){
+ @media(min-width:1100px){.under.cam{grid-template-columns:minmax(0,1fr) 170px}}
+}
 
 /* ===== từ đây: loa, quiz, nghe ngấm, hộp mở gói 49K (chép từ trang bài Seedling/Canopy) ===== */
 .x-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
