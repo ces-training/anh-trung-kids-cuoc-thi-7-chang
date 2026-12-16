@@ -168,6 +168,27 @@ img{-webkit-user-drag:none;user-select:none}
 .duong .go{justify-self:start;margin-top:2px;font-size:24px;padding:4px 14px 6px;background:var(--dc)}
 .d-little{--dc:#e9771a}.d-seedling{--dc:#2f8f3e}.d-canopy{--dc:#2b7fd0}
 .cg{--uc:#2f8f3e}
+/* màn chọn chương trình (sau khi chọn đường): chương trình đang mở là thẻ rộng, các bộ truyện chưa lên web là thẻ trưng bày có ổ khoá nhỏ */
+.pick{width:min(680px,100%);margin:0 auto;padding:22px 14px 40px;display:grid;gap:26px}
+.pick .lead{margin:0;text-align:center;color:#fff;font-size:24px;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.pick .sub{margin:0;text-align:center;color:#fff;font-size:22px;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
+@media (min-width:560px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kc{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border:0;cursor:pointer;color:var(--ink);font:inherit;background:#fff4d8}
+.kc:active{transform:translateY(3px)}
+.kc .cv{position:relative;height:130px;display:flex;align-items:center;justify-content:center;background:var(--cc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);overflow:hidden;padding:12px 10px 14px}
+.kc .cv img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
+.duong.kv{grid-template-columns:1fr;gap:10px;padding:12px 12px 14px}
+.duong.kv .pic{min-height:0;height:190px;flex-direction:row;align-items:center;justify-content:center;padding:14px 10px 18px}
+.duong.kv .pic img{height:auto;width:auto;max-width:100%;max-height:100%;object-fit:contain;filter:none;box-shadow:0 0 0 3px var(--ink),0 5px 0 3px rgba(46,34,56,.3)}
+.duong.kv .pic .bdg{position:absolute;left:8px;top:8px}
+.sh-h img.cvimg{height:auto;width:104px;max-height:90px;object-fit:contain;margin-top:-44px;filter:none;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
+.kc .lk{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;background:#fff4d8;box-shadow:0 0 0 2px var(--ink);font-size:18px;line-height:1}
+.kc .tx{display:grid;gap:4px;padding:8px 8px 10px;align-content:start;min-width:0}
+.kc .nm{font-size:22px;line-height:.98;overflow-wrap:anywhere}
+.kc .zh{font-size:20px;line-height:1}
+.kc .sb{font-size:18px;line-height:1;color:var(--mute)}
+.kc .chip{justify-self:start;font-size:17px;line-height:1.1;background:#e7e1d6;color:#7b6a70}
 .stop.soon .tag{background:#e7e1d6;color:#8f877d}
 .choosing #lcMusicBtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -190,6 +211,7 @@ img{-webkit-user-drag:none;user-select:none}
 <div class="tmode" id="tmode" hidden>Chế độ giáo viên: mọi ngày đều mở · <a href="./">Tắt</a></div>
 
 <main class="choose" id="choose" hidden aria-label="Chọn lộ trình của con"></main>
+<main class="pick" id="pick" hidden aria-label="Chọn chương trình lồng tiếng"></main>
 <main class="map" id="map" aria-label="Bản đồ các bài lồng tiếng"></main>
 <p class="foot">CES · Lồng tiếng Anh – Trung · <a href="../tien-do/">Tiến độ của bé</a></p>
 
@@ -212,6 +234,7 @@ img{-webkit-user-drag:none;user-select:none}
 
 <script src="../assets/lich.js"></script>
 <script src="../assets/lo-trinh.js"></script>
+<script src="../assets/kho-truyen.js?v=5"></script>
 <script src="../nong-trai/data.js"></script>
 <script src="../nong-trai/farm-core.js"></script>
 <script>
@@ -223,6 +246,9 @@ const A = window.FARM_ATLAS, $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search), MODE = Q.get("lt") || "";
 const LT = window.LOTRINH || [], TRK = LT.find(t => t.id === MODE) || null, BUILT = new Set(window.LT_BUILT || []);
 const CHOOSE = !TRK && MODE !== "cu";
+/* Sau khi chọn đường (?lt=little) là màn CHỌN CHƯƠNG TRÌNH (danh sách ở assets/kho-truyen.js); bấm chương trình đang mở thì vào bản đồ (?lt=little&ct=ces). Link cũ có #bài (mở thẳng một bài) vẫn vào bản đồ. */
+const KHO = (window.KHO_TRUYEN || {})[MODE] || [], CT = Q.get("ct") || "";
+const PICK = !!TRK && KHO.length > 1 && !CT && !location.hash;
 const dItem = x => ({n: x.n, tag: x.tag, title: x.mt || x.title, topic: x.topic, lvl: x.lvl, kind: x.kind, stage: x.stage});
 const isSoon = d => d.kind === "on" ? !d.ready : !BUILT.has(d.n);
 /* Bài của đường Little Seed (it.ls = d<ngày web lớp offline> | bb<unit> | rd<unit> | on<k>) mở khi nằm trong LS_READY. Các đường mở theo chặng: it.soon = chưa tới chặng. */
@@ -405,6 +431,44 @@ function initChoose(){
   if(me){ FarmCore.on(() => {}); FarmCore.sync(); }
 }
 
+/* ---------- màn chọn chương trình ---------- */
+function openLock(k){
+  const sh = $("sheet");
+  sh.innerHTML = '<div class="sh-h"><img class="cvimg" src="../assets/' + k.img + '" alt=""><div><span class="chip">🔒 ĐANG KHOÁ</span><h3>' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + '<small>' + esc(k.sub) + '</small></h3><p>Chương trình này đang khoá. Ba mẹ liên hệ CES để được mở cho con nhé.</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div>' +
+    '<div class="items"><a class="btn item" href="https://zalo.me/0974840845" target="_blank" rel="noopener" style="background:#0068FF"><span class="t">Nhắn Zalo CES<small>0974.840.845</small></span><span class="st">▶</span></a></div>';
+  sh.onclick = e => { if(e.target.closest("[data-x]")) closeSheet(); };
+  $("ov").hidden = false;
+}
+function initPick(){
+  document.body.classList.add("choosing"); $("map").hidden = true; $("dock").hidden = true; document.querySelector(".foot").hidden = true;
+  $("hdTitle").textContent = TRK.ten.toUpperCase(); $("barTxt").textContent = "Chọn chương trình"; $("barFill").style.width = "0";
+  $("backLink").href = "./" + (PREV ? "?xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về màn chọn lộ trình");
+  const qs = PREV ? "&xemtruoc=1" : "", box = $("pick"), ops = KHO.filter(k => k.mo), others = KHO.filter(k => !k.mo);
+  const draw = () => {
+    let h = '<p class="lead">Chọn chương trình con muốn lồng tiếng.</p>';
+    ops.forEach(k => {
+      const s = stat(TRK), pc = s.ok ? Math.round(s.done / s.ok * 100) : 0;
+      h += '<a class="duong kv pxf d-' + TRK.id + '" href="?lt=' + TRK.id + '&ct=' + k.id + qs + '"><div class="pic"><img src="../assets/' + k.img + '" alt=""><span class="chip gy bdg">Đang mở</span></div><div class="tx"><span class="nm">' + esc(k.ten.toUpperCase()) + '</span><span class="who">' + esc(k.sub) + '</span><span class="ds">' + esc(TRK.doiTuong) + '</span><span class="chips">' +
+        (s.ok ? '<span class="chip">' + s.done + '/' + s.ok + ' bài đã học</span>' : '') + '</span>' +
+        (s.ok ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '') +
+        '<span class="btn go">' + (s.done ? '▶ HỌC TIẾP' : '▶ VÀO HỌC') + '</span></div></a>';
+    });
+    if(others.length){
+      h += '<p class="sub">Sắp mở thêm</p><div class="kgrid">';
+      others.forEach((k, i) => {
+        h += '<button class="kc pxf" type="button" data-k="' + i + '" aria-label="' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + ' · ' + esc(k.sub) + ' · đang khoá"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt=""><span class="lk" aria-hidden="true">' + (icon("locked", 24, 1.1) || "🔒") + '</span></span><span class="tx"><span class="nm">' + esc(k.ten) + '</span>' + (k.zh ? '<span class="zh">' + esc(k.zh) + '</span>' : '') + '<span class="sb">' + esc(k.sub) + '</span>' + (k.so ? '<span class="chip">' + esc(k.so) + '</span>' : '') + '</span></button>';
+      });
+      h += '</div>';
+    }
+    box.innerHTML = h; box.hidden = false;
+  };
+  box.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) openLock(others[+b.dataset.k]); });
+  draw();
+  try{ $("farmBtn").innerHTML = ""; }catch(e){}
+  loadSheet(24).then(() => { $("farmBtn").innerHTML = icon("sunflower", 24, 1.5); draw(); });
+  if(me){ FarmCore.on(() => {}); FarmCore.sync(); }
+}
+
 let S = null;
 function paint(){
   S = status();
@@ -521,7 +585,9 @@ function scrollToCur(smooth){
 $("goNow").addEventListener("click", () => { scrollToCur(true); setTimeout(() => openDay(S.cur), 450); });
 
 if(CHOOSE){ initChoose(); return; }
-$("backLink").href = "./" + (PREV ? "?xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về màn chọn lộ trình");
+if(PICK){ initPick(); return; }
+if(TRK && KHO.length > 1){ $("backLink").href = "?lt=" + MODE + (PREV ? "&xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về danh sách chương trình"); }
+else{ $("backLink").href = "./" + (PREV ? "?xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về màn chọn lộ trình"); }
 $("hdTitle").textContent = TRK ? TRK.ten.toUpperCase() : "HÀNH TRÌNH";
 $("goTxt").textContent = "";
 build(); paint();
