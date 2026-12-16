@@ -17,7 +17,7 @@
      Cờ chỉ nhớ trong tab đang xem (sessionStorage), không lưu vào máy để không cản đăng ký thật sau này. */
   var PREVIEW = false;
   try {
-    if (/[?&]xemtruoc(=1)?(&|#|$)/.test(location.search)) { PREVIEW = true; try { sessionStorage.setItem("lt7-xt", "1"); } catch (e) {} }
+    if (window.LT_FORCE_PREVIEW || /[?&]xemtruoc(=1)?(&|#|$)/.test(location.search)) { PREVIEW = true; try { sessionStorage.setItem("lt7-xt", "1"); } catch (e) {} }
     else PREVIEW = sessionStorage.getItem("lt7-xt") === "1";
   } catch (e) { PREVIEW = /[?&]xemtruoc/.test(location.search); }
 

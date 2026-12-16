@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoạt động · Lồng tiếng Anh – Trung Kids</title>
+<meta name="description" content="Giới thiệu các hoạt động của web lồng tiếng Anh – Trung Kids (CES): làm theo thứ tự từ xem video, học từ, đọc, chơi đến tự lồng tiếng. Phần miễn phí và các hoạt động bổ trợ mở khoá bằng Gói học liệu 49K cho cả 100 bài học.">
+<meta name="theme-color" content="#E9F3FF">
+<link rel="icon" href="../assets/pixel/sun.png">
+<script>window.LT_FORCE_PREVIEW=1</script>
+<script src="../assets/lc-track.js" data-chip="off" data-login="off"></script>
+<script src="../assets/lich.js"></script>
+<script src="../demo-101/demo-101.js"></script>
+<script src="../assets/lc-music.js" data-side="right" data-top="2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+/* VOICE parents and children; same picture-book desk as the lesson pages
+   IDEA activity showcase: one hero card, then the steps of a study day in order; the 49K steps look like any other step and only open a buy dialog when tapped
+   PICTURE hero scene with the four CES kids, free cards numbered 1-6, a quieter shelf for the 49K pack
+   COLOUR sky ground, white paper, ink navy, green = free, orange = dubbing, one hue per extra step, gold = pack dialog
+   TYPE Baloo 2 + Nunito + Noto Sans SC
+   LAYOUT laptop: hero left, 3x2 free cards right, 5 extra cards below; phone: hero, 2-column cards */
+:root{color-scheme:light;--sky:#E9F3FF;--paper:#fff;--ink:#1F2D45;--muted:#5A6882;--line:#D5E2F3;--sun:#FFC83D;--boy:#2A78F0;--girl:#EE4E8A;
+ --good:#3BA776;--good-d:#23805A;--orange:#F28C1B;--orange-d:#C96F0B;--gold:#7A4F00;--gold-bg:#FFE9A8;--accent:#E4473B;
+ --f-display:"Baloo 2","Nunito",system-ui,sans-serif;--f-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;--f-zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+ --r-lg:28px;--r-md:18px;--r-sm:12px;--shadow:0 6px 0 rgba(31,45,69,.08),0 14px 30px rgba(31,45,69,.08);
+ /* cả trang vừa một màn hình: bề rộng thẻ (--cw) tính từ chiều cao còn lại */
+ --vh:100vh;--pad:12px;--gap:10px;--cols:4;--rows:3;--title-h:34px;--above:0px;--lc:16px;--lk:.30;
+ --cw-h:calc((var(--vh) - 2*var(--pad) - var(--title-h) - var(--above) - (var(--rows) - 1)*var(--gap) - var(--rows)*(var(--lc) + .7px)) / (var(--rows)*(.9143 + var(--lk))));
+ --cw-w:calc((min(100vw,1500px) - 32px - 20px - 250px - (var(--cols) - 1)*var(--gap)) / var(--cols));
+ --cw-min:92px;--cw:clamp(var(--cw-min),min(var(--cw-h),var(--cw-w)),240px);
+ --gw:calc(var(--cols)*var(--cw) + (var(--cols) - 1)*var(--gap))}
+@supports (height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--sky);color:var(--ink)}
+body{margin:0;font-family:var(--f-body);font-size:16px;line-height:1.5;overflow-x:clip;background-image:radial-gradient(circle at 1px 1px,rgba(42,120,240,.10) 1.5px,transparent 0);background-size:26px 26px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1}
+p{margin:0}
+a{color:inherit}
+img{display:block;max-width:100%}
+svg.i{width:1em;height:1em;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--boy);outline-offset:3px}
+.wrap{max-width:1500px;min-height:var(--vh);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--pad);display:flex;flex-direction:column;justify-content:center}
+
+/* ---------- bố cục chính ---------- */
+.board{display:flex;gap:20px;justify-content:center;align-items:stretch}
+.board>section{flex:none;width:var(--gw)}
+.sec-title{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;height:calc(var(--title-h) - 8px);overflow:hidden}
+.sec-title h2{font-size:22px;font-weight:800;line-height:1.1;white-space:nowrap}
+.sec-title span{flex:1;min-width:0;font-weight:700;color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- thẻ lớn ---------- */
+.hero{flex:1 1 250px;max-width:440px;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.scene{position:relative;flex:1 1 0;min-height:110px;container-type:size;overflow:hidden;background:
+  radial-gradient(120% 46% at 50% 108%,#9ED66B 0 62%,transparent 63%),
+  radial-gradient(90% 34% at 8% 100%,#B8E48A 0 60%,transparent 61%),
+  linear-gradient(#BFE4FF,#E6F5FF 70%)}
+.scene .sun{position:absolute;left:12px;top:12px;width:54px;height:auto}
+.scene .logo{position:absolute;right:12px;top:12px;width:92px;height:auto;background:#fff;border-radius:12px;padding:5px 8px;box-shadow:0 3px 0 rgba(31,45,69,.1)}
+.kids{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;padding-inline:2%}
+.kids img{width:auto;height:min(60cqh,48cqw);filter:drop-shadow(0 3px 0 rgba(31,45,69,.12))}
+.kids img+img{margin-left:-2cqw}
+.say{position:absolute;background:#fff;border:3px solid var(--boy);border-radius:16px;padding:4px 12px;font-family:var(--f-display);font-weight:800;font-size:clamp(15px,5.2cqw,19px);line-height:1.2;box-shadow:0 3px 0 rgba(31,45,69,.1);z-index:2}
+.say::after{content:"";position:absolute;bottom:-11px;left:26px;width:14px;height:14px;background:#fff;border-right:3px solid var(--boy);border-bottom:3px solid var(--boy);transform:rotate(45deg) skew(8deg,8deg)}
+.say{max-width:78%}
+.say.en{left:8%;top:24%;color:var(--boy)}
+.say.zh{right:8%;top:31%;border-color:var(--girl);color:var(--girl);font-family:var(--f-zh);font-weight:700}
+.say.zh::after{border-color:var(--girl);left:auto;right:26px}
+.hero-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.chip{align-self:flex-start;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:800;font-size:14px;line-height:1;padding:8px 14px;border-radius:999px}
+.hero h1{font-size:clamp(28px,3.4vw,36px);font-weight:800}
+.hero .nb{white-space:nowrap}
+.hero h1.long{font-size:clamp(23px,2.7vw,30px)}
+.hero .lead{color:var(--muted);font-weight:700;font-size:15.5px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1;text-decoration:none;padding:14px 22px;border-radius:999px;color:#fff;background:var(--good);box-shadow:0 5px 0 var(--good-d);transition:transform .12s,box-shadow .12s}
+.btn{white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--good-d)}
+.hero .btn{font-size:18px;padding:13px 18px}
+.btn.sun{background:var(--sun);color:#5A3B00;box-shadow:0 5px 0 #D9A21A}
+.btn.sun:active{box-shadow:0 2px 0 #D9A21A}
+.note{background:#FFF3D6;border-radius:var(--r-md);padding:12px 14px;font-size:14.5px;font-weight:700;color:#5B4A22}
+.note b{color:var(--ink)}
+
+/* ---------- thẻ hoạt động ---------- */
+.free{--cr:clamp(14px,calc(var(--cw)*.13),26px);display:grid;grid-template-columns:repeat(var(--cols),var(--cw));gap:var(--gap)}
+.card{--c:var(--good);--cd:var(--good-d);position:relative;display:flex;flex-direction:column;background:var(--c);border:4px solid var(--c);border-radius:var(--cr);box-shadow:var(--shadow);overflow:hidden}
+.card.main{--c:var(--orange);--cd:var(--orange-d)}
+.art{position:relative;aspect-ratio:420/384;overflow:hidden;container-type:inline-size;border-radius:calc(var(--cr) - 4px) calc(var(--cr) - 4px) 0 0;background:#DDEBFF}
+.art>img.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lab{padding:5px 9px 6px;color:#fff;flex:1;min-height:calc(var(--lc) + var(--cw)*var(--lk));display:flex;flex-direction:column;justify-content:center}
+.lab small{display:block;font-weight:800;font-size:clamp(8.5px,calc(var(--cw)*.068),13px);line-height:1.2;opacity:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab h3{font-size:clamp(9.5px,calc(var(--cw)*.105),21px);font-weight:800;line-height:1.05;margin-top:2px}
+/* câu mô tả ngắn vẫn có cho người đọc bằng máy đọc màn hình, không chiếm chỗ trên thẻ */
+.lab p{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bdg{position:absolute;top:calc(var(--cw)*.04 + 2px);right:calc(var(--cw)*.04 + 2px);max-width:calc(100% - 10px);z-index:4;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:4px;background:#fff;color:var(--cd);font-family:var(--f-display);font-weight:800;font-size:clamp(8.5px,calc(var(--cw)*.085),15px);line-height:1.05;padding:.42em .7em;border-radius:999px;box-shadow:0 3px 0 rgba(31,45,69,.14)}
+.bdg.warm{background:var(--gold-bg);color:var(--gold)}
+.no{display:none}
+.ribbon{position:absolute;top:10px;left:10px;z-index:4;background:var(--sun);color:#5A3B00;font-family:var(--f-display);font-weight:800;font-size:13px;line-height:1;padding:7px 11px;border-radius:999px;box-shadow:0 3px 0 rgba(31,45,69,.14)}
+
+/* subtitle chip dùng chung (Đọc Anh / Đọc Trung / Lồng tiếng) */
+.sub{position:absolute;left:7%;right:7%;bottom:8%;z-index:3;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--boy);border-radius:14px;padding:6px 10px;font-family:var(--f-display);font-weight:800;font-size:clamp(7.5px,5.6cqw,21px);line-height:1.15;color:var(--ink);box-shadow:0 3px 0 rgba(31,45,69,.12)}
+.sub{overflow:hidden}
+.sub>span:not(.tag){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sub .tag{font-size:.62em;line-height:1;padding:4px 7px;border-radius:7px;background:var(--boy);color:#fff}
+@container (max-width:240px){.sub{gap:6px;padding:5px 8px}.sub svg.i{display:none}}
+@container (max-width:150px){.sub{border-width:2px;border-radius:9px;padding:3px 6px;gap:4px}.a-vocab .word i{display:none}}
+.sub svg.i{margin-left:auto;color:var(--boy);font-size:1.1em}
+.sub.zh{border-color:var(--girl);font-family:var(--f-zh);font-weight:700}
+.sub.zh .tag{background:var(--girl);font-family:var(--f-zh)}
+.sub.zh svg.i{color:var(--girl)}
+.sub ruby{ruby-position:over;color:var(--girl);margin-right:.04em}
+.sub rt{font-family:var(--f-body);font-weight:800;font-size:.5em;color:var(--ink);opacity:.8}
+
+/* 1 · video */
+.a-video{background:linear-gradient(#A9DBFF,#E4F5FF)}
+.a-video .phone{position:absolute;left:50%;top:8%;width:42%;transform:translateX(-50%) rotate(-4deg);border-radius:14px;border:3px solid #fff;overflow:hidden;box-shadow:0 8px 18px rgba(31,45,69,.22);background:#fff}
+.a-video .phone img{width:100%;height:auto}
+.a-video .play{position:absolute;left:50%;top:42%;width:26%;aspect-ratio:1;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);display:grid;place-items:center;box-shadow:0 4px 0 #A92B22,0 8px 16px rgba(0,0,0,.25);z-index:2}
+.a-video .play::before{content:"";border-left:.95cqw solid transparent;margin-left:2.2cqw;border-left:5cqw solid #fff;border-top:3.2cqw solid transparent;border-bottom:3.2cqw solid transparent}
+.a-video .bubble{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;background:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:clamp(7.5px,4.3cqw,16px);white-space:nowrap;box-shadow:0 3px 0 rgba(31,45,69,.12)}
+
+/* 2 · từ vựng */
+.a-vocab{background:linear-gradient(#FFE9A8,#FFF6D8)}
+.a-vocab .tile{position:absolute;width:45%;aspect-ratio:420/384;border-radius:12px;border:3px solid #fff;overflow:hidden;box-shadow:0 6px 14px rgba(31,45,69,.2);background:#fff}
+.a-vocab .tile img{width:100%;height:100%;object-fit:cover}
+.a-vocab .t1{left:5%;top:11%;transform:rotate(-9deg)}
+.a-vocab .t3{right:5%;top:11%;transform:rotate(9deg)}
+.a-vocab .t2{left:27.5%;top:23%;z-index:2}
+.a-vocab .word{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;display:flex;align-items:baseline;gap:7px;background:#fff;border-radius:999px;padding:5px 14px;font-family:var(--f-display);font-weight:800;font-size:clamp(8px,5.4cqw,20px);white-space:nowrap;box-shadow:0 3px 0 rgba(31,45,69,.14)}
+.a-vocab .word b{color:var(--boy)}
+.a-vocab .word span{color:var(--girl);font-family:var(--f-zh);font-weight:700}
+.a-vocab .word i{font-style:normal;font-size:.75em;color:var(--muted)}
+
+/* 5 · đua vịt */
+.a-duck img{position:absolute}
+.a-duck .duck{left:6%;bottom:6%;width:44%;height:auto;animation:bob 2.4s ease-in-out infinite}
+.a-duck .rock{right:6%;bottom:8%;width:27%;height:auto}
+@keyframes bob{50%{transform:translateY(-6px)}}
+
+/* 6 · lồng tiếng */
+.a-dub{background:linear-gradient(135deg,#FFD9A0,#FFB8CC)}
+.a-dub .cam{position:absolute;left:50%;top:9%;width:38%;aspect-ratio:3/4;transform:translateX(-50%);border-radius:16px;border:4px solid var(--sun);overflow:hidden;background:linear-gradient(#CFE8FF,#E8F6FF);box-shadow:0 8px 18px rgba(31,45,69,.25);z-index:2}
+.a-dub .cam img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.a-dub .rec{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;background:rgba(31,45,69,.78);color:#fff;font-size:clamp(6.5px,3cqw,12px);font-weight:800;line-height:1;padding:4px 7px;border-radius:999px}
+.a-dub .rec::before{content:"";width:.7em;height:.7em;border-radius:50%;background:#FF4D4D;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.a-dub .side{position:absolute;bottom:0;height:auto;z-index:1}
+.a-dub .s-l{left:4%;width:23%}
+.a-dub .s-r{right:4%;width:23%}
+.a-dub .mic{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:3;width:13%;aspect-ratio:1;border-radius:50%;background:var(--sun);color:#5A3B00;display:grid;place-items:center;font-size:clamp(8px,5.4cqw,22px);box-shadow:0 3px 0 #D9A21A}
+
+/* ---------- thẻ bấm được (bước 7 → 10, Zoom): bấm mới hiện hộp thoại mua ---------- */
+.card:has(.hit),.card:has(.go[href]){transition:transform .15s}
+.card:has(.hit):hover,.card:has(.go[href]):hover{transform:translateY(-3px)}
+.card.wide{grid-column:span 2;flex-direction:row}
+.card.wide .art{flex:0 0 46%;aspect-ratio:auto;align-self:stretch;border-radius:calc(var(--cr) - 4px) 0 0 calc(var(--cr) - 4px)}
+.card.wide .lab{padding:8px 14px}
+.c1{--c:#5B6EE0;--cd:#3F4FB8}.c2{--c:#E0567E;--cd:#B83A60}.c3{--c:#2F8FCB;--cd:#1F6C9E}.c4{--c:#12A19A;--cd:#0C7A74}.c5{--c:#8A4FD0;--cd:#6A34A9}
+.hit,.go{all:unset;font:inherit;color:inherit}
+.hit,.go[href]{cursor:pointer}
+.hit::after,.go[href]::after{content:"";position:absolute;inset:0;z-index:6}
+.card:has(.hit:focus-visible),.card:has(.go:focus-visible){outline:3px solid var(--boy);outline-offset:3px}
+
+/* hộp thoại mời mua */
+button{font:inherit;color:inherit;cursor:pointer}
+body:has(dialog[open]){overflow:hidden}
+dialog#pk{border:0;padding:0;border-radius:var(--r-lg);width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(31,45,69,.35)}
+dialog#pk::backdrop{background:rgba(31,45,69,.55)}
+.pk-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#EEF3FB;font-size:24px;line-height:1}
+.pk-body{padding:26px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.pk-chip{align-self:flex-start;background:var(--gold-bg);color:var(--gold);font-family:var(--f-display);font-weight:800;font-size:14px;line-height:1;padding:7px 12px;border-radius:999px}
+#pk-t{font-size:30px;font-weight:800;padding-right:34px}
+.pk-note{font-weight:700;color:var(--muted)}
+.pk-list{list-style:none;margin:2px 0;padding:12px 14px;background:#F4F8FE;border-radius:var(--r-md);display:grid;gap:6px;font-weight:700;font-size:15px}
+.pk-list li{display:flex;gap:9px;align-items:center;padding:3px 6px;border-radius:10px;margin-inline:-6px}
+.pk-list li::before{content:"✓";width:22px;height:22px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.pk-list li.on{background:var(--gold-bg);font-weight:800}
+.pk-price{font-weight:700;font-size:15px;color:var(--muted)}
+.pk-price b{color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 #CBD8EC;border:2px solid #CBD8EC}
+.btn.ghost:active{box-shadow:0 2px 0 #CBD8EC}
+.a-tug img{position:absolute;bottom:0;height:auto}
+.a-tug .kid{left:3%;width:42%}
+.a-tug .mon{right:2%;width:46%}
+.a-quiz{background:linear-gradient(#FFF3C4,#FFFAE6)}
+.a-quiz .opts{position:absolute;left:7%;top:12%;width:55%;display:flex;flex-direction:column;gap:7%;z-index:2}
+.a-quiz .opt{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid #E6DAB0;border-radius:12px;padding:3px 8px;font-family:var(--f-display);font-weight:800;font-size:clamp(7.5px,4.4cqw,17px);line-height:1.2}
+.a-quiz .opt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a-quiz .opt i{width:1.5em;height:1.5em;border-radius:50%;background:#EDE3BE;display:grid;place-items:center;font-style:normal;font-size:.85em}
+.a-quiz .opt.ok{border-color:var(--good);color:var(--good-d)}
+.a-quiz .opt.ok i{background:var(--good);color:#fff}
+.a-quiz img.leo{position:absolute;right:3%;bottom:0;width:30%;height:auto}
+.a-audio{background:linear-gradient(#D8ECFF,#EEF7FF)}
+.a-audio .ring{position:absolute;left:6%;top:12%;width:50%;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--boy);display:grid;place-items:center;font-size:clamp(16px,17cqw,70px);box-shadow:0 6px 0 #BCD6F2;z-index:2}
+.a-audio .bars{position:absolute;left:8%;bottom:9%;display:flex;align-items:flex-end;gap:5px;height:22%;z-index:2}
+.a-audio .bars i{display:block;width:7px;border-radius:4px;background:var(--boy);opacity:.75;animation:eq 1.1s ease-in-out infinite}
+.a-audio .bars i:nth-child(1){height:40%}.a-audio .bars i:nth-child(2){height:85%;animation-delay:.15s}.a-audio .bars i:nth-child(3){height:55%;animation-delay:.3s}.a-audio .bars i:nth-child(4){height:100%;animation-delay:.45s}.a-audio .bars i:nth-child(5){height:60%;animation-delay:.6s}.a-audio .bars i:nth-child(6){height:35%;animation-delay:.75s}
+@keyframes eq{50%{transform:scaleY(.45)}}
+.a-audio img.dog{position:absolute;right:4%;bottom:5%;width:36%;height:auto}
+.a-sheet{background:linear-gradient(#FFF1D6,#FFF8E8)}
+.a-sheet .pg{position:absolute;width:44%;height:auto;border:2px solid #E7DBBE;border-radius:6px;background:#fff;box-shadow:0 8px 16px rgba(31,45,69,.2)}
+.a-sheet .p2{left:14%;top:10%;transform:rotate(-7deg)}
+.a-sheet .p1{left:38%;top:7%;transform:rotate(5deg);z-index:2}
+.a-sheet .pdf{position:absolute;left:10%;bottom:8%;z-index:3;background:var(--accent);color:#fff;font-family:var(--f-display);font-weight:800;font-size:clamp(7px,4cqw,15px);line-height:1;padding:5px 10px;border-radius:8px}
+.a-zoom{background:linear-gradient(#E6DDFF,#F5F0FF)}
+.a-zoom .win{position:absolute;left:7%;top:13%;width:60%;height:70%;border-radius:12px;overflow:hidden;background:#fff;border:3px solid #fff;box-shadow:0 8px 16px rgba(31,45,69,.2);z-index:2}
+.a-zoom .win::before{content:"";position:absolute;left:0;right:0;top:0;height:14%;background:#EDEAFB;z-index:1}
+.a-zoom .win img{position:absolute;left:50%;top:14%;width:62%;height:auto;transform:translateX(-50%)}
+.a-zoom .win{background:linear-gradient(#FFF7E8,#FFE9D2)}
+.a-zoom .mini{position:absolute;right:6%;width:21%;aspect-ratio:1;border-radius:10px;overflow:hidden;border:3px solid #fff;box-shadow:0 5px 10px rgba(31,45,69,.18);z-index:2}
+.a-zoom .mini img{width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+.a-zoom .m1{top:13%;background:#FFE3E9}.a-zoom .m2{top:40%;background:#E3F3E8}.a-zoom .m3{top:67%;background:#E5EEFF}
+
+/* ---------- vừa một màn hình ---------- */
+/* Ngang (máy tính): thẻ lớn bên trái, lưới 4 cột x 3 hàng bên phải. Thấp quá thì ẩn bớt chữ phụ ở thẻ lớn. */
+@media(orientation:landscape) and (max-height:700px){.hero .note{display:none}}
+@media(orientation:landscape) and (max-height:600px){.hero .lead{display:none}}
+/* Dọc (điện thoại): thẻ lớn thu thành dải ngang phía trên; lưới 4 cột, màn hình rất cao thì 3 cột */
+@media(orientation:portrait){
+  :root{--pad:10px;--gap:8px;--title-h:28px;--hh:124px;--above:calc(var(--hh) + 8px);--lc:13px;--lk:.23;--cw-min:64px;
+    --cw-w:calc((100vw - 32px - (var(--cols) - 1)*var(--gap)) / var(--cols))}
+  .board{flex-direction:column;align-items:center;gap:8px}
+  .hero{flex:none;width:var(--gw);max-width:none;height:var(--hh);display:grid;grid-template-columns:38% minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-radius:var(--r-md)}
+  .hero .scene{min-height:0}
+  .scene .sun,.say{display:none}
+  .scene .logo{width:52px;left:6px;right:auto;top:6px;padding:3px 5px;border-radius:8px}
+  .kids .k2,.kids .k3{display:none}
+  .kids img{height:min(64cqh,100cqw)}
+  .hero-body{padding:8px 10px;gap:5px;justify-content:center}
+  .chip{font-size:10.5px;padding:5px 9px}
+  .hero h1{font-size:19px}
+  .hero h1.long{font-size:15px}
+  .hero .lead,.hero .note{display:none}
+  .btns{gap:6px;margin-top:0;flex-wrap:nowrap}
+  .hero .btn{font-size:14px;padding:8px 12px;box-shadow:0 3px 0 var(--good-d)}
+  .hero .btn.sun{box-shadow:0 3px 0 #D9A21A}
+  .btn .more{display:none}
+  .sec-title h2{font-size:17px}
+  .sec-title span{display:none}
+  .lab{padding:3px 4px 4px;text-align:center}
+  .a-quiz .opts{top:24%}
+  .lab small{display:none}
+  .no{display:grid;place-items:center;position:absolute;top:4px;left:4px;z-index:4;width:calc(var(--cw)*.17);min-width:15px;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--cd);font-family:var(--f-display);font-weight:800;font-size:clamp(9px,calc(var(--cw)*.105),15px);line-height:1;box-shadow:0 2px 0 rgba(31,45,69,.14)}
+}
+@media(orientation:portrait) and (max-aspect-ratio:56/100){:root{--cols:3;--rows:4}}
+@media(orientation:portrait) and (max-width:380px){.hero .btn{font-size:12.5px;padding:7px 9px}.btns{gap:5px}}
+@media(max-width:700px){
+  .btn{font-size:18px;padding:13px 18px}
+  #pk-t{font-size:26px}
+}
+/* thẻ rất hẹp (điện thoại nhỏ): bỏ bớt chi tiết trang trí trong tranh cho khỏi chật */
+@container (max-width:90px){
+  .sub .tag,.a-dub .rec,.a-quiz .opt i,.a-quiz .opt:nth-child(3){display:none}
+  .sub{padding:2px 5px}
+  .a-quiz .opts{top:32%;gap:4px}
+  .a-quiz .opt{border-width:2px;padding:1px 6px;border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6L7 10H3Zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-2Z"/></symbol>
+  <symbol id="i-head" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9Z"/></symbol>
+</svg>
+
+<main class="wrap">
+
+  <div class="board">
+    <!-- THẺ LỚN -->
+    <aside class="hero" aria-label="Giới thiệu web lồng tiếng">
+      <div class="scene">
+        <img class="sun" src="../assets/pixel/sun.png" alt="" width="54" height="54">
+        <img class="logo" src="../assets/pixel/ces-logo.webp" alt="CES – Giỏi tiếng Anh, siêu tiếng Trung">
+        <div class="say en" lang="en">I love dad!</div>
+        <div class="say zh" lang="zh-Hans">我爱爸爸！</div>
+        <div class="kids">
+          <img class="k1" src="../assets/nv/kids_bong_a.webp" alt="Bông" width="293" height="665">
+          <img class="k2" src="../assets/nv/kids_leo_a.webp" alt="Leo" width="303" height="657">
+          <img class="k3" src="../assets/nv/kids_anna_a.webp" alt="Anna" width="310" height="631">
+          <img class="k4" src="../assets/nv/kids_xiaomei_a.webp" alt="Xiaomei" width="314" height="631">
+        </div>
+      </div>
+      <div class="hero-body">
+        <span class="chip" id="h-chip">Học 1 được 2 · Anh – Trung</span>
+        <h1 id="h-title">Lồng tiếng <span class="nb">Anh – Trung Kids</span></h1>
+        <p class="lead" id="h-lead">Mỗi ngày 15 phút: xem video, học từ, đọc, chơi rồi tự lồng tiếng cùng các nhân vật.</p>
+        <div class="btns">
+          <a class="btn" id="b-main" href="../dang-ky/"><span>Đăng ký<span class="more"> tham gia</span></span></a>
+          <a class="btn sun" id="b-sub" href="../hoc/">Vào học</a>
+        </div>
+        <p class="note" id="h-note"><b>Mở ngày mới:</b> lồng tiếng xong ngày nào là mở ngày kế tiếp. Con làm lần lượt các bước bên cạnh.</p>
+      </div>
+    </aside>
+
+    <!-- CÁC HOẠT ĐỘNG THEO THỨ TỰ THAM GIA (một lưới chung) -->
+    <section aria-labelledby="h-free">
+      <div class="sec-title"><h2 id="h-free">Hoạt động của mỗi buổi học</h2><span id="h-sub">Học bước 1 đến 6, rồi làm thêm hoạt động bổ trợ</span></div>
+      <div class="free">
+
+        <article class="card">
+          <div class="art a-video">
+            <span class="no" aria-hidden="true">1</span>
+            <span class="bdg">+1★</span>
+            <div class="phone"><img id="a-vid" src="../video/ngay1.jpg" alt="" width="360" height="640" loading="lazy"></div>
+            <span class="play" aria-hidden="true"></span>
+            <span class="bubble" id="a-bub">Ngày 1 · Bố, mẹ</span>
+          </div>
+          <div class="lab"><small>Bước 1 · Xem</small><h3><a class="go" data-t="video">Video</a></h3><p>Hoạt hình Anh – Trung. Xem hết video được +1★.</p></div>
+        </article>
+
+        <article class="card">
+          <div class="art a-vocab">
+            <span class="no" aria-hidden="true">2</span>
+            <span class="bdg">Miễn phí</span>
+            <div class="tile t1"><img id="a-w1" src="../res/ngay1/w1.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="tile t3"><img id="a-w5" src="../res/ngay1/w5.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="tile t2"><img id="a-w3" src="../res/ngay1/w3.webp" alt="" width="420" height="384" loading="lazy"></div>
+            <div class="word" id="a-word"><b lang="en">love</b><span lang="zh-Hans">爱</span><i>ài</i></div>
+          </div>
+          <div class="lab"><small>Bước 2 · Học từ</small><h3><a class="go" data-t="words">Từ vựng</a></h3><p>Thẻ lật Anh – Trung, bấm loa nghe giọng thật.</p></div>
+        </article>
+
+        <article class="card">
+          <div class="art">
+            <span class="no" aria-hidden="true">3</span>
+            <span class="bdg">Miễn phí</span>
+            <img class="fill" id="a-en-img" src="../res/ngay1/s1.webp" alt="" width="420" height="384" loading="lazy">
+            <div class="sub" id="a-en"><span class="tag">EN</span><span lang="en" id="a-en-t">I love dad.</span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
+          </div>
+          <div class="lab"><small>Bước 3 · Đọc</small><h3><a class="go" data-t="en">Đọc tiếng Anh</a></h3><p>Nghe và đọc theo từng câu của video.</p></div>
+        </article>
+
+        <article class="card">
+          <div class="art">
+            <span class="no" aria-hidden="true">4</span>
+            <span class="bdg">Miễn phí</span>
+            <img class="fill" id="a-zh-img" src="../res/ngay1/s5.webp" alt="" width="420" height="384" loading="lazy">
+            <div class="sub zh" id="a-zh" lang="zh-Hans"><span class="tag">中文</span><span id="a-zh-t"><ruby>我<rt>wǒ</rt></ruby><ruby>爱<rt>ài</rt></ruby><ruby>妈<rt>mā</rt></ruby><ruby>妈<rt>ma</rt></ruby></span><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg></div>
+          </div>
+          <div class="lab"><small>Bước 4 · Đọc</small><h3><a class="go" data-t="zh">Đọc tiếng Trung</a></h3><p>Chữ Hán có pinyin, bấm loa nghe giọng thật.</p></div>
+        </article>
+
+        <article class="card">
+          <div class="art a-duck">
+            <span class="no" aria-hidden="true">5</span>
+            <span class="bdg warm">3 buổi đầu miễn phí</span>
+            <img class="fill" src="../assets/games/duck/river.jpg" alt="" width="880" height="552" loading="lazy">
+            <img class="rock" src="../assets/games/duck/rock.webp" alt="" width="258" height="260" loading="lazy">
+            <img class="duck" src="../assets/games/duck/cape-full.webp" alt="" width="332" height="360" loading="lazy">
+          </div>
+          <div class="lab"><small>Bước 5 · Chơi</small><h3><a class="go" data-t="games">Đua vịt</a></h3><p>Trả lời đúng để vịt nhảy qua đá.</p></div>
+        </article>
+
+        <article class="card main">
+          <div class="art a-dub">
+            <span class="no" aria-hidden="true">6</span>
+            <span class="bdg">+5★</span>
+            <img class="side s-l" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
+            <div class="cam"><img src="../assets/nv/kids_bong_a.webp" alt="" width="293" height="665" loading="lazy"><span class="rec">REC</span></div>
+            <img class="side s-r" src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy">
+            <span class="mic" aria-hidden="true"><svg class="i"><use href="#i-mic"/></svg></span>
+          </div>
+          <div class="lab"><small>Bước 6 · Nói</small><h3><a class="go" data-t="dub">Lồng tiếng</a></h3><p>Bật camera, nói theo video rồi xem lại, tải về. Xong là mở ngày kế.</p></div>
+        </article>
+
+
+        <!-- HOẠT ĐỘNG BỔ TRỢ (Gói 49K) + ZOOM: nằm chung lưới; bé chưa mua bấm vào mới hiện hộp thoại, bé đã mua đi thẳng vào bài -->
+
+        <article class="card c1">
+          <div class="art a-tug">
+            <span class="no" aria-hidden="true">+</span>
+            <img class="fill" src="../assets/games/tug/bg.jpg" alt="" width="960" height="408" loading="lazy">
+            <img class="kid" src="../assets/games/tug/kid.webp" alt="" width="301" height="317" loading="lazy">
+            <img class="mon" src="../assets/games/tug/monster.webp" alt="" width="396" height="416" loading="lazy">
+          </div>
+          <div class="lab"><small>Bổ trợ · Chơi</small><h3><button type="button" class="hit" data-t="games" data-pk="Game Kéo co" data-note="Con xem được trò chơi. Muốn chơi thì mở khoá gói cho cả 100 bài học nhé.">Game Kéo co</button></h3><p>Trả lời đúng để kéo quái vật ngã.</p></div>
+        </article>
+
+        <article class="card c2">
+          <div class="art a-quiz">
+            <span class="no" aria-hidden="true">+</span>
+            <div class="opts" aria-hidden="true">
+              <div class="opt"><i>A</i><span id="a-q1">love</span></div>
+              <div class="opt ok"><i>✓</i><span id="a-q2">dad</span></div>
+              <div class="opt"><i>C</i><span id="a-q3">mom</span></div>
+            </div>
+            <img class="leo" src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy">
+          </div>
+          <div class="lab"><small>Bổ trợ · Kiểm tra</small><h3><button type="button" class="hit" data-t="quiz" data-pk="Quiz" data-note="Con xem được các câu hỏi. Muốn chơi và tích +1★ mỗi câu đúng thì mở khoá gói cho cả 100 bài học.">Quiz</button></h3><p>Câu hỏi sau mỗi video, mỗi câu đúng được +1★.</p></div>
+        </article>
+
+        <article class="card c3">
+          <div class="art a-audio">
+            <span class="no" aria-hidden="true">+</span>
+            <div class="ring" aria-hidden="true"><svg class="i"><use href="#i-head"/></svg></div>
+            <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <img class="dog" src="../assets/nv/pets_cun_dung_a.webp" alt="" width="298" height="349" loading="lazy">
+          </div>
+          <div class="lab"><small>Bổ trợ · Nghe ngấm</small><h3><button type="button" class="hit" data-t="audio" data-pk="Audio nghe ngấm" data-note="Mỗi bài có một bản audio để con nghe lặp lại. Muốn nghe thì mở khoá gói cho cả 100 bài học.">Audio nghe ngấm</button></h3><p>Nghe lặp lại cả bài để ngấm dần.</p></div>
+        </article>
+
+        <!-- bản thử: bỏ phiếu bài tập -->
+
+        <article class="card c5 wide">
+          <div class="art a-zoom">
+            <div class="win"><img src="../assets/nv/huou_huou1_a.webp" alt="" width="283" height="617" loading="lazy"></div>
+            <div class="mini m1"><img src="../assets/nv/kids_bong_a.webp" alt="" width="293" height="665" loading="lazy"></div>
+            <div class="mini m2"><img src="../assets/nv/kids_leo_a.webp" alt="" width="303" height="657" loading="lazy"></div>
+            <div class="mini m3"><img src="../assets/nv/kids_xiaomei_a.webp" alt="" width="314" height="631" loading="lazy"></div>
+          </div>
+          <div class="lab"><small>Bổ trợ · Cùng cô</small><h3><button type="button" class="hit" data-pk="Buổi Zoom" data-note="Buổi Zoom ôn tập, luyện phát âm, tăng phản xạ cùng cô giáo Anh – Trung. Có trong gói mở khoá cho cả 100 bài học.">Buổi Zoom</button></h3><p>Ôn tập, luyện phát âm cùng cô giáo Anh – Trung.</p></div>
+        </article>
+
+      </div>
+    </section>
+  </div>
+
+</main>
+
+  <dialog id="pk" aria-labelledby="pk-t">
+    <button type="button" class="pk-x" data-close aria-label="Đóng">×</button>
+    <div class="pk-body">
+      <span class="pk-chip" id="pk-chip">Gói 49K · mở khoá cả 100 bài học</span>
+      <h2 id="pk-t"></h2>
+      <p class="pk-note" id="pk-note"></p>
+      <ul class="pk-list">
+        <li data-k="Game Kéo co">Game Kéo co</li>
+        <li data-k="Quiz">Quiz sau mỗi video</li>
+        <li data-k="Audio nghe ngấm">Audio nghe ngấm</li>
+        
+        <li data-k="Buổi Zoom">Buổi Zoom cuối chặng</li>
+        <li data-k="dua-vit">Game Đua vịt từ buổi 4</li>
+      </ul>
+      <p class="pk-price" id="pk-price"><b>Trả một lần 49.000đ</b>, mở khoá cho <b>cả 100 bài học</b>, không chỉ 1 buổi. Chưa tới 500đ mỗi bài.</p>
+      <div class="btns">
+        <a class="btn" id="pk-buy" href="../dang-ky/">Đăng ký để mua gói</a>
+        <button type="button" class="btn ghost" data-close>Để sau</button>
+      </div>
+    </div>
+  </dialog>
+
+<script>
+/* Hai cách mở trang này:
+   1. Không có ?ngay  → trang giới thiệu công khai (hình ngày 1), bấm thẻ bổ trợ để xem gói 49K.
+   2. ?ngay=N (từ bản đồ bấm Ngày N) → trang hoạt động của ngày N: hình và chữ lấy từ bài thật,
+      bước 1–6 và hoạt động bổ trợ đều mở thẳng vào bài (chưa có gói vẫn xem được, chơi hoặc tải thì trong bài mới mời mở khoá cho 100 bài học);
+      riêng Zoom chỉ có hộp thoại. */
+(function(){
+  var N=parseInt(new URLSearchParams(location.search).get('ngay'),10)||(window.LT_DEMO?101:0);
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var inFrame=false; try{inFrame=window.top!==window}catch(e){inFrame=true}
+  function paid(){try{return !!(window.LC&&LC.hasPkg&&LC.hasPkg())}catch(e){return false}}
+  var base=N?'../unit-'+N+'/long-tieng/':'';
+
+  /* ---------- hộp thoại mời mua ---------- */
+  var d=$('#pk'), t=$('#pk-t'), nt=$('#pk-note'), li=d.querySelectorAll('.pk-list li'), last=null;
+  function show(b){
+    var isPaid=paid(), tab=b.getAttribute('data-t');
+    t.textContent=b.getAttribute('data-pk'); nt.textContent=b.getAttribute('data-note'); last=b;
+    $('#pk-chip').textContent=isPaid?'Con đã có Gói học liệu 49K':'Gói 49K · mở khoá cả 100 bài học';
+    $('#pk-buy').hidden=isPaid; $('#pk-price').hidden=isPaid;
+    for(var i=0;i<li.length;i++) li[i].classList.toggle('on', li[i].getAttribute('data-k')===b.getAttribute('data-pk'));
+    if(d.showModal) d.showModal(); else d.setAttribute('open','');
+  }
+  function hide(){ if(d.close) d.close(); else d.removeAttribute('open'); }
+  $$('.hit').forEach(function(b){ b.addEventListener('click',function(e){
+    var tab=b.getAttribute('data-t');
+    if(N&&tab){ location.href=base+'#'+tab; return; }   /* trang của ngày: vào thẳng bài, ai cũng xem được; chơi/tải thì trong bài mới mời mở khoá */
+    show(b);
+  }); });
+  $$('[data-close]').forEach(function(x){ x.addEventListener('click',hide); });
+  d.addEventListener('click',function(e){ if(e.target===d) hide(); });
+  d.addEventListener('close',function(){ if(last) last.focus(); });
+
+  if(!N) return;
+
+  /* ---------- chế độ theo ngày ---------- */
+  var L=window.LICH||[], day=L[N-1];
+  if(!day||!day.ready){ location.replace('../hoc/'); return; }
+  if(day.kind==='on'){ location.replace(base+'#dub'); return; }   /* buổi ôn chỉ có phần lồng tiếng */
+  document.documentElement.setAttribute('data-ngay',N);
+  var name=day.mt||day.title;
+  document.title='Ngày '+N+' · Hoạt động · Lồng tiếng Anh – Trung Kids';
+  $$('.go').forEach(function(a){ a.href=base+'#'+a.getAttribute('data-t'); });
+
+  $('#h-chip').textContent='Ngày '+N+(day.lvl?' · Trình độ '+day.lvl:'');
+  var h1=$('#h-title'); h1.textContent=name; if(name.length>15) h1.className='long';
+  $('#h-lead').textContent='Chủ đề: '+day.topic+'. Làm lần lượt từ bước 1 đến bước 6, rồi làm thêm hoạt động bổ trợ.';
+  $('#h-note').innerHTML='<b>Mở ngày mới:</b> lồng tiếng xong Ngày '+N+' là mở Ngày '+(N+1)+'. Hoạt động bổ trợ làm sau khi học xong.';
+  var bm=$('#b-main'); bm.href=base+'#video'; bm.textContent='Học bước 1';
+  var bs=$('#b-sub'); if(inFrame) bs.hidden=true; else{ bs.href='../hoc/'; bs.textContent='‹ Bản đồ'; }
+  $('#h-free').textContent='Hoạt động của Ngày '+N;
+  $('#h-sub').textContent='Học bước 1 đến 6, rồi làm thêm hoạt động bổ trợ';
+
+  /* hình và chữ của ngày */
+  function MR(n){ return (window.LT_MEDIA&&LT_MEDIA(n))||'../'; }
+  function setImg(id,src){ var e=document.getElementById(id); if(e) e.src=src; }
+  function setTxt(id,tx){ var e=document.getElementById(id); if(e) e.textContent=tx; }
+  var thumb=MR(N)+'video/ngay'+N+'.jpg';
+  setImg('a-vid',thumb); setTxt('a-bub','Ngày '+N+' · '+name);
+
+  /* câu ngắn nhất, ưu tiên câu trọn (có dấu chấm cuối) và dài từ 3 chữ trở lên */
+  function shortest(arr,key){
+    var best=null, bs=1e9;
+    (arr||[]).forEach(function(x){
+      var v=String(x[key]||'').trim(); if(!v) return;
+      var whole=/[.!?。！？]$/.test(v), words=v.split(/\s+/).length;
+      var score=v.length+(whole?0:100)+(words<3&&/[a-z]/i.test(v)?100:0);
+      if(score<bs){ bs=score; best=x; }
+    });
+    return best;
+  }
+  function ruby(zh,py){
+    var ch=Array.from(String(zh).replace(/[。！？，、,.!?\s]/g,'')), sy=String(py||'').replace(/[。！？，、,.!?]/g,'').trim().split(/\s+/);
+    if(!py||ch.length!==sy.length) return null;
+    return ch.map(function(c,i){ var r=document.createElement('ruby'); r.appendChild(document.createTextNode(c)); var rt=document.createElement('rt'); rt.textContent=sy[i]; r.appendChild(rt); return r; });
+  }
+  function fill(D){
+    var B=MR(N);
+    if(!D){   /* chưa đọc được dữ liệu bài: dùng ảnh video, bỏ chữ của ngày 1 */
+      ['a-w1','a-w5','a-w3','a-en-img','a-zh-img','a-pg1','a-pg2'].forEach(function(id){ setImg(id,thumb); });
+      var w=$('#a-word'); if(w) w.innerHTML='<b></b>'; if(w) w.firstChild.textContent=name;
+      $('#a-en').hidden=true; $('#a-zh').hidden=true; $$('.say').forEach(function(x){ x.hidden=true; });
+      return;
+    }
+    var W=D.words||[];
+    if(W.length){
+      setImg('a-w1',B+W[0].img); setImg('a-w5',B+W[Math.min(4,W.length-1)].img); setImg('a-w3',B+W[Math.min(2,W.length-1)].img);
+      var wd=$('#a-word'); wd.textContent='';
+      var b=document.createElement('b'); b.lang='en'; b.textContent=W[0].en; var sp=document.createElement('span'); sp.lang='zh-Hans'; sp.textContent=W[0].zh;
+      var it=document.createElement('i'); it.textContent=W[0].py||''; wd.appendChild(b); wd.appendChild(sp); wd.appendChild(it);
+      if(W.length>=3){ setTxt('a-q1',W[0].en); setTxt('a-q2',W[1].en); setTxt('a-q3',W[2].en); }
+    }
+    var en=shortest(D.read_en,'text');
+    if(en){ setImg('a-en-img',B+en.img); setTxt('a-en-t',en.text); }
+    var zh=shortest(D.read_zh,'zh');
+    if(zh){
+      setImg('a-zh-img',B+zh.img);
+      var box=$('#a-zh-t'), rb=ruby(zh.zh,zh.py); box.textContent='';
+      if(rb) rb.forEach(function(r){ box.appendChild(r); }); else box.textContent=zh.zh;
+      /* hai bóng nói ở thẻ lớn: một cặp Anh – Trung cùng nghĩa (câu Trung ngắn nhất và bản Anh của nó) */
+      var sz=$('.say.zh'); if(sz) sz.textContent=zh.zh.replace(/[。！？]$/,'')+'！';
+      var se=$('.say.en'); if(se&&zh.en) se.textContent=String(zh.en).replace(/[.!?]$/,'')+'!';
+    }
+    var P=D.pages||[];
+    if(P[0]) setImg('a-pg1',B+P[0]);
+    if(P[1]) setImg('a-pg2',B+P[1]); else if(P[0]) setImg('a-pg2',B+P[0]);
+  }
+  function loadBai(n,cb){
+    var done=false; function fin(){ if(done) return; done=true; cb((window.BAI||{})[n]||null); }
+    if(window.BAI&&window.BAI[n]) return fin();
+    var s=document.createElement('script'); s.src=n<8?'../bai.js':((window.LT_MEDIA&&LT_MEDIA(n))||'/long-tieng-100-buoi/')+'res/ngay'+n+'/bai.js'; s.onload=fin; s.onerror=fin;
+    document.head.appendChild(s); setTimeout(fin,5000);
+  }
+  /* ảnh nào không tải được thì ẩn đi, không để hiện biểu tượng ảnh vỡ */
+  $$('.art img').forEach(function(im){ im.addEventListener('error',function(){ im.style.visibility='hidden'; }); });
+  loadBai(N,fill);
+})();
+</script>
+</body>
+</html>
