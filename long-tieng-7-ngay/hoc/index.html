@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hành trình · Lồng tiếng 7 ngày</title>
-<meta name="claude:search" content="Bản đồ hành trình pixel kiểu Little Seed cho thử thách lồng tiếng Anh – Trung 7 ngày của CES. Con đường trên đồng cỏ qua 7 chặng có số, cạnh mỗi chặng là một nhân vật Anh – Trung – Kids; chạm chặng để vào xem video mẫu hoặc lồng tiếng, tích sao dùng ở Nông trại.">
+<title>Lộ trình · Lồng tiếng Anh – Trung</title>
+<meta name="claude:search" content="Màn Lộ trình của con: ba đường học Little Seed, Seedling, Canopy theo trình độ tiếng Trung; chọn một đường để vào bản đồ pixel các bài lồng tiếng Anh – Trung của đường đó, tích sao dùng ở Nông trại.">
 <meta name="theme-color" content="#4f9a40">
 <link rel="icon" href="../assets/pixel/sun.png">
 <link rel="stylesheet" href="../assets/pixel/pixel.css">
@@ -144,6 +144,32 @@ img{-webkit-user-drag:none;user-select:none}
 #fx{position:fixed;inset:0;z-index:61;pointer-events:none;width:100%;height:100%}
 .foot{width:100%;margin:0 auto;text-align:center;padding:14px 8px 0;font-size:18px;color:#fff}
 .foot a{color:#fff}
+/* màn chọn lộ trình */
+.choose{width:min(640px,100%);margin:0 auto;padding:22px 14px 40px;display:grid;gap:30px}
+.choose .lead{margin:0;text-align:center;color:#fff;font-size:24px;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.resume{display:grid;gap:8px;padding:12px 14px;text-align:center;background:#fff4d8}
+.resume p{margin:0;font-size:22px;line-height:1.05}
+.resume .btn{justify-self:center;background:var(--orange)}
+.duong{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:12px 12px 14px 12px;text-decoration:none;color:var(--ink);cursor:pointer;background:#fff4d8}
+.duong:active{transform:translateY(3px)}
+.duong .pic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:8px 4px 6px;background:var(--dc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);min-height:132px}
+.duong .pic img{height:96px;width:auto;filter:drop-shadow(0 4px 0 rgba(46,34,56,.3))}
+.duong .pic .ic{position:absolute;left:6px;top:6px}
+.duong .tx{min-width:0;display:grid;gap:6px;align-content:start}
+.duong .nm{font-family:'Silkscreen','VT323',monospace;font-weight:700;font-size:clamp(24px,6.6vw,32px);line-height:1;color:var(--dc)}
+.duong .who{position:static;transform:none;height:auto;width:auto;filter:none;pointer-events:auto;font-size:22px;line-height:1.02;color:var(--ink)}
+.duong .ds{font-size:19px;line-height:1.05;color:var(--mute)}
+.duong .chips{display:flex;flex-wrap:wrap;gap:6px}
+.duong .chip{font-size:17px;line-height:1.1;padding:1px 8px}
+.chip.gy{background:var(--orange);color:#fff}
+.chip.soon{background:#e7e1d6;color:#7b6a70}
+.duong .bar{height:14px;background:#e8dcc0;box-shadow:0 0 0 2px var(--ink);position:relative}
+.duong .bar i{position:absolute;inset:0 auto 0 0;background:var(--dc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.duong .go{justify-self:start;margin-top:2px;font-size:24px;padding:4px 14px 6px;background:var(--dc)}
+.d-little{--dc:#e9771a}.d-seedling{--dc:#2f8f3e}.d-canopy{--dc:#2b7fd0}
+.cg{--uc:#2f8f3e}
+.stop.soon .tag{background:#e7e1d6;color:#8f877d}
+.choosing #lcMusicBtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 /* nhân vật CES: tranh đứng, cao hơn tranh pixel */
 .who{height:clamp(96px,calc(var(--s) * 46px),180px);transform:translate(-50%,-62%)}
@@ -156,17 +182,18 @@ img{-webkit-user-drag:none;user-select:none}
 </head>
 <body>
 <header class="top">
-  <a class="ib pxf" href="../" aria-label="Về trang chủ"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#2e2238" d="M7 2h2v1h1v1h1v1h1v1h1v1h1v2h-2v5H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h2z"/><path fill="#ef5b5b" d="M7 3h2v1h1v1h1v1h1v1h1v1H3V7h1V6h1V5h1V4h1z"/><path fill="#ffd43b" d="M4 9h8v4h-2V9H6v4H4z"/></svg></a>
-  <div class="ttl"><b>HÀNH TRÌNH</b><div class="bar" aria-hidden="true"><i id="barFill" style="width:0"></i><span id="barTxt">Chặng 1 · 0/7 ngày</span></div></div>
+  <a class="ib pxf" id="backLink" href="../" aria-label="Về trang chủ"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#2e2238" d="M7 2h2v1h1v1h1v1h1v1h1v1h1v2h-2v5H9v-4H7v4H3V9H1V7h1V6h1V5h1V4h1V3h2z"/><path fill="#ef5b5b" d="M7 3h2v1h1v1h1v1h1v1h1v1H3V7h1V6h1V5h1V4h1z"/><path fill="#ffd43b" d="M4 9h8v4h-2V9H6v4H4z"/></svg></a>
+  <div class="ttl"><b id="hdTitle">LỘ TRÌNH</b><div class="bar" aria-hidden="true"><i id="barFill" style="width:0"></i><span id="barTxt">Chọn lộ trình</span></div></div>
   <a class="ib pxf" href="../nong-trai/" aria-label="Nông trại của bé" id="farmBtn"></a>
   <button class="kid pxf" id="kid" type="button" title="Đổi bé đang học"><img src="../assets/nv/kids_bong_a.webp" alt=""><b id="kidName">Bé</b></button>
 </header>
 <div class="tmode" id="tmode" hidden>Chế độ giáo viên: mọi ngày đều mở · <a href="./">Tắt</a></div>
 
-<main class="map" id="map" aria-label="Bản đồ hành trình lồng tiếng 7 ngày"></main>
+<main class="choose" id="choose" hidden aria-label="Chọn lộ trình của con"></main>
+<main class="map" id="map" aria-label="Bản đồ các bài lồng tiếng"></main>
 <p class="foot">CES · Lồng tiếng Anh – Trung · <a href="../tien-do/">Tiến độ của bé</a></p>
 
-<nav class="dock" aria-label="Đi nhanh">
+<nav class="dock" id="dock" aria-label="Đi nhanh">
   <button class="btn now" id="goNow" type="button">▶ HỌC TIẾP<small id="goTxt">Ngày 1</small></button>
   <a class="btn rev up" id="goFarm" href="../nong-trai/"><span>NÔNG TRẠI</span><small id="starTxt">0 sao</small></a>
 </nav>
@@ -184,6 +211,7 @@ img{-webkit-user-drag:none;user-select:none}
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="../assets/lich.js"></script>
+<script src="../assets/lo-trinh.js"></script>
 <script src="../nong-trai/data.js"></script>
 <script src="../nong-trai/farm-core.js"></script>
 <script>
@@ -191,14 +219,33 @@ img{-webkit-user-drag:none;user-select:none}
 "use strict";
 const A = window.FARM_ATLAS, $ = id => document.getElementById(id);
 /*LT100*/ const ALL = window.LICH || [], DAYS = [];
-for(const d of ALL){ if(!d.ready) break; DAYS.push({n: d.n, tag: d.tag, title: d.mt || d.title, topic: d.topic, lvl: d.lvl, kind: d.kind, stage: d.stage}); }
+/* Lộ trình 3 đường: ?lt=little | seedling | canopy là bản đồ của đường đó; không có ?lt là màn chọn đường; ?lt=cu là bản đồ cũ (một đường duy nhất theo lịch 100 buổi, để bé đang học dở học tiếp). Số buổi n, trang unit-N và ô nhớ lt7-* GIỮ NGUYÊN. */
+const Q = new URLSearchParams(location.search), MODE = Q.get("lt") || "";
+const LT = window.LOTRINH || [], TRK = LT.find(t => t.id === MODE) || null, BUILT = new Set(window.LT_BUILT || []);
+const CHOOSE = !TRK && MODE !== "cu";
+const dItem = x => ({n: x.n, tag: x.tag, title: x.mt || x.title, topic: x.topic, lvl: x.lvl, kind: x.kind, stage: x.stage});
+const isSoon = d => d.kind === "on" ? !d.ready : !BUILT.has(d.n);
+/* Bài của đường Little Seed (it.ls = d<ngày web lớp offline> | bb<unit> | rd<unit> | on<k>) mở khi nằm trong LS_READY. Các đường mở theo chặng: it.soon = chưa tới chặng. */
+const LSR = new Set(window.LS_READY || []);
+if(TRK){
+  TRK.items.forEach(it => { if(it.ls) DAYS.push({n: 0, ls: it.ls, tag: it.tag, title: it.t, topic: it.sub, lvl: "", kind: it.kind === "on" ? "on" : "bai", stage: 0, soon: !LSR.has(it.ls)});
+    else if(it.n){ const d = ALL.find(x => x.n === it.n); if(d) DAYS.push(Object.assign(dItem(d), {soon: !!it.soon || isSoon(d)})); }
+    else DAYS.push({n: 0, tag: it.tag, title: it.t, topic: it.sub, lvl: "", kind: "bai", stage: 0, soon: true, story: it.story}); });
+}else if(MODE === "cu"){
+  for(const d of ALL){ if(!d.ready) break; DAYS.push(dItem(d)); }
+}
 const CH = window.CHANG || [{s:1,a:1,b:7}];
-/* khúc bản đồ: mỗi chặng chia khúc 7 trạm */ const CHUNKS = []; for(let i = 0; i < DAYS.length; ){ let j = i; while(j < DAYS.length && j - i < 7 && DAYS[j].stage === DAYS[i].stage) j++; CHUNKS.push([i, j]); i = j; }
+/* khúc bản đồ: bản cũ chia theo chặng; ba đường chia mỗi khúc 7 trạm */ const CHUNKS = []; for(let i = 0; i < DAYS.length; ){ let j = i; while(j < DAYS.length && j - i < 7 && (TRK || DAYS[j].stage === DAYS[i].stage)) j++; CHUNKS.push([i, j]); i = j; }
+/* Số "Ngày n" là số buổi của lịch 100 buổi, giống trang bài, Sheet và Zalo: mỗi đường chỉ lấy một phần các buổi nên số có thể nhảy cóc. Truyện Little Seed (chưa có buổi) gọi là "Truyện k". */
+/* Từ 16/12: mỗi lộ trình đánh số 1, 2, 3… theo thứ tự trên bản đồ ("Bài k"). Số buổi n (lịch 100 buổi) chỉ còn dùng ngầm cho đường dẫn unit-N và ô nhớ lt7-*. Bản đồ cũ (?lt=cu) vẫn gọi "Ngày n". */
+const lbl = i => { const d = DAYS[i]; if(!d) return ""; return TRK ? "Bài " + (i + 1) : (d.n ? "Ngày " + d.n : "Truyện " + (i + 1)); };
+const nn = i => TRK ? (i + 1) : (DAYS[i].n || (i + 1));
 /* nhân vật Anh – Trung – Kids (CES) đứng cạnh từng chặng */
 const WHO = ["kids_bong_a","kids_anna_a","kids_xiaomei_a","pets_cun_dung_a","huou_tho_a","kids_leo_a","huou_huou3_a"];
 const NS = DAYS.length, H = 372, YS = [346,298,250,202,154,106,58];
 const TEACH = new URLSearchParams(location.search).get("giaovien") === "1";   // không lưu cờ giáo viên vào máy gia đình
-const PREV = !!(window.LC && LC.preview);   // bản xem thử (?xemtruoc=1): mở đủ 7 ngày, không cần đăng nhập, không ghi điểm
+const PREV = !!(window.LC && LC.preview);   // bản xem thử (?xemtruoc=1): mở các bài đã có, không cần đăng nhập, không ghi điểm
+const LSURL = u => PREV ? u.replace("#", "?xemtruoc=1#") : u;
 const pvURL = u => PREV ? u.replace(/(#.*)?$/, m => (u.indexOf("?") < 0 ? "?xemtruoc=1" : "&xemtruoc=1") + (m || "")) : u;
 const me = window.LC && LC.user();
 if(me){ $("kidName").textContent = me.name; FarmCore.init(me); }
@@ -210,13 +257,18 @@ function did(n, L, game, flag){
   try{ const d = LC.get(LC.doneKey(n), {}) || {}; if(d[flag]) return true; }catch(e){}
   return Object.keys(L.d || {}).some(dd => (n + "|long-tieng|" + game) in L.d[dd]);
 }
-function dayDone(n, L){ return did(n, L, "Lồng tiếng", "long-tieng"); }
+function dayDone(n, L){ return n ? did(n, L, "Lồng tiếng", "long-tieng") : false; }
+const lsDone = id => { try{ const d = LC.get(LC.doneKey("ls" + id), {}) || {}; return !!d["long-tieng"]; }catch(e){ return false; } };
+const dDone = (d, L) => d.ls ? lsDone(d.ls) : dayDone(d.n, L);
 function status(){
   let L = { d: {} }; try{ L = me ? FarmCore.ledger() : L; }catch(e){}
-  const done = DAYS.map(x => dayDone(x.n, L));
-  const st = DAYS.map((x, i) => ({open: TEACH || (PREV && DAYS[i].stage === 1) || i === 0 || done[i - 1], done: done[i]}));
-  const cur = st.findIndex(s => s.open && !s.done), n = done.filter(Boolean).length;
-  return {st, cur: cur < 0 ? NS - 1 : cur, all: cur < 0, n};
+  const done = DAYS.map(x => dDone(x, L));
+  /* bài trước đã xong? Bỏ qua bài sắp có và buổi ôn tự chọn của Little Seed (ôn không bắt buộc) */
+  const prevOk = i => { for(let j = i - 1; j >= 0; j--){ if(DAYS[j].soon || (DAYS[j].ls && DAYS[j].kind === "on")) continue; return done[j]; } return true; };
+  const st = DAYS.map((x, i) => ({open: !x.soon && (TEACH || (PREV && (TRK || DAYS[i].stage === 1)) || prevOk(i)), done: done[i]}));
+  const cur = st.findIndex(s => s.open && !s.done), n = done.filter(Boolean).length, nsoon = DAYS.some(d => d.soon);
+  const lastOpen = Math.max(0, st.map(s => s.open).lastIndexOf(true));
+  return {st, cur: cur < 0 ? lastOpen : cur, all: cur < 0 && !nsoon, wait: cur < 0 && nsoon, n};
 }
 
 /* ---------- hình từ bộ sprite Nông trại ---------- */
@@ -295,17 +347,18 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 function build(){
   L = layout(); map.innerHTML = ""; map.style.setProperty("--s", L.s.toFixed(3));
   const top = document.createElement("section"); top.className = "cap"; top.id = "finish";
-  top.innerHTML = '<canvas class="scene"></canvas><div class="trophy" style="top:42%">' + icon("trophy", 32, 3) + '</div><div class="sign" style="top:8%"><b>VỀ ĐÍCH</b><small>' + (NS === 100 ? 'Xong 100 buổi lồng tiếng!' : NS === 7 ? 'Xong 7 ngày lồng tiếng!' : 'Xong ' + NS + ' buổi · sắp mở tiếp') + '</small></div>';
+  top.innerHTML = '<canvas class="scene"></canvas><div class="trophy" style="top:42%">' + icon("trophy", 32, 3) + '</div><div class="sign" style="top:8%"><b>' + (DAYS.some(d => d.soon) ? 'SẮP MỞ' : 'VỀ ĐÍCH') + '</b><small>' + (TRK ? (DAYS.some(d => d.soon) ? 'Còn ' + (TRK.tong ? Math.max(0, TRK.tong.nut - DAYS.filter(d => !d.soon).length) : DAYS.filter(d => d.soon).length) + ' bài đang dựng' : 'Xong lộ trình ' + TRK.ten + '!') : NS === 100 ? 'Xong 100 buổi lồng tiếng!' : NS === 7 ? 'Xong 7 ngày lồng tiếng!' : 'Xong ' + NS + ' buổi · sắp mở tiếp') + '</small></div>';
   map.appendChild(top);
   for(let si = CHUNKS.length - 1; si >= 0; si--){
     const [i0, i1] = CHUNKS[si], st = DAYS[i0].stage, ch = CH.find(c => c.s === st) || {s: st};
-    const sec = document.createElement("section"); sec.className = "unit c" + ((st - 1) % 4); sec.id = "unit" + si;
-    let h = '<canvas class="scene"></canvas><div class="ubar pxf"><span class="un">CHẶNG<b>' + st + '</b></span><span class="ut">' +
-      (si === 0 ? '<b>Lồng tiếng 7 ngày</b><small>Gia đình · Con vật · Anh – Trung</small>' : '<b>Buổi ' + DAYS[i0].n + '–' + DAYS[i1 - 1].n + '</b><small>' + esc(ch.name || ("Chặng " + st)) + '</small>') +
-      '</span><span class="up" id="up' + si + '"></span></div>';
+    const sec = document.createElement("section"); sec.className = "unit " + (TRK ? TRK.cls : "c" + ((st - 1) % 4)); sec.id = "unit" + si;
+    let h = '<canvas class="scene"></canvas><div class="ubar pxf">' + (TRK ? '<span class="un">CHẶNG<b>' + (si + 1) + '</b></span><span class="ut"><b>Bài ' + (i0 + 1) + '–' + i1 + '</b><small>' + esc(TRK.ten) + ' · ' + esc(TRK.doiTuong) + '</small></span>' :
+      '<span class="un">CHẶNG<b>' + st + '</b></span><span class="ut">' +
+      (si === 0 ? '<b>Lồng tiếng 7 ngày</b><small>Gia đình · Con vật · Anh – Trung</small>' : '<b>Buổi ' + DAYS[i0].n + '–' + DAYS[i1 - 1].n + '</b><small>' + esc(ch.name || ("Chặng " + st)) + '</small>') + '</span>') +
+      '<span class="up" id="up' + si + '"></span></div>';
     for(let i = i0; i < i1; i++){ const d = DAYS[i], k = i - i0;
       h += '<img class="who" src="../assets/nv/' + WHO[i % 7] + '.webp" alt="" style="' + pct(L.whox[k], L.pts[k][1]) + '" data-who="' + i + '">';
-      h += '<div class="stop' + (d.kind === "on" ? ' w' : '') + '" style="' + pct(L.pts[k][0], L.pts[k][1]) + '" data-stop="' + i + '"><button class="node" type="button" aria-label="Ngày ' + d.n + ' · ' + esc(d.title) + '"><span class="f"></span></button><span class="tag">Ngày ' + d.n + ' · ' + esc(d.tag) + '</span></div>';
+      h += '<div class="stop' + (d.kind === "on" ? ' w' : '') + '" style="' + pct(L.pts[k][0], L.pts[k][1]) + '" data-stop="' + i + '"><button class="node" type="button" aria-label="' + lbl(i) + ' · ' + esc(d.title) + '"><span class="f"></span></button><span class="tag">' + (d.soon ? 'Sắp có · ' : lbl(i) + ' · ') + esc(d.tag) + '</span></div>';
     }
     sec.innerHTML = h; map.appendChild(sec); drawUnit(sec.querySelector("canvas"), si);
     for(let i = i0; i < i1; i++){ NODES[i] = sec.querySelector('[data-stop="' + i + '"]'); WHOS[i] = sec.querySelector('[data-who="' + i + '"]'); NODES[i].querySelector(".node").addEventListener("click", () => tap(i)); }
@@ -317,50 +370,92 @@ function build(){
 function drawCaps(){ drawCap($("finish").querySelector("canvas"), true); drawCap($("start").querySelector("canvas"), false); }
 function redrawAll(){ for(let si = 0; $("unit" + si); si++) drawUnit($("unit" + si).querySelector("canvas"), si); drawCaps(); $("finish").querySelector(".trophy").innerHTML = icon("trophy", 32, 3); }
 
+/* ---------- màn chọn lộ trình ---------- */
+function stat(t){
+  let tot = 0, ok = 0, soon = 0, done = 0, L = {d: {}}; try{ L = me ? FarmCore.ledger() : L; }catch(e){}
+  t.items.forEach(it => { tot++; if(it.ls){ if(LSR.has(it.ls)){ ok++; if(lsDone(it.ls)) done++; } else soon++; } else if(it.n){ const d = ALL.find(x => x.n === it.n); if(d && !it.soon && !isSoon(d)){ ok++; if(dayDone(it.n, L)) done++; } else soon++; } else soon++; });
+  if(t.tong){ tot = t.tong.nut; soon = Math.max(0, tot - ok); }
+  return {tot, ok, soon, done};
+}
+function suggest(){
+  const r = me && ((me.reg && me.reg.zh) || me.zh || ""); if(!r) return "";
+  return /^Chưa biết/i.test(r) ? "little" : /^Mới làm quen/i.test(r) ? "seedling" : /YCT/i.test(r) ? "canopy" : "";
+}
+function initChoose(){
+  document.body.classList.add("choosing"); $("map").hidden = true; $("dock").hidden = true; document.querySelector(".foot").hidden = true;
+  $("hdTitle").textContent = "LỘ TRÌNH"; $("barTxt").textContent = "Chọn đường học của con"; $("barFill").style.width = "0";
+  const qs = PREV ? "&xemtruoc=1" : "", gy = suggest(), box = $("choose");
+  let L = {d: {}}; try{ L = me ? FarmCore.ledger() : L; }catch(e){}
+  const old = ALL.some(d => d.n >= 1 && d.n <= 7) && me && dayDone(1, L) && !dayDone(7, L);   // bé đang học dở thử thách 7 ngày
+  let h = '<p class="lead">Chọn đường học hợp với con. Bố mẹ đổi đường lúc nào cũng được.</p>';
+  if(old) h += '<div class="resume pxf"><p>Con đang học dở thử thách 7 ngày.</p><a class="btn" href="?lt=cu' + qs + '">▶ HỌC TIẾP NHƯ CŨ</a></div>';
+  LT.forEach(t => {
+    const s = stat(t), pc = s.ok ? Math.round(s.done / s.ok * 100) : 0;
+    h += '<a class="duong pxf d-' + t.id + '" href="?lt=' + t.id + qs + '"><div class="pic"><img src="../assets/nv/' + t.who + '.webp" alt=""></div><div class="tx"><span class="nm">' + esc(t.ten.toUpperCase()) + '</span><span class="who">' + esc(t.doiTuong) + '</span><span class="ds">' + esc(t.mota) + '</span><span class="chips">' +
+      (gy === t.id ? '<span class="chip gy">Gợi ý cho con</span>' : '') +
+      (s.ok ? '<span class="chip">' + s.done + '/' + s.ok + ' bài đã học</span>' : '<span class="chip soon">Sắp mở</span>') +
+      (s.ok && s.soon ? '<span class="chip soon">+' + s.soon + ' sắp có</span>' : !s.ok ? '<span class="chip soon">' + s.tot + ' truyện đang dựng</span>' : '') + '</span>' +
+      (s.ok ? '<span class="bar"><i style="width:' + pc + '%"></i></span>' : '') +
+      '<span class="btn go">' + (s.ok ? (s.done ? '▶ HỌC TIẾP' : '▶ VÀO HỌC') : 'XEM LỘ TRÌNH') + '</span></div></a>';
+  });
+  box.innerHTML = h; box.hidden = false;
+  $("goNow").onclick = null;
+  try{ $("farmBtn").innerHTML = ""; }catch(e){}
+  loadSheet(24).then(() => { $("farmBtn").innerHTML = icon("sunflower", 24, 1.5); });
+  if(me){ FarmCore.on(() => {}); FarmCore.sync(); }
+}
+
 let S = null;
 function paint(){
   S = status();
   S.st.forEach((st, i) => {
-    const el = NODES[i], cur = S.cur === i && !S.all;
-    el.className = "stop " + (DAYS[i].kind === "on" ? "w " : "") + (!st.open ? "locked" : st.done ? "done" : cur ? "cur" : "open");
-    el.querySelector(".f").innerHTML = !st.open ? icon("locked", 24, 1.4) : st.done ? icon("star", 24, 1.5) + '<span class="mini">' + (i + 1) + '</span>' : DAYS[i].kind === "on" ? MIC : '<span class="num">' + (i + 1) + '</span>';
+    const el = NODES[i], cur = S.cur === i && !S.all && !S.wait && !DAYS[i].soon;
+    el.className = "stop " + (DAYS[i].kind === "on" ? "w " : "") + (DAYS[i].soon ? "soon " : "") + (!st.open ? "locked" : st.done ? "done" : cur ? "cur" : "open");
+    el.querySelector(".f").innerHTML = !st.open ? icon("locked", 24, 1.4) : st.done ? icon("star", 24, 1.5) + '<span class="mini">' + nn(i) + '</span>' : DAYS[i].kind === "on" ? MIC : '<span class="num">' + nn(i) + '</span>';
     let b = el.querySelector(".bub"); if(cur && !b){ b = document.createElement("span"); b.className = "bub"; b.textContent = "BẮT ĐẦU"; el.prepend(b); } if(!cur && b) b.remove();
     WHOS[i].classList.toggle("off", !st.open); WHOS[i].classList.toggle("hop", cur);
   });
   for(let si = 0; $("up" + si); si++){ const [a, b] = CHUNKS[si], k = S.st.slice(a, b).filter(x => x.done).length; $("up" + si).innerHTML = (k === b - a ? icon("trophy", 24, 1) : icon("star", 24, 1)) + k + "/" + (b - a); }
+  if(TRK){
+    const tot = Math.max(1, DAYS.filter(d => !d.soon).length), cn = S.st.filter(x => x.done).length;
+    $("barFill").style.width = (cn / tot * 100) + "%"; $("barTxt").textContent = TRK.ten + " · " + cn + "/" + tot + " bài";
+    $("goTxt").textContent = DAYS[0].soon ? "Sắp mở" : S.all ? "Xong cả lộ trình!" : S.wait ? "Bài tiếp theo đang dựng" : lbl(S.cur) + " · " + DAYS[S.cur].tag;
+  }else{
   const cs = (DAYS[S.cur] || DAYS[0]).stage, cc = CH.find(c => c.s === cs) || {a: 1, b: 7}, ca = cc.a, cb = Math.min(cc.b, NS), cn = S.st.slice(ca - 1, cb).filter(x => x.done).length;
   $("barFill").style.width = (cn / (cc.b - ca + 1) * 100) + "%"; $("barTxt").textContent = "Chặng " + cs + " · " + cn + "/" + (cc.b - ca + 1) + (cs === 1 ? " ngày" : " buổi");
   $("goTxt").textContent = S.all ? (NS === 7 ? "Xong cả 7 ngày!" : "Xong cả " + NS + " buổi!") : "Ngày " + (S.cur + 1) + " · " + DAYS[S.cur].tag;
+  }
   $("tmode").hidden = !(TEACH || PREV);
-  if(PREV && !TEACH) $("tmode").innerHTML = 'Bản xem thử · mở 7 ngày đầu · <a href="../dang-ky/">Đăng ký</a>';
+  if(PREV && !TEACH) $("tmode").innerHTML = TRK ? 'Bản xem thử · bấm bài nào cũng mở được · không ghi điểm' : 'Bản xem thử · mở 7 ngày đầu · <a href="../dang-ky/">Đăng ký</a>';
   try{ $("starTxt").textContent = me ? FarmCore.stars().balance + " sao trong ví" : "Đăng nhập để tích sao"; }catch(e){}
 }
 
 let toastT = 0;
 function toast(t, win, ms){ const e = $("toast"); e.textContent = t; e.className = "toast pxf" + (win ? " win" : ""); e.hidden = false; e.onclick = () => e.hidden = true; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms || (win ? 3600 : 2600)); }
 function tap(i){
+  if(DAYS[i].soon){ toast(DAYS[i].story ? "Truyện này đang được dựng, sắp mở!" : "Bài này đang được dựng, sắp mở!", false, 3200); return; }
   if(!S.st[i].open){ const el = NODES[i]; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); if(PREV && !TEACH && window.LC){ LC.login(); return; }   /* bản xem thử: bấm ngày bị khoá thì mở bảng đăng ký / đăng nhập */
-    toast("🔒 Con lồng tiếng xong Ngày " + i + " trước nhé!", false, 5000); return; }
+    toast("🔒 Con lồng tiếng xong " + lbl(i - 1) + " trước nhé!", false, 5000); return; }
   openDay(i);
 }
 /* Bấm Ngày N: buổi học mở trang hoạt động của ngày (bước 1 → 6, rồi hoạt động bổ trợ); buổi ôn chỉ có phần lồng tiếng nên vẫn mở bảng nhỏ */
 function openDay(i){
   const d = DAYS[i];
-  if(d && d.kind === "bai") go(i + 1, "hd"); else openSheet(i);
+  if(d && d.ls) location.hash = "ls-" + d.ls; else if(d && d.kind === "bai") go(d.n, "hd"); else openSheet(i);
 }
 function openSheet(i){
   const d = DAYS[i], ok = S.st[i].done;
-  let h = '<div class="sh-h"><img src="../assets/nv/' + WHO[i % 7] + '.webp" alt=""><div><span class="chip">NGÀY ' + d.n + (d.lvl ? ' · ' + d.lvl : '') + '</span><h3>' + esc(d.title) + '<small>' + esc(d.topic) + '</small></h3><p>' + (d.kind === "on" ? "Con chọn video con thích. Video không có tiếng, con tự lồng tiếng." : "Xem video mẫu, rồi con tự lồng tiếng Anh – Trung.") + '</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div><div class="items">';
+  let h = '<div class="sh-h"><img src="../assets/nv/' + WHO[i % 7] + '.webp" alt=""><div><span class="chip">' + lbl(i).toUpperCase() + (d.lvl ? ' · ' + d.lvl : '') + '</span><h3>' + esc(d.title) + '<small>' + esc(d.topic) + '</small></h3><p>' + (d.kind === "on" ? "Con chọn video con thích. Video không có tiếng, con tự lồng tiếng." : "Xem video mẫu, rồi con tự lồng tiếng Anh – Trung.") + '</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div><div class="items">';
   let Lg = { d: {} }; try{ Lg = me ? FarmCore.ledger() : Lg; }catch(e){}
-  const qz = did(i + 1, Lg, "Quiz", "quiz"), db = did(i + 1, Lg, "Lồng tiếng", "long-tieng"), paid = !!(window.LC && LC.hasPkg && LC.hasPkg());
+  const qz = did(d.n, Lg, "Quiz", "quiz"), db = did(d.n, Lg, "Lồng tiếng", "long-tieng"), paid = !!(window.LC && LC.hasPkg && LC.hasPkg());
   if(d.kind === "bai"){
     h += '<button class="btn item" type="button" data-go="video" style="background:var(--blue)">' + icon("books", 24, 1.5) + '<span class="t">Học bài<small>' + (paid ? "Video · Từ vựng · Đọc Anh, Trung · Phiếu" : "Video · xem thử học liệu") + '</small></span><span class="st">▶</span></button>';
     h += '<button class="btn item' + (qz ? " ok" : "") + '" type="button" data-go="quiz">' + icon("star", 24, 1.5) + '<span class="t">Quiz<small>' + (qz ? "Đã xong · làm lại" : paid ? "Mỗi câu đúng được 1 sao" : "Gói học liệu 49k · xem thử 2 câu") + '</small></span><span class="st">' + (qz ? "✓" : paid ? "▶" : "🔒") + '</span></button>';
   }
   h += '<button class="btn item' + (db ? " ok" : "") + '" type="button" data-go="dub">' + icon("sparkles", 24, 1.5) + '<span class="t">Lồng tiếng<small>' + (db ? "Đã xong · làm lại" : "Lồng tiếng xong được 5 sao") + '</small></span><span class="st">' + (db ? "✓" : "▶") + '</span></button></div>';
-  h += '<p class="note">' + (i < NS - 1 ? "Lồng tiếng xong thì mở Ngày " + (d.n + 1) + "." : d.n === 100 ? "Buổi cuối cùng của hành trình!" : "Buổi tiếp theo sắp mở!") + ' Sao mỗi ngày tính một lần, dùng ở Nông trại.</p>';
+  h += '<p class="note">' + (i < NS - 1 ? (DAYS[i + 1].soon ? "Bài tiếp theo đang được dựng." : "Lồng tiếng xong thì mở " + lbl(i + 1) + ".") : d.n === 100 ? "Buổi cuối cùng của hành trình!" : "Buổi tiếp theo sắp mở!") + ' Sao mỗi ngày tính một lần, dùng ở Nông trại.</p>';
   const sh = $("sheet"); sh.innerHTML = h;
-  sh.onclick = e => { if(e.target.closest("[data-x]")) return closeSheet(); const g = e.target.closest("[data-go]"); if(g){ closeSheet(); go(i + 1, g.dataset.go); } };
+  sh.onclick = e => { if(e.target.closest("[data-x]")) return closeSheet(); const g = e.target.closest("[data-go]"); if(g){ closeSheet(); go(d.n, g.dataset.go); } };
   $("ov").hidden = false;
 }
 function closeSheet(){ $("ov").hidden = true; }
@@ -371,22 +466,31 @@ const viewer = $("viewer"), frame = $("frame");
 function go(n, k){ location.hash = "ngay" + n + "/" + k; }
 let before = null;
 function route(){
-  const m = location.hash.match(/^#ngay(\d+)\/(video|dub|quiz|hd)$/), n = m ? +m[1] : 0;
-  if(m && n >= 1 && n <= NS && S.st[n - 1].open){
+  const m = location.hash.match(/^#ngay(\d+)\/(video|dub|quiz|hd)$/), n = m ? +m[1] : 0, ix = DAYS.findIndex(d => d.n === n);
+  const ml = location.hash.match(/^#ls-([a-z]+\d+)$/), il = ml ? DAYS.findIndex(d => d.ls === ml[1]) : -1;
+  if(ml && il >= 0 && S.st[il].open){
+    const url = "../little-seed/#" + ml[1], key = "ls/" + ml[1];
+    if(frame.dataset.k !== key){ frame.src = LSURL(url); frame.dataset.k = key; }
+    $("vtitle").textContent = lbl(il) + " · " + DAYS[il].tag;
+    $("newtab").href = LSURL(url);
+    if(before === null) before = S.n;
+    viewer.hidden = false; document.body.style.overflow = "hidden";
+    if(window.LCMUSIC) LCMUSIC.hold(true);
+  }else if(m && n >= 1 && ix >= 0 && S.st[ix].open){
     const url = m[2] === "hd" ? "../hoat-dong/?ngay=" + n : "../unit-" + n + "/long-tieng/#" + m[2], key = n + "/" + m[2];
     if(frame.dataset.k !== key){ frame.src = url; frame.dataset.k = key; }
-    $("vtitle").textContent = "Ngày " + n + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng", hd: "Hoạt động"}[m[2]]);
+    $("vtitle").textContent = lbl(ix) + " · " + ({video: "Học bài", quiz: "Quiz", dub: "Lồng tiếng", hd: "Hoạt động"}[m[2]]);
     $("newtab").href = pvURL(url);
     if(before === null) before = S.n;
     viewer.hidden = false; document.body.style.overflow = "hidden";
     if(window.LCMUSIC) LCMUSIC.hold(true);
   }else{
-    if(m) history.replaceState(null, "", location.pathname + location.search);
+    if(m || ml) history.replaceState(null, "", location.pathname + location.search);
     viewer.hidden = true; document.body.style.overflow = "";
     if(window.LCMUSIC) LCMUSIC.hold(false);
     if(frame.dataset.k){ frame.src = "about:blank"; frame.dataset.k = ""; }
     if(before !== null){ const b = before; before = null; try{ FarmCore.refresh(); }catch(e){} paint();
-      if(S.n > b){ confetti(); toast(S.all ? "🏆 Con xong cả " + NS + (NS === 7 ? " ngày" : " buổi") + "! 太棒了！" : "🎉 Giỏi quá! Đã mở Ngày " + (S.cur + 1) + "! 太棒了！", true); const el = NODES[S.cur]; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 900); setTimeout(() => scrollToCur(true), 400); } }
+      if(S.n > b){ confetti(); toast(S.all ? "🏆 Con xong cả " + NS + (TRK ? " bài" : NS === 7 ? " ngày" : " buổi") + "! 太棒了！" : S.wait ? "🎉 Giỏi quá! Bài tiếp theo đang được dựng! 太棒了！" : "🎉 Giỏi quá! Đã mở " + lbl(S.cur) + "! 太棒了！", true); const el = NODES[S.cur]; el.classList.add("pop"); setTimeout(() => el.classList.remove("pop"), 900); setTimeout(() => scrollToCur(true), 400); } }
   }
 }
 /* trong khung, bé đi từ trang hoạt động sang bài học và quay lại: tiêu đề và liên kết "Mở tab riêng" đi theo trang đang xem */
@@ -394,8 +498,8 @@ frame.addEventListener("load", () => {
   try{
     const w = frame.contentWindow, p = w.location.pathname, mm = location.hash.match(/^#ngay(\d+)\//);
     if(!mm || p === "blank" || w.location.href === "about:blank") return;
-    const tab = w.location.hash.slice(1);
-    $("vtitle").textContent = "Ngày " + mm[1] + " · " + (/\/hoat-dong\//.test(p) ? "Hoạt động" : ({dub: "Lồng tiếng", quiz: "Quiz"}[tab] || "Học bài"));
+    const tab = w.location.hash.slice(1), jx = DAYS.findIndex(d => d.n === +mm[1]);
+    $("vtitle").textContent = lbl(jx) + " · " + (/\/hoat-dong\//.test(p) ? "Hoạt động" : ({dub: "Lồng tiếng", quiz: "Quiz"}[tab] || "Học bài"));
     $("newtab").href = pvURL(w.location.href);
   }catch(e){}
 });
@@ -416,6 +520,10 @@ function scrollToCur(smooth){
 }
 $("goNow").addEventListener("click", () => { scrollToCur(true); setTimeout(() => openDay(S.cur), 450); });
 
+if(CHOOSE){ initChoose(); return; }
+$("backLink").href = "./" + (PREV ? "?xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về màn chọn lộ trình");
+$("hdTitle").textContent = TRK ? TRK.ten.toUpperCase() : "HÀNH TRÌNH";
+$("goTxt").textContent = "";
 build(); paint();
 let rz = 0, lastW = document.documentElement.clientWidth;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { const w = document.documentElement.clientWidth; if(Math.abs(w - lastW) < 8) return; lastW = w; build(); paint(); scrollToCur(false); }, 250); });
