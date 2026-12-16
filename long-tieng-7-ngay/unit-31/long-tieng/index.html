@@ -267,6 +267,7 @@ button,.pill,.tab,.lang-btn,.switch,.pick button{touch-action:manipulation;-webk
 .rv-grid{display:grid;gap:14px;align-items:start}
 .rv-act{display:flex;flex-direction:column;gap:12px}
 .rv-act .hint{margin:0}
+.rv-act .note{font-size:15px;line-height:1.6}
 .savebtn{background:var(--good);box-shadow:0 5px 0 #17804C;justify-content:center;width:100%;font-size:22px}
 /* nút "Ba mẹ đã đăng bài" mang class .ok (chấm tròn dấu tích, position:absolute) nên bị kéo lên đầu trang và làm trang lắc ngang trên iPad */
 .fb .bigbtn.ok{position:static;top:auto;right:auto;height:auto}
@@ -384,9 +385,9 @@ body.focus .ctrl{order:-3}
 {
 const DAYS=window.LICH;
 const PARTS=[['all','Cả bài'],[1,'Từ'],[2,'Cụm từ'],[3,'Câu']];
-const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>. Lần đầu máy sẽ hỏi quyền dùng camera và micro: ba mẹ bấm <b>Cho phép</b>. Lỡ bấm Không cho phép thì mở lại ở nút <b>aA</b> trên thanh địa chỉ Safari › Cài đặt trang web.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Khi đang quay, <b>thanh micro</b> bên cạnh nút Dừng nhảy lên là máy đang nghe thấy giọng con. Dùng tai nghe thì tiếng gốc không lọt vào micro.','Muốn dừng sớm: bấm <b>Dừng</b> hai lần (lần đầu chỉ để hỏi lại, tránh bấm nhầm).','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>. Trên iPad chọn <b>Lưu video</b> để lưu vào Ảnh, hoặc <b>Lưu vào Tệp</b>, hoặc chọn Zalo để gửi. Chưa kịp lưu thì lần sau vào trang này vẫn thấy lại video vừa quay.'],
+const HELP={dub:['Bấm <b>Bật camera &amp; bắt đầu</b>. Lần đầu máy sẽ hỏi quyền dùng camera và micro: ba mẹ bấm <b>Cho phép</b>. Lỡ bấm Không cho phép thì mở lại ở nút <b>aA</b> trên thanh địa chỉ Safari › Cài đặt trang web.','Đếm 3-2-1 xong, video chạy chậm. Mặt con hiện trong khung vàng bên cạnh video (trên điện thoại là vòng tròn vàng ở góc video).','Nhìn <b>Bản chép lời</b>: dòng viền đỏ có nhãn ĐỌC là từ hay câu con cần đọc lúc này. Chữ <b>sáng dần như karaoke</b>, con đọc theo chữ đang sáng (trên điện thoại, bản chép lời nằm ngay dưới video).','Thấy <b>micro vàng nhấp nháy</b> là đến lượt con nói. Nhìn <b>Bản chép lời</b> để biết nói từ nào, câu nào, tiếng Anh hay tiếng Trung.','Con nhỏ: bật "Nghe nhỏ tiếng gốc" để nói theo. Tiếng gốc to quá hay nhanh quá thì kéo thanh <b>Âm lượng</b> và <b>Tốc độ</b> ngay dưới công tắc.','Video dài thì chọn từng phần: Từ, Cụm từ, Câu.','Video con quay có <b>nhạc nền nhẹ</b> (con nghe khi xem lại). Không thích thì tắt công tắc "Thêm nhạc nền nhẹ".','Khi đang quay, <b>thanh micro</b> bên cạnh nút Dừng nhảy lên là máy đang nghe thấy giọng con. Dùng tai nghe thì tiếng gốc không lọt vào micro.','Muốn dừng sớm: bấm <b>Dừng</b> hai lần (lần đầu chỉ để hỏi lại, tránh bấm nhầm).','Quay xong, bấm <b>Tải video về máy</b>. Trên iPad và iPhone, ba mẹ chọn <b>Lưu video</b> trong bảng hiện ra để video vào ứng dụng <b>Ảnh</b>. Chưa kịp lưu thì lần sau vào trang này vẫn thấy lại video vừa quay.'],
  video:['Con xem video có tiếng trước, nghe cô đọc từng từ, cụm từ, câu.','Xem xong, sang tab <b>Lồng tiếng</b> để con tự nói.'],
- d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Lưu / Gửi ba mẹ</b>.']};
+ d7:['Con chọn một video con thích ở bên cạnh.','Video không có tiếng. Con nhìn bản chép lời và tự lồng tiếng cả bài.','Quay xong, bấm <b>Tải video về máy</b>.']};
 const $=s=>document.querySelector(s);
 const LINES=window.LINES||{};
 const cv=$('#cv'),cx=cv.getContext('2d'),W=cv.width,H=cv.height,mv=$('#mv');
@@ -672,16 +673,16 @@ function showReview(blob,type,o){o=o||{};if(clip)URL.revokeObjectURL(clip.url);c
  r.innerHTML=`<h3 style="font-size:22px">${esc(o.title||'Xem lại phần lồng tiếng của con')}</h3>
   <div class="rv-grid"><video id="rv" controls playsinline src="${clip.url}"></video>
   <div class="rv-act">${o.warn?`<p class="note warn">${esc(o.warn)}</p>`:''}
-   <button class="bigbtn savebtn" id="rSave" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>Lưu / Gửi ba mẹ</button>
-   <div class="row"><button class="pill" id="rDown" type="button">Tải về máy</button><button class="pill" id="rPlay" type="button">Xem lại</button>${o.recovered?'<button class="pill" id="rDrop" type="button">Bỏ video này</button>':'<button class="pill" id="rAgain" type="button">Lồng tiếng lại</button>'}</div>
-   <p class="note" id="rMsg">${IOS?'Bấm <b>Lưu / Gửi ba mẹ</b>, rồi chọn <b>Lưu video</b> (vào Ảnh), <b>Lưu vào Tệp</b>, hoặc chọn Zalo để gửi.':'Bấm <b>Lưu / Gửi ba mẹ</b> để lưu vào máy hoặc gửi qua Zalo.'}</p>
+   <button class="bigbtn savebtn" id="rSave" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM5 19h14v2H5z"/></svg>Tải video về máy</button>
+   <div class="row"><button class="pill" id="rPlay" type="button">Xem lại</button>${o.recovered?'<button class="pill" id="rDrop" type="button">Bỏ video này</button>':'<button class="pill" id="rAgain" type="button">Lồng tiếng lại</button>'}</div>
+   <p class="note" id="rMsg">${saveGuide()}</p>
    <p class="hint" id="rInfo">${fmtMB(blob.size)} MB · .${ext}</p>
    ${o.recovered?'':fbHTML()}</div></div>`;
  if(!o.recovered)wireFb();
  $('#rPlay').onclick=()=>{const v=$('#rv');v.currentTime=0;v.play().catch(()=>{});};
  if(o.recovered)$('#rDrop').onclick=()=>{if(confirm('Bỏ video này? Video sẽ bị xoá khỏi máy.')){idbDel();r.hidden=true;}};
  else $('#rAgain').onclick=()=>{r.hidden=true;begin();};
- $('#rSave').onclick=()=>saveClip();$('#rDown').onclick=()=>saveClip('down');
+ $('#rSave').onclick=()=>saveClip();
  setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 /* ---------- gửi bài lên nhóm Facebook: nội dung đăng sẵn, bố mẹ sao chép; bố mẹ xác nhận đã đăng thì con được +5★ ---------- */
 const FB_URL='https://www.facebook.com/groups/gioitamnguanhviettrung';
@@ -696,7 +697,7 @@ function fbCaption(){const d=DAYS[day-1]||{};
 function fbGot(){try{return !!(window.LC&&(LC.get(LC.doneKey(day),{})||{}).fb);}catch(e){return false;}}
 function fbHTML(){const got=fbGot(),tv=fbTuViet(),gy=tv?FBMAU.taoGoiYTuViet({ten:fbWho().ten,ngay:day}):null;
  return `<div class="fb" id="fb"><h3>Gửi bài lên nhóm Facebook <span class="star">+5★ thưởng thêm</span></h3>
-  <ol><li>Ba mẹ bấm <b>Lưu / Gửi ba mẹ</b> ở trên để lưu video của con vào máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
+  <ol><li>Ba mẹ bấm <b>Tải video về máy</b> ở trên để lưu video của con vào máy.</li><li>${tv?esc(gy.buoc2).replace('Sao chép nội dung','<b>Sao chép nội dung</b>'):'Bấm <b>Sao chép nội dung</b> để lấy sẵn lời đăng bài (ba mẹ sửa lại nếu muốn).'}</li><li>Bấm <b>Mở nhóm Facebook</b>, đăng video và dán nội dung vào.</li><li>Đăng xong, bấm <b>Ba mẹ đã đăng bài</b> để con nhận thêm 5 sao.</li></ol>
   ${tv?`<div class="fbhint"><b>${esc(gy.tieuDe)}</b><ul>${gy.goiY.map(g=>'<li>'+esc(g)+'</li>').join('')}</ul></div>`:''}
   <textarea id="fbText" aria-label="Nội dung đăng bài, ba mẹ có thể sửa">${esc(fbCaption())}</textarea>
   <div class="row"><button class="pill save" id="fbCopy" type="button">Sao chép nội dung</button>${tv||!window.FBMAU?'':'<button class="pill" id="fbNext" type="button">🔄 Chọn mẫu khác</button>'}<a class="pill" id="fbOpen" href="${FB_URL}" target="_blank" rel="noopener">Mở nhóm Facebook</a></div>
@@ -719,16 +720,27 @@ function wireFb(){const say=t=>{const m=$('#fbMsg');m.hidden=!t;m.textContent=t|
   d.fb=true;LC.set(k,d);LC.score('Gửi nhóm Facebook',5,5,'Gửi nhóm Facebook ngày '+day+(ISON()?' · video ngày '+vDay():''));
   const b=$('#fbDone');b.disabled=true;b.className='bigbtn got';b.textContent='Con đã nhận +5★ cho bài này';say('Cảm ơn ba mẹ! Con được thưởng thêm 5 sao. 太棒了！');
  }catch(e){say('Chưa ghi được sao, ba mẹ thử lại giúp con nhé.');}};}
-async function saveClip(how){const say=(t,w)=>{const m=$('#rMsg');if(!m)return;m.hidden=false;m.className='note'+(w?' warn':'');m.innerHTML=t;};
+/* Một nút duy nhất "Tải video về máy". Ba mẹ hay hỏi video nằm đâu, nên hướng dẫn hiện sẵn TRƯỚC khi bấm và nhắc lại SAU khi bấm, theo từng loại máy. */
+function saveGuide(){
+ if(IOS)return '<b>Cách lưu vào Ảnh (3 bước):</b><br>1. Bấm nút xanh <b>Tải video về máy</b>.<br>2. Trong bảng hiện ra, chọn <b>Lưu video</b> (vuốt lên nếu chưa thấy).<br>3. Mở ứng dụng <b>Ảnh</b> để xem video của con.';
+ if(/Android/i.test(navigator.userAgent))return '<b>Cách lưu:</b> bấm nút xanh <b>Tải video về máy</b>. Máy hiện thông báo tải xong, ba mẹ bấm <b>Mở</b> để xem ngay. Sau này video nằm trong <b>Tệp › Tải xuống</b> hoặc album <b>Download</b> trong ứng dụng Thư viện / Ảnh.';
+ return '<b>Cách lưu:</b> bấm nút xanh <b>Tải video về máy</b>. Video được lưu vào thư mục <b>Tải xuống</b> của máy.';}
+async function saveClip(){const say=(t,w)=>{const m=$('#rMsg');if(!m)return;m.hidden=false;m.className='note'+(w?' warn':'');m.innerHTML=t;};
  if(!clip.recovered)clip.name=clipName(clip.type);/* tên theo ngày lưu và tên bé; video khôi phục giữ tên ngày quay */
  const file=new File([clip.blob],clip.name,{type:clip.type.split(';')[0]});
- if(how!=='down'){
-  /* iPad: bảng chia sẻ của hệ thống có sẵn "Lưu video" (vào Ảnh), "Lưu vào Tệp", AirDrop, Zalo */
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Video lồng tiếng của con'});clipSaved();say('Xong bước lưu / gửi rồi. Ba mẹ kiểm tra trong '+(IOS?'<b>Ảnh</b> hoặc <b>Tệp</b>':'thư mục Tải xuống')+' hoặc cuộc trò chuyện vừa gửi nhé.');return;}}catch(e){if(e&&e.name==='AbortError')return;}
-  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});clipSaved();say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
+ if(IOS){
+  /* iPad / iPhone: chỉ bảng chia sẻ của hệ thống mới đưa video thẳng vào ứng dụng Ảnh (mục "Lưu video"). Gọi share ngay trong lúc bấm, không chờ gì trước đó. */
+  const p=(navigator.canShare&&navigator.canShare({files:[file]}))?navigator.share({files:[file],title:'Video lồng tiếng của con'}):null;
+  if(p){say('Trong bảng vừa hiện ra, ba mẹ chọn <b>Lưu video</b> (vuốt lên nếu chưa thấy) để video vào ứng dụng <b>Ảnh</b>.');
+   try{await p;clipSaved();say('Nếu ba mẹ đã chọn <b>Lưu video</b>: mở ứng dụng <b>Ảnh › Gần đây</b>, video của con nằm ở cuối cùng. Chưa thấy thì bấm lại nút xanh rồi chọn <b>Lưu video</b>.');return;}
+   catch(e){if(e&&e.name==='AbortError'){say(saveGuide());return;}}}
  }
+ try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:clip.name,data:clip.blob});clipSaved();say('Đã lưu video vào máy.');return;}}catch(e){if(e&&e.code==='declined')return;}
  const a=document.createElement('a');a.href=clip.url;a.download=clip.name;document.body.appendChild(a);a.click();a.remove();clipSaved();
- say(IOS?'Video đã tải về. Ba mẹ mở <b>Tệp › Tải xuống</b> (hoặc biểu tượng mũi tên ở thanh địa chỉ Safari) để xem. Muốn lưu vào Ảnh thì mở video, bấm nút chia sẻ rồi chọn <b>Lưu video</b>.':(clip.name.endsWith('.webm')?'Video đã tải về (đuôi .webm). Nếu Zalo không gửi được, ba mẹ mở bằng Chrome rồi chia sẻ.':'Video đã tải về thư mục Tải xuống.'));}
+ const web=clip.name.endsWith('.webm')?' Video có đuôi .webm: nếu máy chưa mở được thì ba mẹ xem bằng Chrome.':'';
+ say(IOS?'Video đã tải về. Ba mẹ mở <b>Tệp › Tải xuống</b> (hoặc biểu tượng mũi tên ở thanh địa chỉ Safari) để xem. Muốn lưu vào <b>Ảnh</b> thì mở video, bấm nút chia sẻ rồi chọn <b>Lưu video</b>.'
+  :(/Android/i.test(navigator.userAgent)?'Video đã tải về. Ba mẹ bấm <b>Mở</b> ở thông báo vừa hiện, hoặc vào <b>Tệp › Tải xuống</b> (hay album <b>Download</b> trong Thư viện / Ảnh).'+web
+  :'Video đã tải về thư mục <b>Tải xuống</b> của máy.'+web));}
 
 $('#tVideo').onclick=()=>{if(mode==='rec')return;stopAll();stopAud();tab='video';history.replaceState(null,'','#video');renderPanel();seek();};
 $('#tDub').onclick=()=>{mv.pause();stopAud();tab='dub';history.replaceState(null,'','#dub');renderPanel();seek();recoverCheck();};
