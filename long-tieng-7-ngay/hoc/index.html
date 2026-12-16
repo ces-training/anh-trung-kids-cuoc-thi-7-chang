@@ -169,26 +169,27 @@ img{-webkit-user-drag:none;user-select:none}
 .d-little{--dc:#e9771a}.d-seedling{--dc:#2f8f3e}.d-canopy{--dc:#2b7fd0}
 .cg{--uc:#2f8f3e}
 /* màn chọn chương trình (sau khi chọn đường): chương trình đang mở là thẻ rộng, các bộ truyện chưa lên web là thẻ trưng bày có ổ khoá nhỏ */
-.pick{width:min(680px,100%);margin:0 auto;padding:22px 14px 40px;display:grid;gap:26px}
+.pick{width:min(760px,100%);margin:0 auto;padding:22px 14px 40px;display:grid;gap:26px}
 .pick .lead{margin:0;text-align:center;color:#fff;font-size:24px;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
 .pick .sub{margin:0;text-align:center;color:#fff;font-size:22px;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
-.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
-@media (min-width:560px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 20px}
+@media (min-width:600px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kc{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border:0;cursor:pointer;color:var(--ink);font:inherit;background:#fff4d8}
 .kc:active{transform:translateY(3px)}
-.kc .cv{position:relative;height:130px;display:flex;align-items:center;justify-content:center;background:var(--cc);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2);overflow:hidden;padding:12px 10px 14px}
-.kc .cv img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
+.kc .cv{position:relative;display:block;aspect-ratio:16/9;background:var(--cc);overflow:hidden}
+.kc .cv img{display:block;width:100%;height:100%;object-fit:cover}
 .duong.kv{grid-template-columns:1fr;gap:10px;padding:12px 12px 14px}
-.duong.kv .pic{min-height:0;height:190px;flex-direction:row;align-items:center;justify-content:center;padding:14px 10px 18px}
-.duong.kv .pic img{height:auto;width:auto;max-width:100%;max-height:100%;object-fit:contain;filter:none;box-shadow:0 0 0 3px var(--ink),0 5px 0 3px rgba(46,34,56,.3)}
+.duong.kv .pic{min-height:0;aspect-ratio:16/9;display:block;padding:0;overflow:hidden;background:var(--dc)}
+.duong.kv .pic img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;filter:none}
 .duong.kv .pic .bdg{position:absolute;left:8px;top:8px}
-.sh-h img.cvimg{height:auto;width:104px;max-height:90px;object-fit:contain;margin-top:-44px;filter:none;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
-.kc .lk{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;background:#fff4d8;box-shadow:0 0 0 2px var(--ink);font-size:18px;line-height:1}
-.kc .tx{display:grid;gap:4px;padding:8px 8px 10px;align-content:start;min-width:0}
-.kc .nm{font-size:22px;line-height:.98;overflow-wrap:anywhere}
-.kc .zh{font-size:20px;line-height:1}
-.kc .sb{font-size:18px;line-height:1;color:var(--mute)}
-.kc .chip{justify-self:start;font-size:17px;line-height:1.1;background:#e7e1d6;color:#7b6a70}
+.sheet img.cvbig{display:block;width:calc(100% - 4px);margin:2px;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
+.kc .lk{position:absolute;right:8px;top:8px;width:38px;height:38px;display:grid;place-items:center;background:#fff4d8;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px rgba(46,34,56,.35);font-size:22px;line-height:1}
+.kc .cn{position:absolute;left:8px;bottom:8px;font-size:20px;line-height:1.1;padding:2px 10px 3px;background:#fff4d8;color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.pick .cnt{margin:-18px 0 0;text-align:center;color:#fff;font-size:24px;line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.kc .tx{display:grid;gap:4px;padding:10px 12px 12px;align-content:start;min-width:0}
+.kc .nm{font-size:28px;line-height:.98;overflow-wrap:anywhere}
+.kc .zh{font-size:24px;line-height:1}
+.kc .sb{font-size:21px;line-height:1;color:var(--mute)}
 .stop.soon .tag{background:#e7e1d6;color:#8f877d}
 .choosing #lcMusicBtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -234,7 +235,7 @@ img{-webkit-user-drag:none;user-select:none}
 
 <script src="../assets/lich.js"></script>
 <script src="../assets/lo-trinh.js"></script>
-<script src="../assets/kho-truyen.js?v=5"></script>
+<script src="../assets/kho-truyen.js?v=6"></script>
 <script src="../nong-trai/data.js"></script>
 <script src="../nong-trai/farm-core.js"></script>
 <script>
@@ -434,7 +435,7 @@ function initChoose(){
 /* ---------- màn chọn chương trình ---------- */
 function openLock(k){
   const sh = $("sheet");
-  sh.innerHTML = '<div class="sh-h"><img class="cvimg" src="../assets/' + k.img + '" alt=""><div><span class="chip">🔒 ĐANG KHOÁ</span><h3>' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + '<small>' + esc(k.sub) + '</small></h3><p>Chương trình này đang khoá. Ba mẹ liên hệ CES để được mở cho con nhé.</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div>' +
+  sh.innerHTML = '<img class="cvbig" src="../assets/' + k.img + '" alt=""><div class="sh-h"><div><span class="chip">🔒 ĐANG KHOÁ</span><h3>' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + '<small>' + esc(k.sub) + '</small></h3><p>Chương trình này đang khoá. Ba mẹ liên hệ CES để được mở cho con nhé.</p></div><button class="x" type="button" data-x aria-label="Đóng">X</button></div>' +
     '<div class="items"><a class="btn item" href="https://zalo.me/0974840845" target="_blank" rel="noopener" style="background:#0068FF"><span class="t">Nhắn Zalo CES<small>0974.840.845</small></span><span class="st">▶</span></a></div>';
   sh.onclick = e => { if(e.target.closest("[data-x]")) closeSheet(); };
   $("ov").hidden = false;
@@ -454,9 +455,10 @@ function initPick(){
         '<span class="btn go">' + (s.done ? '▶ HỌC TIẾP' : '▶ VÀO HỌC') + '</span></div></a>';
     });
     if(others.length){
-      h += '<p class="sub">Sắp mở thêm</p><div class="kgrid">';
+      const tot = others.reduce((a, k) => a + (k.n || 0), 0), hon = Math.floor(tot / 100) * 100;
+      h += '<p class="sub">Sắp mở thêm</p><p class="cnt">' + others.length + ' bộ truyện' + (hon ? ' · hơn ' + hon + ' bài' : '') + '</p><div class="kgrid">';
       others.forEach((k, i) => {
-        h += '<button class="kc pxf" type="button" data-k="' + i + '" aria-label="' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + ' · ' + esc(k.sub) + ' · đang khoá"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt=""><span class="lk" aria-hidden="true">' + (icon("locked", 24, 1.1) || "🔒") + '</span></span><span class="tx"><span class="nm">' + esc(k.ten) + '</span>' + (k.zh ? '<span class="zh">' + esc(k.zh) + '</span>' : '') + '<span class="sb">' + esc(k.sub) + '</span>' + (k.so ? '<span class="chip">' + esc(k.so) + '</span>' : '') + '</span></button>';
+        h += '<button class="kc pxf" type="button" data-k="' + i + '" aria-label="' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + ' · ' + esc(k.sub) + ' · đang khoá"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt="" loading="lazy" decoding="async"><span class="lk" aria-hidden="true">' + (icon("locked", 24, 1.1) || "🔒") + '</span>' + (k.so ? '<span class="cn">' + esc(k.so) + '</span>' : '') + '</span><span class="tx"><span class="nm">' + esc(k.ten) + '</span>' + (k.zh ? '<span class="zh">' + esc(k.zh) + '</span>' : '') + '<span class="sb">' + esc(k.sub) + '</span></span></button>';
       });
       h += '</div>';
     }
