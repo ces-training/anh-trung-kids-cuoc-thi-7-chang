@@ -169,7 +169,7 @@ img{-webkit-user-drag:none;user-select:none}
 .d-little{--dc:#e9771a}.d-seedling{--dc:#2f8f3e}.d-canopy{--dc:#2b7fd0}
 .cg{--uc:#2f8f3e}
 /* màn chọn chương trình (sau khi chọn đường): 1 thẻ đang mở + 17 bộ truyện khoá đều nằm trong MỘT màn hình, không cuộn. Số cột do JS (fitPick) chọn theo cỡ màn hình, bìa luôn 16:9 */
-.pick{width:min(1320px,100%);margin:0 auto;padding:8px 14px 12px;display:grid;gap:8px}
+.pick{width:min(1320px,100%);margin:0 auto;padding:6px 14px 10px;display:grid;gap:6px}
 .pick .lead{margin:0;text-align:center;color:#fff;font-size:22px;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
 .pick .lead small{display:block;margin-top:3px;font-size:18px;line-height:1.05}
 .kgrid{--c:3;--f:14px;--gap:8px;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:var(--gap)}
@@ -190,9 +190,24 @@ img{-webkit-user-drag:none;user-select:none}
 .kc .zh{font-size:calc(var(--f)*.9);line-height:1}
 .kc .sb{font-size:calc(var(--f)*.78);line-height:1;color:var(--mute)}
 .kgrid[data-sz="s"] .zh,.kgrid[data-sz="s"] .sb,.kgrid[data-sz="m"] .sb{display:none}
-.kopen{outline:4px solid var(--dc);outline-offset:0}
-.kopen .nm{font-family:'Silkscreen','VT323',monospace;font-weight:700;color:var(--dc)}
-.kopen .go{justify-self:start;font-size:calc(var(--f)*.9);line-height:1;padding:2px 7px 3px;background:var(--dc);color:#fff;box-shadow:0 0 0 2px var(--ink)}
+.kopen{--hf:18px;outline:5px solid var(--dc);outline-offset:0;animation:kglow 1.2s steps(2) infinite;z-index:1}
+@keyframes kglow{0%{outline-color:var(--dc)}50%{outline-color:#ffd23f}}
+.kopen.big{grid-column:span 2;grid-row:span 2}
+.kopen.ban{grid-column:1/-1;flex-direction:row}
+.kopen.ban .cv{width:42%;flex:none;align-self:flex-start}
+.kopen .bdg{font-size:calc(var(--hf)*.8);left:6px;top:6px}
+.kopen .tx{display:flex;flex-direction:column;gap:5px;flex:1;padding:8px 10px 10px;min-width:0}
+.kopen .nm{font-family:'Silkscreen','VT323',monospace;font-weight:700;color:var(--dc);font-size:calc(var(--hf)*1.35);line-height:1}
+.kopen .nx{font-size:calc(var(--hf)*.9);line-height:1.05;color:var(--ink)}
+.kopen .nx i{font-style:normal;display:block}
+.kopen .nx b{font-weight:400;display:block;color:var(--dc)}
+.kopen.ban .nx i{display:none}
+.kopen.ban .tx{padding:6px 10px 8px;gap:4px}
+.kopen .pg{display:flex;align-items:center;gap:8px}
+.kopen .pgb{flex:1;height:12px;background:#e8dcc0;box-shadow:0 0 0 2px var(--ink);position:relative}
+.kopen .pgb i{position:absolute;inset:0 auto 0 0;background:var(--dc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.kopen .pg em{font-style:normal;font-size:calc(var(--hf)*.82);line-height:1;white-space:nowrap;color:var(--mute)}
+.kopen .go{margin-top:auto;justify-self:stretch;text-align:center;font-size:calc(var(--hf)*1.1);line-height:1;padding:5px 8px 7px;background:var(--dc);color:#fff;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(0,0,0,.3)}
 .sheet img.cvbig{display:block;width:calc(100% - 4px);margin:2px;aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 2px var(--ink),0 4px 0 2px rgba(46,34,56,.3)}
 .stop.soon .tag{background:#e7e1d6;color:#8f877d}
 .choosing #lcMusicBtn{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
@@ -440,16 +455,18 @@ function initChoose(){
 /* chọn số cột để cả màn chọn chương trình vừa trong một màn hình (bìa to nhất có thể): thử từ ít cột (thẻ to) đến nhiều cột, lấy số cột đầu tiên mà cả lưới nằm gọn trong màn hình và không đè nút nhạc */
 function fitPick(){
   const g = document.querySelector("#pick .kgrid"); if(!g) return;
-  const W = g.clientWidth, gap = W < 520 ? 8 : 14, lim = window.innerHeight - 12, btn = $("lcMusicBtn"), tiles = [...g.children];
+  const W = g.clientWidth, gap = W < 520 ? 8 : 14, lim = window.innerHeight - 12, btn = $("lcMusicBtn"), tiles = [...g.children], hero = g.querySelector(".kopen");
   g.style.setProperty("--gap", gap + "px");
-  const apply = c => { const tw = (W - (c - 1) * gap) / c; g.style.setProperty("--c", c); g.style.setProperty("--f", Math.max(13, Math.min(24, tw * .115)).toFixed(1) + "px"); g.dataset.sz = "s"; g.dataset.t = tw < 130 ? "1" : ""; return tw; };
+  const apply = c => { const tw = (W - (c - 1) * gap) / c; g.style.setProperty("--c", c); g.style.setProperty("--f", Math.max(13, Math.min(24, tw * .115)).toFixed(1) + "px"); g.dataset.sz = "s"; g.dataset.t = tw < 130 ? "1" : "";
+    if(hero){ const big = c >= 5; hero.classList.toggle("big", big); hero.classList.toggle("ban", !big); const hw = big ? tw * 2 + gap : W; hero.style.setProperty("--hf", Math.max(14, Math.min(big ? 26 : 18, hw * (big ? .08 : .042))).toFixed(1) + "px"); }
+    return tw; };
   const fits = () => {
     if(g.getBoundingClientRect().bottom > lim) return false;
     if(btn && getComputedStyle(btn).display !== "none"){ const b = btn.getBoundingClientRect(); for(const t of tiles){ const q = t.getBoundingClientRect(); if(q.right > b.left && q.left < b.right && q.bottom > b.top - 4 && q.top < b.bottom) return false; } }
     return true;
   };
   let pick = 3, ok = false;
-  for(let c = 1; c <= 10; c++){ if(apply(c) < 76) break; pick = c; if(fits()){ ok = true; break; } }
+  for(let c = 2; c <= 10; c++){ if(apply(c) < 76) break; pick = c; if(fits()){ ok = true; break; } }
   const tw = apply(pick);
   if(ok){ const f = parseFloat(g.style.getPropertyValue("--f")); g.dataset.sz = f >= 15.4 ? "l" : "m"; if(!fits()){ g.dataset.sz = "m"; if(!fits()) g.dataset.sz = "s"; } }
   g.parentElement.style.paddingBottom = ok ? "" : "64px"; /* màn quá bé không vừa: cho cuộn thêm để hàng cuối không bị nút nhạc che */
@@ -474,10 +491,12 @@ function initPick(){
     const tot = others.reduce((a, k) => a + (k.n || 0), 0), hon = Math.floor(tot / 100) * 100;
     let h = '<p class="lead">Chọn chương trình con muốn lồng tiếng.<small>' + others.length + ' bộ truyện sắp mở thêm' + (hon ? ' · hơn ' + hon + ' bài' : '') + '</small></p><div class="kgrid">';
     ops.forEach(k => {
-      const s = stat(TRK), pc = s.ok ? Math.round(s.done / s.ok * 100) : 0;
-      h += '<a class="kc kopen pxf d-' + TRK.id + '" href="?lt=' + TRK.id + '&ct=' + k.id + qs + '" aria-label="' + esc(k.ten) + ' · đang mở"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt=""><span class="chip gy bdg">Đang mở</span>' +
-        (s.ok ? '<span class="cn">' + s.done + '/' + s.ok + ' bài</span><span class="bar"><i style="width:' + pc + '%"></i></span>' : '') +
-        '</span><span class="tx"><span class="nm">' + esc(k.ten.toUpperCase()) + '</span><span class="go">▶ ' + (s.done ? 'HỌC TIẾP' : 'VÀO HỌC') + '</span></span></a>';
+      const s = stat(TRK), pc = s.ok ? Math.round(s.done / s.ok * 100) : 0, S0 = status(), d0 = DAYS[S0.cur];
+      const nx = !d0 || d0.soon ? "Sắp mở" : S0.all ? "Xong cả lộ trình!" : S0.wait ? "Bài tiếp theo đang dựng" : lbl(S0.cur) + " · " + d0.tag;
+      h += '<a class="kc kopen pxf d-' + TRK.id + '" href="?lt=' + TRK.id + '&ct=' + k.id + qs + '" aria-label="' + esc(k.ten) + ' · đang học · ' + esc(nx) + '"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt=""><span class="chip gy bdg">' + (s.done ? 'ĐANG HỌC' : 'ĐANG MỞ') + '</span></span>' +
+        '<span class="tx"><span class="nm">' + esc(k.ten.toUpperCase()) + '</span><span class="nx">' + (S0.all || S0.wait || !d0 || d0.soon ? esc(nx) : '<i>Bài tiếp theo: </i><b>' + esc(nx) + '</b>') + '</span>' +
+        (s.ok ? '<span class="pg"><span class="pgb"><i style="width:' + pc + '%"></i></span><em>' + s.done + '/' + s.ok + ' bài đã học</em></span>' : '') +
+        '<span class="go">▶ ' + (s.done ? 'HỌC TIẾP' : 'VÀO HỌC') + '</span></span></a>';
     });
     others.forEach((k, i) => {
       h += '<button class="kc pxf" type="button" data-k="' + i + '" aria-label="' + esc(k.ten) + (k.zh ? ' ' + esc(k.zh) : '') + ' · ' + esc(k.sub) + ' · đang khoá"><span class="cv" style="--cc:' + k.cc + '"><img src="../assets/' + k.img + '" alt="" decoding="async"><span class="lk" aria-hidden="true">' + (icon("locked", 24, 1.1) || "🔒") + '</span>' + (k.so ? '<span class="cn">' + esc(k.so) + '</span>' : '') + '</span><span class="tx"><span class="nm">' + esc(k.ten) + '</span>' + (k.zh ? '<span class="zh">' + esc(k.zh) + '</span>' : '') + '<span class="sb">' + esc(k.sub) + '</span></span></button>';
