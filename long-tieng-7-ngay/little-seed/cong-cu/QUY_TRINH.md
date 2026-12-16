@@ -1,6 +1,6 @@
 # Dựng dần bài cho ba lộ trình (nhánh lo-trinh-3-duong)
 
-Nhánh này CHỈ để dựng và xem thử. KHÔNG đẩy vào `main`, không đổi web thật. Web thật chỉ đổi khi chị Duyên duyệt rõ ràng và sau 20/12/2026 (hết Chặng 1 của cuộc thi).
+TRẠNG THÁI: chặng 1 (7 nút đầu mỗi đường) đã được chị Duyên cho đưa lên WEB THẬT (main) ngày 16/12/2026. Chị bảo tạm dừng dựng thêm để chị chỉnh tiếp. Từ đây: mở chặng mới thì làm trên nhánh phụ `lo-trinh-3-duong`, báo chị xem, và chỉ vào `main` khi chị nói rõ. Không có lịch tự động.
 
 ## Đang có gì
 - `long-tieng-7-ngay/hoc/index.html`: bản đồ ba lộ trình (đánh số "Bài 1, 2, 3…" theo vị trí trong lộ trình; mở theo chặng, mỗi chặng 7 nút, thêm một chặng "Sắp có").
