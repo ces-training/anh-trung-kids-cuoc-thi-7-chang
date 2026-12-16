@@ -1,0 +1,173 @@
+{
+ "id": "where-am-i-05",
+ "title": "Where Am I? · Bài 5",
+ "titleZh": "我在哪里？5 我看到红色的餐巾",
+ "source": "Little Fox Chinese · Where Am I (Level 1) · bài 5",
+ "level": "YCT chờ chốt",
+ "voice": "AI thử",
+ "words": [
+  {
+   "key": "canjin",
+   "zh": "餐巾",
+   "py": "cān jīn",
+   "en": "napkin",
+   "vi": "khăn ăn",
+   "img": "img/w_canjin.webp",
+   "azh": "audio/w_canjin_zh.mp3",
+   "aen": "audio/w_canjin_en.mp3"
+  },
+  {
+   "key": "caidan",
+   "zh": "菜单",
+   "py": "cài dān",
+   "en": "menu",
+   "vi": "thực đơn",
+   "img": "img/w_caidan.webp",
+   "azh": "audio/w_caidan_zh.mp3",
+   "aen": "audio/w_caidan_en.mp3"
+  },
+  {
+   "key": "chazi",
+   "zh": "叉子",
+   "py": "chā zi",
+   "en": "fork",
+   "vi": "cái nĩa",
+   "img": "img/w_chazi.webp",
+   "azh": "audio/w_chazi_zh.mp3",
+   "aen": "audio/w_chazi_en.mp3"
+  },
+  {
+   "key": "panzi",
+   "zh": "盘子",
+   "py": "pán zi",
+   "en": "plate",
+   "vi": "cái đĩa",
+   "img": "img/w_panzi.webp",
+   "azh": "audio/w_panzi_zh.mp3",
+   "aen": "audio/w_panzi_en.mp3"
+  },
+  {
+   "key": "zhuozi",
+   "zh": "桌子",
+   "py": "zhuō zi",
+   "en": "table",
+   "vi": "cái bàn",
+   "img": "img/w_zhuozi.webp",
+   "azh": "audio/w_zhuozi_zh.mp3",
+   "aen": "audio/w_zhuozi_en.mp3"
+  },
+  {
+   "key": "fuwuyuan",
+   "zh": "服务员",
+   "py": "fú wù yuán",
+   "en": "waiter",
+   "vi": "nhân viên phục vụ",
+   "img": "img/w_fuwuyuan.webp",
+   "azh": "audio/w_fuwuyuan_zh.mp3",
+   "aen": "audio/w_fuwuyuan_en.mp3"
+  },
+  {
+   "key": "shiwu",
+   "zh": "食物",
+   "py": "shí wù",
+   "en": "food",
+   "vi": "thức ăn",
+   "img": "img/w_shiwu.webp",
+   "azh": "audio/w_shiwu_zh.mp3",
+   "aen": "audio/w_shiwu_en.mp3"
+  },
+  {
+   "key": "canting",
+   "zh": "餐厅",
+   "py": "cān tīng",
+   "en": "restaurant",
+   "vi": "nhà hàng",
+   "img": "img/w_canting.webp",
+   "azh": "audio/w_canting_zh.mp3",
+   "aen": "audio/w_canting_en.mp3"
+  }
+ ],
+ "sents": [
+  {
+   "zh": "我看到红色的餐巾。",
+   "py": "wǒ kàn dào hóng sè de cān jīn",
+   "en": "I see a red napkin.",
+   "vi": "Con thấy chiếc khăn ăn màu đỏ.",
+   "img": "img/w_canjin.webp",
+   "azh": "audio/s1_zh.mp3",
+   "aen": "audio/s1_en.mp3"
+  },
+  {
+   "zh": "我看到一张菜单。",
+   "py": "wǒ kàn dào yì zhāng cài dān",
+   "en": "I see a menu.",
+   "vi": "Con thấy một tờ thực đơn.",
+   "img": "img/w_caidan.webp",
+   "azh": "audio/s2_zh.mp3",
+   "aen": "audio/s2_en.mp3"
+  },
+  {
+   "zh": "我看到叉子。",
+   "py": "wǒ kàn dào chā zi",
+   "en": "I see a fork.",
+   "vi": "Con thấy cái nĩa.",
+   "img": "img/w_chazi.webp",
+   "azh": "audio/s3_zh.mp3",
+   "aen": "audio/s3_en.mp3"
+  },
+  {
+   "zh": "我看到白色的盘子。",
+   "py": "wǒ kàn dào bái sè de pán zi",
+   "en": "I see a white plate.",
+   "vi": "Con thấy cái đĩa màu trắng.",
+   "img": "img/w_panzi.webp",
+   "azh": "audio/s4_zh.mp3",
+   "aen": "audio/s4_en.mp3"
+  },
+  {
+   "zh": "我看到桌子。",
+   "py": "wǒ kàn dào zhuō zi",
+   "en": "I see a table.",
+   "vi": "Con thấy cái bàn.",
+   "img": "img/w_zhuozi.webp",
+   "azh": "audio/s5_zh.mp3",
+   "aen": "audio/s5_en.mp3"
+  },
+  {
+   "zh": "我看到很忙的服务员。",
+   "py": "wǒ kàn dào hěn máng de fú wù yuán",
+   "en": "I see a very busy waiter.",
+   "vi": "Con thấy anh phục vụ rất bận.",
+   "img": "img/w_fuwuyuan.webp",
+   "azh": "audio/s6_zh.mp3",
+   "aen": "audio/s6_en.mp3"
+  },
+  {
+   "zh": "我看到很多食物。",
+   "py": "wǒ kàn dào hěn duō shí wù",
+   "en": "I see a lot of food.",
+   "vi": "Con thấy rất nhiều thức ăn.",
+   "img": "img/w_shiwu.webp",
+   "azh": "audio/s7_zh.mp3",
+   "aen": "audio/s7_en.mp3"
+  },
+  {
+   "zh": "我在哪里？",
+   "py": "wǒ zài nǎ lǐ",
+   "en": "Where am I?",
+   "vi": "Con đang ở đâu nhỉ?",
+   "img": "img/s_q.webp",
+   "azh": "audio/s8_zh.mp3",
+   "aen": "audio/s8_en.mp3"
+  },
+  {
+   "zh": "我在一家餐厅。",
+   "py": "wǒ zài yì jiā cān tīng",
+   "en": "I am in a restaurant.",
+   "vi": "Con đang ở một nhà hàng.",
+   "img": "img/w_canting.webp",
+   "azh": "audio/s9_zh.mp3",
+   "aen": "audio/s9_en.mp3"
+  }
+ ]
+}
