@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Bài học Little Seed cho bé 4–8 tuổi học tiếng Anh và tiếng Trung: truyện lật trang có tiếng, thẻ từ, cụm từ, câu, lồng tiếng bằng giọng của bé, phiếu bài tập in được. Giống một cuốn truyện tranh song ngữ có nút nghe.">
 <link rel="icon" href="../assets/pixel/sun.png">
 <script src="../assets/lc-track.js"></script>
+<script src="../assets/fb-mau.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
 <style>
@@ -106,6 +107,7 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;max-width:90vw;z-index:9}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<link rel="stylesheet" href="ls-extra.css?v=1">
 </head>
 <body>
 <div class="wrap">
@@ -115,7 +117,10 @@ h3.sec{font-size:20px;margin:16px 0 6px}
   <main id="main" class="panel" aria-live="polite"></main>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div id="fpHold" hidden><div id="fpick" class="fpick"></div></div>
 <script src="ls-bai.js"></script>
+<script src="../assets/khung-camera.js?v=1"></script>
+<script src="ls-dub.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -255,12 +260,13 @@ const DUB = {lang: "en", takes: {}, rec: null, fin: {}, noMic: !(navigator.media
 const need = L => Math.min(8, L.pages.filter(p => p.en || p.zh).length || 8);
 const lineOf = (pg, l) => l === "en" ? pg.en : pg.zh;
 function viewDub(L, i){
+  const DH = $("dubHost") || $("main");
   stopAll(); const P = L.pages.map((p, k) => Object.assign({k}, p)).filter(p => L.kind === "bb" && !D.bigbooks[L.u].text ? true : (p.en || p.zh));
-  if(!P.length){ $("main").innerHTML = '<p class="hint">Bài này chưa có lời để lồng tiếng.</p>'; return; }
+  if(!P.length){ DH.innerHTML = '<p class="hint">Bài này chưa có lời để lồng tiếng.</p>'; return; }
   const lang = DUB.lang, key = L.id + ":" + lang, T = DUB.takes[key] = DUB.takes[key] || {};
   DUB.i = Math.max(0, Math.min(P.length - 1, i == null ? (DUB.i || 0) : i)); const pg = P[DUB.i], done = Object.keys(T).length, nd = need(L);
   const txt = clean(lineOf(pg, lang)) || (lang === "en" ? "English" : "中文");
-  $("main").innerHTML =
+  DH.innerHTML =
    '<div class="langs" role="group" aria-label="Chọn tiếng"><button class="lang" data-l="en" type="button" aria-pressed="' + (lang === "en") + '">English</button><button class="lang" data-l="zh" type="button" aria-pressed="' + (lang === "zh") + '">中文</button></div>' +
    '<p class="hint">Con nghe cô đọc mẫu, rồi bấm ● và đọc theo. Con thu ít nhất ' + nd + ' trang là xong bài.</p>' +
    '<div class="book"><div class="pic">' + img(pg.img) + '<span class="pg">' + (DUB.i + 1) + ' / ' + P.length + '</span></div><div class="tx">' +
@@ -271,13 +277,26 @@ function viewDub(L, i){
      '<div class="nav"><button class="btn w" id="dPrev" type="button"' + (DUB.i ? "" : " disabled") + '>← Trước</button><button class="btn g" id="dNext" type="button"' + (DUB.i < P.length - 1 ? "" : " disabled") + '>Sau →</button><button class="btn p" id="dAll" type="button"' + (done ? "" : " disabled") + '>▶ Nghe truyện con lồng</button></div>' +
      (DUB.fin[L.id] ? '<div class="win">⭐ Con lồng tiếng xong bài rồi! 太棒了！</div>' : "") +
    '</div></div>';
-  $("main").querySelectorAll(".lang").forEach(b => b.onclick = () => { DUB.lang = b.dataset.l; viewDub(L, DUB.i); });
+  DH.querySelectorAll(".lang").forEach(b => b.onclick = () => { DUB.lang = b.dataset.l; viewDub(L, DUB.i); });
   $("dMod").onclick = async () => { stopAll(); await say(lang === "en" ? pg.ae : pg.az, lineOf(pg, lang), lang); };
   $("dPrev").onclick = () => viewDub(L, DUB.i - 1); $("dNext").onclick = () => viewDub(L, DUB.i + 1);
   $("dBack").onclick = async () => { stopAll(); if(T[pg.k]) await playUrl(T[pg.k]); };
   $("dAll").onclick = async () => { stopAll(); const my = RUN; for(let q = 0; q < P.length; q++){ if(my !== RUN) return; if(!T[P[q].k]) continue; DUB.i = q; viewDub(L, q); RUN = my; await playUrl(T[P[q].k]); await wait(250); } };
   if($("dRec")) $("dRec").onclick = () => toggleRec(L, P, pg, T);
   if($("dFile")) $("dFile").onchange = e => { const f = e.target.files && e.target.files[0]; if(!f) return; stopAll(); const old = T[pg.k]; T[pg.k] = URL.createObjectURL(f); if(old) try{ URL.revokeObjectURL(old); }catch(x){} afterTake(L, T); viewDub(L, DUB.i); };
+}
+let DUBMODE = "video";
+function dubEnv(L){
+  const k = (D.items || []).indexOf(L.id) + 1;
+  return {L, ROOT, esc, clean, pos: k || 1, chipText: POS(L.id) || L.chip, color: L.color, title: L.title, preview: PREV, toast,
+    done: how => { DUB.fin[L.id] = true; finishLesson(L, how); }, openHub: () => open(L.id, "hd")};
+}
+function viewDubTab(L){
+  stopAll(); if(window.LSDUB) LSDUB.unmount();
+  const modes = [["video", "🎬 Quay video (camera)"], ["pages", "🎙 Thu từng trang"]];
+  $("main").innerHTML = '<div class="ld-modes" role="group" aria-label="Cách lồng tiếng">' + modes.map(m => '<button class="lang" type="button" data-dm="' + m[0] + '" aria-pressed="' + (DUBMODE === m[0]) + '">' + m[1] + '</button>').join("") + '</div><div id="dubHost"></div>';
+  $("main").querySelectorAll("[data-dm]").forEach(b => b.onclick = () => { DUBMODE = b.dataset.dm; viewDubTab(L); });
+  if(DUBMODE === "video" && window.LSDUB) LSDUB.mount($("dubHost"), dubEnv(L)); else viewDub(L, 0);
 }
 function afterTake(L, T){ const nd = need(L); if(Object.keys(T).length >= nd && !DUB.fin[L.id]){ DUB.fin[L.id] = true; finishLesson(L, "Lồng tiếng"); } }
 async function toggleRec(L, P, pg, T){
@@ -327,6 +346,7 @@ let ON_FROM = "";
 
 /* ---------- vẽ trang ---------- */
 function render(){
+  if(window.LSDUB) LSDUB.unmount();
   const id = ID(); const L = lessonOf(id); LS = L;
   if(!L){ $("ttl").textContent = "Bài chưa có"; $("main").innerHTML = '<p class="hint">Không tìm thấy bài này.</p>'; $("tabs").innerHTML = ""; return; }
   document.title = L.chip + " · " + L.title + " · Little Seed";
@@ -340,7 +360,7 @@ function render(){
     (ON_FROM ? '<button class="tab" type="button" id="backOn">← Về ôn</button>' : "");
   $("tabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => open(id, b.dataset.t));
   const bo = $("backOn"); if(bo) bo.onclick = () => { const f = ON_FROM; ON_FROM = ""; open(f, ""); };
-  if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDub(L, 0); else if(TAB === "phieu") viewWs(L); else viewBook(L, 0);
+  if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDubTab(L); else if(TAB === "phieu") viewWs(L); else viewBook(L, 0);
 }
 function open(id, tab){ stopAll(); setHash(id, tab); render(); window.scrollTo(0, 0); }
 addEventListener("hashchange", render);
