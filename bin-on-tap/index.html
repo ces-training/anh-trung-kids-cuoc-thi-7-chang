@@ -435,6 +435,12 @@ window.PIC = function(id, c, o){
 };
 })();
 
+/* Thứ trong tuần: tờ lịch màu + món ăn của ngày (Healthy Kids) */
+window.DAYS = [["Monday","MON","#ef5b5b","apple"],["Tuesday","TUE","#ff9f3a","carrot"],["Wednesday","WED","#e0b400","pear"],["Thursday","THU","#4dbb5a","rice"],["Friday","FRI","#4aa8ff","pizza"],["Saturday","SAT","#2b6fd6","icecream"],["Sunday","SUN","#9b6be0","salad"]];
+window.DAYPIC = function(i){ const [, ab, c, f] = DAYS[i];
+  const food = PIC(f).replace(/^<svg /, '<svg x="60" y="8" width="58" height="60" ');
+  return `<svg viewBox="0 0 120 76" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="8" width="52" height="62" rx="6" fill="#fff" stroke="#2e2238" stroke-width="3"/><path d="M4 14 a6 6 0 0 1 6 -6 h40 a6 6 0 0 1 6 6 v12 h-52z" fill="${c}" stroke="#2e2238" stroke-width="3"/><rect x="14" y="3" width="5" height="11" rx="2.5" fill="#2e2238"/><rect x="41" y="3" width="5" height="11" rx="2.5" fill="#2e2238"/><text x="30" y="23.5" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="12" fill="#fff">${ab}</text><text x="30" y="58" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="28" fill="${c}">${i + 1}</text>${food}</svg>`; };
+
 </script>
 <script>
 /* Khung camera để bé tự chọn (chị Duyên yêu cầu 15/12/2026).
@@ -1296,7 +1302,8 @@ const ADJ = {
  different: {pic: two(P("shell","#ffc3b8"), P("shell","#bfe6ff")), word:"different", vi:"khác nhau", sen:"These shells are different.", say:["different.","These shells are different."]}
 };
 const DAYSW = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], DAYVI = ["Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy","Chủ Nhật"], DAYCOL = ["#ef5b5b","#ff9f3a","#ffd43b","#4dbb5a","#4aa8ff","#2b6fd6","#9b6be0"];
-const dayCard = i => ({pic: `<div class="dayc" style="--dc:${DAYCOL[i]}">${DAYSW[i]}</div>`, word: DAYSW[i], vi: DAYVI[i], sen: `Today is ${DAYSW[i]}.`, say: [DAYSW[i] + ".", `Today is ${DAYSW[i]}.`]});
+const DAYFOOD = ["apples","carrots","pears","rice","pizza","ice cream","salad"];
+const dayCard = i => ({pic: DAYPIC(i), word: DAYSW[i], vi: DAYVI[i], sen: `Today is ${DAYSW[i]}. On ${DAYSW[i]}, I eat ${DAYFOOD[i]}.`, say: [DAYSW[i] + ".", `Today is ${DAYSW[i]}.`, `On ${DAYSW[i]}, I eat ${DAYFOOD[i]}.`]});
 
 /* ================= SINH CÂU HỎI ================= */
 const opt = (html, desc, cls) => ({html, desc, cls});
@@ -1345,6 +1352,8 @@ const G = {
  /* âm đầu: nghe từ, chọn chữ */
  whichLetter: (Ls, n) => { const out = []; for(let i = 0; i < n; i++){ const L = pick(Ls), w = pick(LW[L]), os = shuf(Ls.length > 3 ? [L, ...shuf(Ls.filter(x => x !== L)).slice(0, 2)] : Ls.slice());
    out.push(Q(en(w) + ".", os.map(x => opt(`<b class="letter">${x}<small>${x.toLowerCase()}</small></b>`, x)), os.indexOf(L), ph(L, w), `<b>${en(w)}</b> (${VI[w]}) bắt đầu bằng âm <b>${L.toLowerCase()}</b>: ${phTxt(L, w)}.`, `<span class="say-sm">Âm đầu là gì?</span><div style="width:min(220px,60vw);margin:auto">${P(w)}</div>`)); } return out; },
+ days: (n) => { const out = []; for(let i = 0; i < n; i++){ const d = Math.random() * 7 | 0, os = shuf([d, ...shuf([0,1,2,3,4,5,6].filter(x => x !== d)).slice(0, 2)]);
+   out.push(Q(`Today is ${DAYSW[d]}.`, os.map(x => opt(DAYPIC(x), DAYSW[x] + " (" + DAYVI[x] + ")")), os.indexOf(d), `Today is ${DAYSW[d]}. On ${DAYSW[d]}, I eat ${DAYFOOD[d]}.`, `<b>${DAYSW[d]}</b> là ${DAYVI[d]}.`, "Today is …?")); } return out; },
  review: (pool, n) => { const out = []; const fs = shuf(pool); for(let i = 0; i < n; i++) out.push(fs[i % fs.length]()); return out; }
 };
 
@@ -1391,13 +1400,13 @@ const DUB = {
  "2-1": [pg("bong",P("chicken"),"Would you like some chicken? Yes, please."), pg("leo",P("salad"),"Would you like some salad? No, thank you."), pg("anna",P("rice"),"Please pass the rice. Thank you very much."), pg("xm",P("icecream"),"I like ice cream!")],
  "2-2": [pg("anna",P("tomato"),"I see something red. It's a tomato."), pg("leo",P("pear"),"I see something green. It's a pear."), pg("bong",P("carrot"),"I see something orange. It's a carrot."), pg("xm",P("plum"),"I see something purple. It's a plum.")],
  "2-3": [pg("leo",P("crab"),"Walk like a crab! Can you do it? Yes, I can."), pg("bong",P("foot"),"Stand on one foot! Yes, I can."), pg("anna",P("bicycle"),"Let's ride our bikes!"), pg("xm",P("pond"),"Let's swim in the pool!")],
- "2-4": [pg("leo",`<div></div>`,"Today is Monday."), pg("bong",P("salad"),"On Sunday, we eat salad."), pg("anna",P("pizza"),"On Friday, we eat pizza."), pg("xm",P("apple"),"Auntie Ann likes apples.")],
+ "2-4": [pg("leo",`<div></div>`,"Today is Monday."), pg("bong",DAYPIC(6),"On Sunday, we eat salad."), pg("anna",DAYPIC(4),"On Friday, we eat pizza."), pg("xm",P("apple"),"Auntie Ann likes apples.")],
  "3-0": ["worm","web","window","watermelon"].map((w,k) => pg(["leo","bong","anna","xm"][k], P(w), phTxt("W", w), "#e6f7ff")),
  "3-1": ["van","vest","violin","volcano"].map((w,k) => pg(["xm","leo","bong","anna"][k], P(w), phTxt("V", w), "#f0e8ff")),
  "3-2": ["yoyo","yarn","yak"].map((w,k) => pg(["anna","leo","bong"][k], P(w), phTxt("Y", w), "#fffbdc")),
  "3-3": [pg("leo",P("airplane","blue"),"What's that? This is a big blue plane."), pg("bong",P("pear"),"Does she like pears? Yes, she does."), pg("anna",P("teddy",null,{old:true}),"This teddy is old."), pg("xm",P("chicken"),"Would you like some chicken? Yes, please.")]
 };
-DUB["2-4"][0].inner = `<svg viewBox="0 0 120 76"><rect x="10" y="14" width="100" height="48" rx="10" fill="#ef5b5b" stroke="#2e2238" stroke-width="3"/><text x="60" y="46" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="20" fill="#fff">Monday</text></svg>`;
+DUB["2-4"][0].inner = DAYPIC(0);
 const dub = k => ({k:"dub", key:k});
 const SIMON_FARM = [["Flap like a chicken!","Vỗ cánh như con gà"],["Hop like a rabbit!","Nhảy như con thỏ"],["Waddle like a duck!","Lạch bạch như con vịt"],["Roll like a pig!","Lăn như con heo"],["Gallop like a horse!","Phi như ngựa"],["Run like a dog!","Chạy như con chó"]];
 const SIMON_BODY = [["Stand on one foot!","Đứng một chân"],["Walk like a crab!","Bò ngang như con cua"],["Put your elbow on your knee!","Đặt khuỷu tay lên đầu gối"],["Touch your foot!","Chạm vào bàn chân"],["Clap your hands!","Vỗ tay"],["Run, run, run!","Chạy tại chỗ"],["Swim, swim, swim!","Làm động tác bơi"],["Ride a bike!","Làm động tác đạp xe"]];
@@ -1420,7 +1429,7 @@ const WEEKS = [
   {d:"Thứ 3", t:"Would you like some?", icon:"chicken", who:"bong", steps:[{k:"song", songs:[SONG.fingers, SONG.D]}, {k:"cards", n:"Thẻ món ăn", cards: FOOD2.map(w => vcard(w, `Would you like some ${FOODPL[w]}?`))}, {k:"would", foods: FOODS, q:6}, {k:"quiz", n:"How many?", g:() => G.count(6)}, {k:"quiz", n:"Âm D: nghe", g:() => G.phonics("D", 6)}, dub("2-1")]},
   {d:"Thứ 4", t:"I see something red", icon:"tomato", who:"anna", steps:[{k:"song", songs:[SONG.blue, SONG.G]}, {k:"quiz", n:"I see something…", g:() => G.isee(6)}, {k:"quiz", n:"Âm G: nghe", g:() => G.phonics("G", 6)}, {k:"quiz", n:"R, D hay G?", g:() => G.whichLetter(["R","D","G"], 8)}, {k:"trace", letters:["R","D","G"], words:[]}, dub("2-2")]},
   {d:"Thứ 5", t:"Can you do it?", icon:"crab", who:"xm", steps:[{k:"song", songs:[SONG.howru, SONG.abc]}, {k:"simon", cmds:SIMON_BODY}, {k:"cards", n:"A a: thẻ", cards:[bigLetter("A")].concat(LW.A.map(w => lcard("A", w)))}, {k:"trace", letters:["A","a"], words:[]}, {k:"balloon", ids:LW.R.concat(LW.D, LW.G), q:8}, dub("2-3")]},
-  {d:"Thứ 6", t:"Today is Friday", icon:"pizza", who:"cun", steps:[{k:"song", songs:[SONG.days, SONG.abc]}, {k:"cards", n:"Thứ trong tuần", cards:[0,1,2,3,4,5,6].map(dayCard)}, {k:"quiz", n:"Ôn cả tuần", g:() => G.review([() => G.listen(FOODS,1,4)[0], () => G.likes(1)[0], () => G.count(1)[0], () => G.isee(1)[0], () => G.whichLetter(["R","D","G"],1)[0]], 10)}, {k:"memory", ids:FOODS, n:6}, {k:"find", L:"R", others:"DGBPKrdg", also:"DG"}, dub("2-4")]}]},
+  {d:"Thứ 6", t:"Today is Friday", icon:"pizza", who:"cun", steps:[{k:"song", songs:[SONG.days, SONG.abc]}, {k:"cards", n:"Thứ trong tuần", cards:[0,1,2,3,4,5,6].map(dayCard)}, {k:"quiz", n:"Hôm nay thứ mấy?", g:() => G.days(7)}, {k:"quiz", n:"Ôn cả tuần", g:() => G.review([() => G.listen(FOODS,1,4)[0], () => G.likes(1)[0], () => G.count(1)[0], () => G.isee(1)[0], () => G.whichLetter(["R","D","G"],1)[0]], 10)}, {k:"memory", ids:FOODS, n:6}, {k:"find", L:"R", others:"DGBPKrdg", also:"DG"}, dub("2-4")]}]},
  {t:"Tuần 4", sub:"Ôn W V Y · kiểm tra", hero:"Ôn và kiểm tra chữ W w, V v, Y y (tập trung chữ thường). Cuối tuần có bài kiểm tra nhỏ 1–1 ôn cả tháng.", words: LW.W.concat(LW.V, LW.Y), days:[
   {d:"Thứ 2", t:"w, w, worm", icon:"worm", who:"leo", steps:[{k:"song", songs:[SONG.W]}, {k:"cards", n:"Âm W: thẻ", cards:[bigLetter("W")].concat(LW.W.map(w => lcard("W", w)))}, {k:"quiz", n:"Âm W: nghe", g:() => G.phonics("W", 6)}, {k:"trace", letters:["w","W"], words:[]}, {k:"quiz", n:"Ôn xe cộ", g:() => G.listen(VEHS, 6, 4)}, dub("3-0")]},
   {d:"Thứ 3", t:"v, v, van", icon:"van", who:"bong", steps:[{k:"song", songs:[SONG.V]}, {k:"cards", n:"Âm V: thẻ", cards:[bigLetter("V")].concat(LW.V.map(w => lcard("V", w)))}, {k:"quiz", n:"Âm V: nghe", g:() => G.phonics("V", 6)}, {k:"trace", letters:["v","V"], words:[]}, {k:"quiz", n:"W hay V?", g:() => G.whichLetter(["W","V"], 8)}, dub("3-1")]},
@@ -1429,7 +1438,7 @@ const WEEKS = [
   {d:"Thứ 6", t:"Bé kiểm tra", icon:"gift", who:"huou3", steps:[{k:"song", songs:[SONG.abc]}, {k:"quiz", n:"Kiểm tra âm", g:() => G.whichLetter(["M","O","R","D","G","W","V","Y"], 12)}, {k:"quiz", n:"Kiểm tra từ", g:() => G.review([() => G.listen(VEHS,1,4)[0], () => G.listen(FOODS,1,4)[0], () => G.adj(["big","small","old","new","long","short"],1)[0], () => G.what(1)[0], () => G.likes(1)[0]], 12)}]}]}
 ];
 const SNAME = {song:"♪ Bài hát", cards:"Thẻ từ", quiz:"Nghe chọn hình", memory:"Lật thẻ", trace:"Tô chữ", balloon:"Bóng bay", sort:"Có âm này không?", find:"Tìm chữ", simon:"Làm theo", would:"Mời ăn", dub:"🎙 Lồng tiếng"};
-const stepName = s => s.n || (s.k === "trace" ? "Tô chữ " + s.letters.join(" ") : s.k === "sort" ? `Có âm ${s.L.toLowerCase()} không?` : s.k === "find" ? "Tìm chữ " + s.L.toUpperCase() + " " + s.L.toLowerCase() : SNAME[s.k]);
+const stepName = s => (typeof s.n === "string" && s.n) || (s.k === "trace" ? "Tô chữ " + s.letters.join(" ") : s.k === "sort" ? `Có âm ${s.L.toLowerCase()} không?` : s.k === "find" ? "Tìm chữ " + s.L.toUpperCase() + " " + s.L.toLowerCase() : SNAME[s.k]);
 const HELP = {
  song:"Bấm nút để mở bài hát trên YouTube. Hát cùng con xong thì quay lại bấm “Con hát xong rồi” để nhận sao.",
  cards:"Bấm vào thẻ để nghe lại. Con nhắc theo to và rõ rồi bấm › sang thẻ khác. Với thẻ âm: ba mẹ nói âm, không đọc tên chữ (“m, m, mouse”, không nói “chữ m đọc là m như mouse”). Thẻ không tính sao.",
@@ -1530,7 +1539,8 @@ function quiz(items){
 const LET = (() => {
   const arc = (cx, cy, r, a0, a1, n) => Array.from({length: n + 1}, (_, k) => { const a = (a0 + (a1 - a0) * k / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
   return {H:[[[28,18],[28,82]],[[72,18],[72,82]],[[28,50],[72,50]]], h:[[[34,12],[34,86]],[[34,56],[40,47],[50,43],[60,45],[66,52],[66,86]]],
-   M:[[[20,82],[20,18]],[[20,18],[50,62],[80,18]],[[80,18],[80,82]]],
+   M:[[[20,82],[20,18]],[[20,18],[50,62],[80,18]],[[80,18],[80,82]]], m:[[[22,44],[22,84]],[[22,56],[28,47],[36,44],[43,48],[46,56],[46,84]],[[46,56],[52,47],[60,44],[67,48],[70,56],[70,84]]],
+   d:[arc(46,64,18,-20,-380,22),[[64,18],[64,84]]], g:[arc(48,62,17,-20,-380,22),[[65,44],[65,86],[60,94],[48,96],[38,92]]],
    O:[arc(50,50,32,-90,-450,28)], o:[arc(50,64,20,-90,-450,24)],
    R:[[[30,18],[30,82]],[[30,18],[54,18],[66,24],[70,34],[66,44],[54,50],[30,50]],[[50,50],[72,82]]], r:[[[38,44],[38,84]],[[38,58],[44,48],[54,44],[66,46]]],
    D:[[[30,18],[30,82]],[[30,18],[48,18],[64,26],[72,42],[72,58],[64,74],[48,82],[30,82]]],
