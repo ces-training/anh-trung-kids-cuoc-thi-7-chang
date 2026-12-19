@@ -91,8 +91,15 @@ def build(n, spec):
     shutil.rmtree(RES, ignore_errors=True); os.makedirs(RES); os.makedirs(VID, exist_ok=True)
     W_ = f'{SC}/dino/{n}/work'; os.makedirs(W_, exist_ok=True)
     def sec(a, b): return a44[int(a * SR):int(b * SR)]
+    def tidy(p):
+        k = int(.01 * SR); m = len(p) // k
+        if m < 6: return p
+        e = 20 * np.log10(np.sqrt((p[:m * k].reshape(m, k) ** 2).mean(1)) + 1e-9); pk = np.percentile(e, 95)
+        idx = np.where(e > pk - 30)[0]
+        if len(idx) == 0: return p
+        a = max(0, (idx[0] - 3) * k); b = min(len(p), (idx[-1] + 4) * k); return p[a:b]
     def zh_clip(spans):
-        parts = [sec(a, b + 0.05) for a, b in spans]; gap = sil(.25); x = parts[0]
+        parts = [tidy(sec(a, b + 0.05)) for a, b in spans]; gap = sil(.25); x = parts[0]
         for p in parts[1:]: x = np.concatenate([x, gap, p])
         x = norm(fade(x)); return np.concatenate([sil(.04), x, sil(.06)])
     flags = []
@@ -104,7 +111,11 @@ def build(n, spec):
         from PIL import Image as I
         im = I.open(f"{SC}/dino/{n}/pg-{it['page']:02d}.png").convert('RGB'); W, H = im.size
         sx = W / 910; sy = H / 1288
-        im.crop((int(167*sx), int(915*sy), int(743*sx), int(1235*sy))).resize((720, 400)).save(f'{RES}/{name}.webp', quality=82)
+        import numpy as _np
+        boxes = [(167, 45, 743, 367), (167, 915, 743, 1235)]
+        sd = [float(_np.asarray(im.crop((int(x0*sx), int(y0*sy), int(x1*sx), int(y1*sy)))).astype('float32').std()) for x0, y0, x1, y1 in boxes]
+        x0, y0, x1, y1 = boxes[0 if sd[0] >= sd[1] else 1]
+        im.crop((int(x0*sx), int(y0*sy), int(x1*sx), int(y1*sy))).resize((720, 400)).save(f'{RES}/{name}.webp', quality=82)
     for L in (Wd, Ph, S):
         for it in L: frame(it, it['k'])
     for it in Wd + Ph:
@@ -140,7 +151,7 @@ def build(n, spec):
         save(card(part, None, None, title=(part, TT[part][0]), zh=(TT[part][2], TT[part][1])), f'T{part}', t[0] - ps)
         for it in L:
             dur = it['sp'][-1][1] - it['sp'][0][0]
-            twice = part == 1 or (part == 2 and dur < 3.0)
+            twice = part in (1, 2)
             i0, b0, i1 = item(part, it, twice)
             img = f"{RES}/{it['k']}.webp"
             save(card(part, img, it['en']), it['k'] + 'a', b0 - i0); save(card(part, img, it['en'], it['zh'], pyn(it['zh'])), it['k'] + 'b', i1 - b0)

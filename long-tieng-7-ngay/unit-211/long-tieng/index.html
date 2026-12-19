@@ -172,7 +172,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .rb{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:0 1px}
 .rb i{font-style:normal;font-family:var(--f-body);font-weight:800;font-size:.4em;color:var(--muted);min-height:1.1em}
 .rb b{font-weight:700}
-.fc-zh{font-size:44px}
+.fc-zh{font-size:44px;display:flex;flex-wrap:wrap;justify-content:center;max-width:100%;overflow:hidden}.fc-b{overflow:hidden}.hint.big{font-size:17px;font-weight:800;color:var(--ink)}
 .rd{display:grid;gap:18px;align-items:center}
 @media(min-width:820px){.rd{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 .rd-pic{position:relative;border-radius:var(--r-md);overflow:hidden;background:#FFF4DB}.rd-pic img{width:100%;display:block}
@@ -182,7 +182,7 @@ svg.i{width:22px;height:22px;fill:currentColor;flex:none}
 .rd-vi{color:var(--muted);font-weight:700;margin:8px 0 14px}
 .ibtn[disabled]{opacity:.4}
 .qscore{font-weight:800;background:#FFF6DA;border:2px solid var(--sun);border-radius:999px;padding:2px 12px}
-.qcard{display:flex;flex-direction:column;gap:14px}
+.qcard{display:flex;flex-direction:column;gap:14px}.qpic{width:100%;max-width:360px;align-self:center;border-radius:14px}
 .qtext{display:flex;align-items:center;gap:12px}
 .qtext .t{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,3.4vw,34px);line-height:1.15}
 .qtext .vi{font-weight:700;color:var(--muted);font-size:15px}
@@ -813,14 +813,14 @@ function renderX(){const X=$('#xp'),D=B();stopAud();paintLocks();
  if(!D){X.innerHTML='<p class="note">Bài này đang được chuẩn bị. Con xem video và lồng tiếng trước nhé.</p>';return;}
  if(tab==='words')return xWords(X,D);if(tab==='en'||tab==='zh')return xRead(X,D,tab);if(tab==='games')return xGames(X,D);if(tab==='quiz')return xQuiz(X,D);if(tab==='audio')return xAudio(X,D);if(tab==='ws')return xWs(X,D);}
 
-function card(w,kind){const zh=`<div class="fc-zh">${rubyZH(w.zh,w.py)}</div>`;
+function card(w,kind){const L=[...w.zh].length,fs=L<=3?44:L<=5?36:L<=7?30:L<=9?25:21,zh=`<div class="fc-zh" style="font-size:${fs}px">${rubyZH(w.zh,w.py)}</div>`;
  return `<div class="fc ${kind}" tabindex="0" role="button" aria-label="${esc(w.en)}"><div class="fc-in">
   <div class="fc-f"><span class="fc-tag">${kind==='w'?'Từ trong bài':'Cụm từ'}</span><img src="${MR(day)+w.img}" alt=""><b class="fc-en">${esc(w.en)}</b>
-   <button class="spk" data-a="${w.aen}" aria-label="Nghe tiếng Anh">${SPK}</button><small>Bấm thẻ để xem tiếng Trung</small></div>
-  <div class="fc-b"><span class="fc-tag">中文</span>${zh}<button class="spk zh" data-a="${w.azh}" aria-label="Nghe tiếng Trung">${SPK}</button><small class="fc-vi">${esc(w.vi)}</small><small>Bấm thẻ để quay lại</small></div>
+   <button class="spk" data-a="${w.aen}" aria-label="Nghe tiếng Anh">${SPK}</button></div>
+  <div class="fc-b"><span class="fc-tag">中文</span>${zh}<button class="spk zh" data-a="${w.azh}" aria-label="Nghe tiếng Trung">${SPK}</button><small class="fc-vi">${esc(w.vi)}</small></div>
  </div></div>`;}
 function xWords(X,D){
- X.innerHTML=`<div class="x-head"><p class="hint">Bấm vào thẻ để lật. Bấm nút loa để nghe giọng thật trong video.</p></div>
+ X.innerHTML=`<div class="x-head"><p class="hint big">👆 Bấm vào thẻ để lật sang tiếng Trung, bấm lần nữa để lật lại. Bấm nút loa để nghe giọng thật trong video.</p></div>
   <h3 class="x-h">Từ trong bài</h3><p class="hint">Các từ con học hôm nay. Các từ này có trong phần Quiz.</p><div class="fcs">${D.words.map(w=>card(w,'w')).join('')}</div>
   <h3 class="x-h" style="margin-top:22px">Cụm từ</h3><p class="hint">Ghép các từ thành cụm ngắn, con nghe và nói theo.</p><div class="fcs">${D.phrases.map(w=>card(w,'p')).join('')}</div>`;
  X.querySelectorAll('.fc').forEach(c=>{const flip=()=>c.classList.toggle('on');c.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();playA(s.dataset.a,s);return;}flip();};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};});}
@@ -854,16 +854,16 @@ function qDraw(X){
   $('#qAgain').onclick=()=>xQuiz(X,B());$('#qDub').onclick=()=>$('#tDub').click();return;}
  const q=QS[qi],zh=q.kind==='zh';
  X.innerHTML=`<div class="x-head"><p class="hint">${PAID()?`Câu ${qi+1}/${QS.length}`:`Xem thử câu ${qi+1}/2`} · ${zh?'Nghe câu tiếng Anh, chọn câu tiếng Trung cùng nghĩa.':'Bố mẹ đọc câu cho con, con chọn từ đúng.'}</p><span class="qscore">⭐ ${qok}</span></div>
-  <div class="qcard"><div class="qtext"><button class="spk big" id="qSay" aria-label="Nghe câu hỏi">${SPK}</button><div><div class="t">${esc(q.q)}</div><div class="vi" id="qVi" hidden>${esc(q.vi)}</div></div></div>
+  <div class="qcard"><img class="qpic" src="${MR(day)}res/ngay${day}/${q.img}.webp" alt=""><div class="qtext"><button class="spk big" id="qSay" aria-label="Nghe câu hỏi">${SPK}</button><div><div class="t">${esc(q.q)}</div><div class="vi" id="qVi" hidden>${esc(q.vi)}</div></div></div>
    <div class="aopts">${q.opts.map((o,i)=>zh?`<div class="aopt" data-i="${i}" role="button" tabindex="0"><span class="L">${'AB'[i]}</span><span class="ot zh">${rubyZH(o[0],o[1])}</span><button class="spk zh" data-a="${o[2]}" aria-label="Nghe">${SPK}</button></div>`
      :`<div class="aopt" data-i="${i}" role="button" tabindex="0"><span class="L">${'AB'[i]}</span><span class="ot">${esc(o)}</span><button class="spk" data-t="${esc(o)}" aria-label="Nghe">${SPK}</button></div>`).join('')}</div>
    <div class="qres" id="qRes" hidden></div></div>`;
- $('#qSay').onclick=()=>zh?playA('res/ngay'+day+'/'+q.clip+'.mp3',$('#qSay')):sayEN(q.q.replace('…','blank'),$('#qSay'));
+ $('#qSay').onclick=()=>zh?playA('res/ngay'+day+'/'+q.clip+'.mp3',$('#qSay')):sayEN(q.q.replace('…','').trim(),$('#qSay'));
  let answered=false;
  X.querySelectorAll('.aopt').forEach(el=>{const pick=()=>{if(answered)return;answered=true;const i=+el.dataset.i,ok=i===q.ans;if(ok)qok++;tone(ok);
    X.querySelectorAll('.aopt').forEach(o=>{o.classList.add(+o.dataset.i===q.ans?'good':(o===el?'bad':'dim'));});
    $('#qVi').hidden=false;const r=$('#qRes');r.hidden=false;
-   r.innerHTML=`<img src="${MR(day)}res/ngay${day}/${q.img}.webp" alt=""><div><b class="${ok?'g':'b'}">${ok?'Đúng rồi! 太棒了！':'Chưa đúng, con xem đáp án nhé.'}</b><p>${zh?'Câu đúng: '+esc(q.opts[q.ans][0])+' · '+esc(q.vi):'Đáp án: '+esc(q.opts[q.ans])+' · '+esc(q.vi)}</p><button class="bigbtn" id="qNext">${!PAID()&&qi>=1?'Tiếp ›':qi<QS.length-1?'Câu tiếp ›':'Xem kết quả ›'}</button></div>`;
+   r.innerHTML=`<div><b class="${ok?'g':'b'}">${ok?'Đúng rồi! 太棒了！':'Chưa đúng, con xem đáp án nhé.'}</b><p>${zh?'Câu đúng: '+esc(q.opts[q.ans][0])+' · '+esc(q.vi):'Đáp án: '+esc(q.opts[q.ans])+' · '+esc(q.vi)}</p><button class="bigbtn" id="qNext">${!PAID()&&qi>=1?'Tiếp ›':qi<QS.length-1?'Câu tiếp ›':'Xem kết quả ›'}</button></div>`;
    setTimeout(()=>playA(zh?'res/ngay'+day+'/'+q.opts[q.ans][2]+'.mp3':'res/ngay'+day+'/'+q.say+'.mp3',null),ok?650:900);
    $('#qNext').onclick=()=>{qi++;qDraw(X);};};
   el.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();s.dataset.a?playA('res/ngay'+day+'/'+s.dataset.a+'.mp3',s):sayEN(s.dataset.t,s);return;}pick();};
