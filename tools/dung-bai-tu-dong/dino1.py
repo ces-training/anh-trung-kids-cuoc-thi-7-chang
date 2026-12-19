@@ -21,10 +21,12 @@ def make(n, items, SENT):
             s=sim(asr(x[int(a*sr):int(t*sr)]),A)+sim(asr(x[int(t*sr):int(b*sr)]),B)
             if best is None or s>best[0]+1e-6: best=(s,t)
         return best[1]
-    out={}
+    out={};cache={}
     for key,(a,b,parts) in SENT.items():
+        ck=(a,b,tuple(parts))
+        if ck in cache: out[key]=cache[ck]; continue
         bounds=[a];cur=a
         for i in range(len(parts)-1):
             cur=cut(cur,b,''.join(parts[:i+1]) if False else parts[i],''.join(parts[i+1:])); bounds.append(cur)
-        bounds.append(b); out[key]=bounds
+        bounds.append(b); out[key]=bounds; cache[ck]=bounds
     return out,x,sr
