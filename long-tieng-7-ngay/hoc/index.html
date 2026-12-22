@@ -219,6 +219,10 @@ img{-webkit-user-drag:none;user-select:none}
 .kid img{height:34px}
 .sh-h img{height:110px;margin-top:-50px}
 .dock .rev{background:var(--green)}
+  .duong.sukien .pic{background:#B3261E;align-self:center;aspect-ratio:1;height:auto;min-height:0;padding:0;overflow:hidden}
+  .duong.sukien .pic img{width:100%;height:100%;object-fit:cover}
+  .duong.sukien .nm{color:#B3261E}
+  .duong.sukien .btn.go{background:#B3261E;color:#fff}
 </style>
 </head>
 <body>
@@ -435,6 +439,8 @@ function initChoose(){
   const old = ALL.some(d => d.n >= 1 && d.n <= 7) && me && dayDone(1, L) && !dayDone(7, L);   // bé đang học dở thử thách 7 ngày
   let h = '<p class="lead">Chọn đường học hợp với con. Bố mẹ đổi đường lúc nào cũng được.</p>';
   if(old) h += '<div class="resume pxf"><p>Con đang học dở thử thách 7 ngày.</p><a class="btn" href="?lt=cu' + qs + '">▶ HỌC TIẾP NHƯ CŨ</a></div>';
+  /* sự kiện theo mùa: hết mùa thì xoá dòng này */
+  h += '<a class="duong pxf sukien" href="../su-kien/giang-sinh/' + (PREV ? '?xemtruoc=1' : '') + '"><div class="pic"><img src="../su-kien/video/ngay902.jpg" alt=""></div><div class="tx"><span class="nm">🎄 SỰ KIỆN</span><span class="who">Lồng tiếng Giáng sinh – Năm mới</span><span class="ds">Con chọn một video rồi lồng tiếng.</span><span class="btn go">▶ CHỌN VIDEO</span></div></a>';
   LT.forEach(t => {
     const s = stat(t), pc = s.ok ? Math.round(s.done / s.ok * 100) : 0;
     h += '<a class="duong pxf d-' + t.id + '" href="?lt=' + t.id + qs + '"><div class="pic"><img src="../assets/nv/' + t.who + '.webp" alt=""></div><div class="tx"><span class="nm">' + esc(t.ten.toUpperCase()) + '</span><span class="who">' + esc(t.doiTuong) + '</span><span class="ds">' + esc(t.mota) + '</span><span class="chips">' +

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sự kiện Giáng sinh · Lồng tiếng Anh – Trung</title>
+<link rel="icon" href="../../assets/pixel/sun.png">
+<link rel="stylesheet" href="../../assets/pixel/pixel.css">
+<script src="../../assets/lc-track.js" data-chip="off"></script>
+<style>
+  body{margin:0;min-height:100vh;background:#1F6F43}
+  main{max-width:1040px;margin:0 auto;padding:16px}
+  h1{color:#FFD23F;text-align:center;font-weight:400;font-size:clamp(28px,6vw,48px);margin:14px 0 6px;text-shadow:0 3px 0 #2E2238}
+  .lead{color:#fff;text-align:center;font-size:22px;margin:0 0 18px}
+  .ds{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+  .the{display:flex;flex-direction:column;gap:8px;padding:12px;background:#FFF4DB;color:#2E2238;text-decoration:none}
+  .the img{width:100%;aspect-ratio:16/9;object-fit:cover}
+  .the b{font-weight:400;font-size:28px;font-family:"Noto Sans SC",sans-serif}
+  .the span{font-size:20px}
+  .the small{font-size:17px;opacity:.75}
+  .the .btn{margin-top:auto;justify-content:center;background:#E4473B;color:#fff}
+  .ve{display:inline-flex}
+</style>
+</head>
+<body>
+<main>
+  <a class="btn ve" id="back" href="../../hoc/">‹ Lộ trình</a>
+  <h1>🎄 SỰ KIỆN GIÁNG SINH</h1>
+  <p class="lead">Con chọn một video con thích, xem mẫu rồi lồng tiếng nhé.</p>
+  <div class="ds" id="ds"></div>
+</main>
+<script src="../su-kien.js"></script>
+<script>
+var q = window.LC && LC.preview ? "&xemtruoc=1" : "";
+if(q) document.getElementById("back").href += "?xemtruoc=1";
+document.getElementById("ds").innerHTML = SU_KIEN.map(function (x) {
+  return '<a class="the pxf" href="../long-tieng/?ngay=' + x.n + q + '#dub"><img src="../video/ngay' + x.n + '.jpg" alt=""><b lang="zh">' + x.title + '</b><span>' + x.vi + '</span><small>' + x.sub + '</small><span class="btn">▶ VÀO LỒNG TIẾNG</span></a>';
+}).join("");
+</script>
+</body>
+</html>
