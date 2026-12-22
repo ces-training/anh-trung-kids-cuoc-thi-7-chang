@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dựng bài lồng tiếng đủ khuôn (video Từ – Cụm – Câu, thẻ từ, đọc Anh, đọc Trung, trò chơi, quiz, nghe ngấm) từ video gốc.
-Chạy:  python3 dung.py <thư mục model Kokoro: kokoro-v1.0.onnx + voices-v1.0.bin>
+Chạy:  python3 dung.py <thư mục model Kokoro: kokoro-v1.0.onnx + voices-v1.0.bin> [số bài…]  (bỏ trống = dựng tất cả)
 Cần: pip install kokoro-onnx "misaki[zh]" soundfile pypinyin pillow; ffmpeg; font DejaVu và WenQuanYi.
 Đọc su-kien/video/goc<n>.mp4, ghi su-kien/res/ngay<n>/, su-kien/video/ngay<n>.mp4|jpg và su-kien/goc.js."""
 import sys, json, random, subprocess, shutil, pathlib, tempfile, re
@@ -32,10 +32,10 @@ def zh_audio(t, speed):
     s, sr = KO.create(ph, voice="zf_xiaoxiao", speed=speed, is_phonemes=True); return norm(res(s, sr))
 def mp3(x, path):
     sf.write(T / "a.wav", x, SR); ff("-i", T / "a.wav", "-ac", "1", "-b:a", "64k", path)
-def frame(src, t, path):
+def frame(src, t, path, cao=.82):
     ff("-ss", t, "-i", OUT / f"video/goc{src}.mp4", "-frames:v", "1", T / "f.png")
     im = Image.open(T / "f.png").convert("RGB"); W, H = im.size
-    h = int(H * .82); w = int(h * 1.8)      # bỏ dải phụ đề phía dưới
+    h = int(H * cao); w = int(h * 1.8)      # bỏ dải phụ đề phía dưới
     im.crop(((W - w) // 2, 0, (W + w) // 2, h)).resize((720, 400)).save(path, quality=82)
 def fit(path, text, maxw, size):
     while size > 14 and ImageFont.truetype(path, size).getlength(text) > maxw: size -= 2
@@ -73,7 +73,7 @@ def build(n, L):
     for pre, key, spd in (("w", "W", .85), ("p", "P", .82), ("s", "S", .8)):
         items = []
         for i, (zh, en, vi, t) in enumerate(L[key], 1):
-            k = f"{pre}{i}"; items.append(dict(k=k, zh=zh, en=en, vi=vi, py=pyn(zh))); frame(L["anh"], t, R / f"{k}.webp")
+            k = f"{pre}{i}"; items.append(dict(k=k, zh=zh, en=en, vi=vi, py=pyn(zh))); frame(L["anh"], t, R / f"{k}.webp", LESSONS[L["anh"]].get("cao", .82))
             z = norm(src[int(cut[zh][0] * SR):int(cut[zh][1] * SR)]) if zh in cut else zh_audio(zh, spd)
             e = en_audio(en, spd + .03); ZH[k], EN[k] = z, e; mp3(z, R / f"{k}_zh.mp3"); mp3(e, R / f"{k}_en.mp3")
         groups.append(items)
@@ -131,8 +131,14 @@ MEAN.update({re.sub(r"\W", "", k): v for k, v in {
  "新年好恭喜恭喜":"Happy New Year! · Chúc mừng năm mới!", "祝福大家新年好":"Happy New Year to everyone! · Chúc mọi người năm mới tốt lành!", "大家新年好":"Happy New Year, everyone! · Chúc mọi người năm mới!",
  "恭喜恭喜发财":"Good luck to you! · Chúc phát tài!", "新年快乐新年快乐":"Happy New Year! · Năm mới vui vẻ!", "我们唱歌我们跳舞":"We sing and we dance. · Chúng mình hát và nhảy.",
 }.items()})
+MEAN.update({re.sub(r"\W", "", k): v for k, v in {
+ "叮叮当叮叮当":"Ding ding dong! · Leng keng leng keng!", "我们滑雪多快乐":"We have fun in the snow. · Trượt tuyết thật vui.", "冲破大风雪":"Through the big snowstorm. · Vượt qua bão tuyết.",
+ "奔驰过田野":"Dashing across the fields. · Phi qua cánh đồng.", "马儿铃声响":"The horse bells ring. · Chuông ngựa vang.", "令人精神多欢畅":"It makes us so cheerful. · Ai cũng thấy phấn khởi.",
+ "今晚滑雪真快乐":"Sledding tonight is so fun. · Tối nay trượt tuyết thật vui.", "把滑雪歌儿唱":"Sing a sleighing song. · Cùng hát bài trượt tuyết.", "祝你圣诞快乐":"Merry Christmas to you. · Chúc bạn Giáng sinh vui vẻ.",
+}.items()})
 goc = {}
 for n, rows in GOC.items():
     goc[str(n)] = dict(lines=[dict(t0=a, t1=b, p=3, l="zh", zh=z, py=pyn(z), en="", vi=MEAN[re.sub(r"\W", "", z)]) for a, b, z in rows])
 (OUT / "goc.js").write_text("/* SINH TỰ ĐỘNG bằng tools/dung-bai-su-kien/dung.py: bản chép lời video gốc (bài hát, lời do máy nghe, cần giáo viên soát). */\nObject.assign(window.GOC_LINES," + json.dumps(goc, ensure_ascii=False, separators=(",", ":")) + ");\n", encoding="utf-8")
-for n, L in LESSONS.items(): build(n, L)
+for n, L in LESSONS.items():
+    if len(sys.argv) < 3 or str(n) in sys.argv[2:]: build(n, L)

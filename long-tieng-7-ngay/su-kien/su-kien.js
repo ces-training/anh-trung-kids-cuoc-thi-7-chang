@@ -1,6 +1,8 @@
 /* Sự kiện Giáng sinh – Năm mới: các video lồng tiếng. VIẾT TAY. Số buổi 901+ để không đụng lịch 100 buổi (lich.js).
    Mỗi video là 1 bài đủ khuôn (dựng bằng tools/dung-bai-su-kien/dung.py → res/ngay<n>/, video/ngay<n>.mp4) và có thể lồng tiếng video gốc (video/goc<n>.mp4, ?goc=1). */
 window.SU_KIEN = [
+  {n: 906, title: "铃儿响叮当", vi: "Chuông ngân vang (Jingle Bells)", sub: "⭐ Dễ · Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
+  {n: 907, title: "祝你圣诞快乐", vi: "Chúc bạn Giáng sinh vui vẻ", sub: "⭐ Dễ · Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
   {n: 901, title: "圣诞节要到了", vi: "Giáng sinh sắp đến rồi", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
   {n: 904, title: "噢，圣诞树！", vi: "Ôi, cây thông Noel!", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
   {n: 902, title: "小雪人", vi: "Người tuyết nhỏ", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
