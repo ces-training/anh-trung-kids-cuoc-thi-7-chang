@@ -1,19 +1,19 @@
 /* Sự kiện Giáng sinh – Năm mới: các video lồng tiếng. VIẾT TAY. Số buổi 901+ để không đụng lịch 100 buổi (lich.js).
-   Học liệu: su-kien/video/ngay<n>.mp4 + .jpg. Thêm video: thêm 1 dòng ở SU_KIEN, chép 2 tệp; có bản chép lời thì thêm vào LINES. */
+   Mỗi video là 1 bài đủ khuôn (dựng bằng tools/dung-bai-su-kien/dung.py → res/ngay<n>/, video/ngay<n>.mp4) và có thể lồng tiếng video gốc (video/goc<n>.mp4, ?goc=1). */
 window.SU_KIEN = [
-  {n: 901, title: "圣诞节要到了", vi: "Giáng sinh sắp đến rồi", sub: "Truyện ngắn · có bản chép lời để con đọc theo"},
-  {n: 904, title: "噢，圣诞树！", vi: "Ôi, cây thông Noel!", sub: "Bài hát · con hát và lồng tiếng theo video", song: true},
-  {n: 902, title: "小雪人", vi: "Người tuyết nhỏ", sub: "Bài hát · con hát và lồng tiếng theo video", song: true},
-  {n: 903, title: "新年好！", vi: "Chúc mừng năm mới (hoạt hình)", sub: "Bài hát · con hát và lồng tiếng theo video", song: true},
-  {n: 905, title: "新年好", vi: "Chúc mừng năm mới (hát theo lời)", sub: "Bài hát · có bản chép lời để con hát theo"}
+  {n: 901, title: "圣诞节要到了", vi: "Giáng sinh sắp đến rồi", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
+  {n: 904, title: "噢，圣诞树！", vi: "Ôi, cây thông Noel!", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
+  {n: 902, title: "小雪人", vi: "Người tuyết nhỏ", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
+  {n: 903, title: "新年好！", vi: "Chúc mừng năm mới (hoạt hình)", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"},
+  {n: 905, title: "新年好", vi: "Chúc mừng năm mới (hát theo lời)", sub: "Từ vựng · Câu · Tiếng Anh · Trò chơi · Quiz"}
 ];
 window.LICH = [];
 window.SU_KIEN.forEach(function (x) {
-  window.LICH[x.n - 1] = {n: x.n, kind: "bai", stage: 0, title: x.title + " · " + x.vi, topic: "Sự kiện Giáng sinh – Năm mới", lvl: "", ready: true, song: !!x.song};
+  window.LICH[x.n - 1] = {n: x.n, kind: "bai", stage: 0, title: x.title + " · " + x.vi, topic: "Sự kiện Giáng sinh – Năm mới", lvl: "", ready: true};
 });
 window.LT_MEDIA = function () { return "../../su-kien/"; };
 /* mốc giờ theo tiếng trong video; câu, pinyin theo phụ đề trên hình; phần tiếng Anh, tiếng Việt do CES thêm */
-window.LINES = {"901": {lines: [
+window.GOC_LINES = {"901": {lines: [
   [8.1, 11.6, "我们挂装饰品。", "wǒ men guà zhuāng shì pǐn", "We hang decorations. · Chúng mình treo đồ trang trí."],
   [14.65, 16.9, "我们购物。", "wǒ men gòu wù", "We go shopping. · Chúng mình đi mua sắm."],
   [18.8, 22.0, "我们包装礼物。", "wǒ men bāo zhuāng lǐ wù", "We wrap presents. · Chúng mình gói quà."],
@@ -23,7 +23,7 @@ window.LINES = {"901": {lines: [
   [45.85, 48.4, "我们唱歌。", "wǒ men chàng gē", "We sing songs. · Chúng mình hát."],
   [54.85, 59.0, "我们说：“圣诞快乐！”", "wǒ men shuō shèng dàn kuài lè", "We say, “Merry Christmas!” · Chúng mình nói: “Giáng sinh vui vẻ!”"]
 ].map(function (a) { return {t0: a[0], t1: a[1], p: 3, l: "zh", zh: a[2], py: a[3], en: "", vi: a[4]}; })}};
-window.LINES["905"] = {lines: [
+window.GOC_LINES["905"] = {lines: [
   [9.40, 14.40, "新年好呀，新年好呀，", "xīn nián hǎo ya xīn nián hǎo ya", "Happy New Year, oh Happy New Year. · Chúc mừng năm mới."],
   [14.60, 17.30, "祝贺大家新年好。", "zhù hè dà jiā xīn nián hǎo", "Wishing everyone a Happy New Year. · Chúc mọi người năm mới vui vẻ."],
   [17.50, 19.40, "我们唱歌，", "wǒ men chàng gē", "We sing, · Chúng mình hát,"],

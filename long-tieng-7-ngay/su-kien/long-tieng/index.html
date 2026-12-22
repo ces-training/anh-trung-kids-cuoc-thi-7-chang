@@ -301,7 +301,7 @@ body.focus .ctrl{order:-3}
  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:4px solid #fff}
  input[type=range]:disabled::-webkit-slider-thumb{background:#9AA7BD}
 }
- .tab[data-t],#parts{display:none!important}
+ html.goc .tab[data-t],html.goc #parts,#tWs{display:none!important}
 </style>
 </head>
 <body>
@@ -374,8 +374,11 @@ body.focus .ctrl{order:-3}
   <section class="panel" id="xp" hidden></section>
 </div>
 
+<script src="../../assets/games/games.js?v=4"></script>
 <script src="../../assets/khung-camera.js?v=1"></script>
 <script src="../su-kien.js"></script>
+<script src="../goc.js"></script>
+<script>(function(){var q=new URLSearchParams(location.search),n=+q.get("ngay")||901;window.GOC=q.get("goc")==="1";if(window.GOC)document.documentElement.className="goc";document.write('<script src="../res/ngay'+n+'/bai.js"><\/script>');document.write('<script>if(window.GOC)window.LINES["'+n+'"]=window.GOC_LINES["'+n+'"];<\/script>');})();</script>
 <script>/*LT100*/
 {
 const DAYS=window.LICH;
@@ -423,8 +426,8 @@ function renderPanel(){
  if(isDub)trBuild();else{$('#tr').hidden=true;TR=null;}
  if(d7){$('#pick').innerHTML=PICKS().map(x=>`<button data-p="${x.n}" aria-pressed="${x.n===pickDay}"><img src="${MR(x.n)}video/ngay${x.n}.jpg" alt=""><span>${x.title}</span></button>`).join('');
   $('#pick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='rec')return;pickDay=+b.dataset.p;stopAll();load();});}}
-function load(){const src=`${MR(vDay())}video/ngay${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;recoverCheck();
- msg(data()?'':(DAYS[day-1].song?'Bài hát này chưa có bản chép lời. Con nghe và hát theo video nhé.':''));seek();}
+function load(){const src=`${MR(vDay())}video/${window.GOC?'goc':'ngay'}${vDay()}.mp4`;vid.src=src;mv.src=src;vid.load();mv.load();applySpeed();renderShelf();renderPanel();$('#review').hidden=true;recoverCheck();
+ msg(data()?'':'Video này đang được chuẩn bị phụ đề và mốc giờ. Con vẫn xem được ở tab Video mẫu.');seek();}
 function seek(){[vid,mv].forEach(v=>{const go=()=>{v.currentTime=range(v)[0]+.05};v.readyState>=1?go():v.addEventListener('loadedmetadata',go,{once:true});});}
 function applySpeed(){mv.playbackRate=mv.defaultPlaybackRate=speed;mv.preservesPitch=true;vid.playbackRate=vid.defaultPlaybackRate=dspeed;vid.preservesPitch=true;
  $('#speed').value=speed;$('#speedV').textContent=String(speed).replace('.',',')+'×';$('#dspeed').value=dspeed;$('#dspeedV').textContent=String(dspeed).replace('.',',')+'×';paintVol();}
@@ -813,7 +816,7 @@ function card(w,kind){const zh=`<div class="fc-zh">${rubyZH(w.zh,w.py)}</div>`;
   <div class="fc-b"><span class="fc-tag">中文</span>${zh}<button class="spk zh" data-a="${w.azh}" aria-label="Nghe tiếng Trung">${SPK}</button><small class="fc-vi">${esc(w.vi)}</small><small>Bấm thẻ để quay lại</small></div>
  </div></div>`;}
 function xWords(X,D){
- X.innerHTML=`<div class="x-head"><p class="hint">Bấm vào thẻ để lật. Bấm nút loa để nghe giọng thật trong video.</p></div>
+ X.innerHTML=`<div class="x-head"><p class="hint">Bấm vào thẻ để lật. Bấm nút loa để nghe giọng đọc.</p></div>
   <h3 class="x-h">Từ trong bài</h3><p class="hint">Các từ con học hôm nay. Các từ này có trong phần Quiz.</p><div class="fcs">${D.words.map(w=>card(w,'w')).join('')}</div>
   <h3 class="x-h" style="margin-top:22px">Cụm từ</h3><p class="hint">Ghép các từ thành cụm ngắn, con nghe và nói theo.</p><div class="fcs">${D.phrases.map(w=>card(w,'p')).join('')}</div>`;
  X.querySelectorAll('.fc').forEach(c=>{const flip=()=>c.classList.toggle('on');c.onclick=e=>{const s=e.target.closest('.spk');if(s){e.stopPropagation();playA(s.dataset.a,s);return;}flip();};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}};});}
