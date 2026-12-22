@@ -24,5 +24,8 @@ thay("th.href='../../hoat-dong/?ngay='+day;th.hidden=ISON();", "th.href='../gian
 thay("`${MR(vDay())}video/ngay${vDay()}.mp4`", "`${MR(vDay())}video/${window.GOC?'goc':'ngay'}${vDay()}.mp4`")
 h = h.replace("” (Ngày '+day+')'", "”'").replace("'Ngày '+day", "(DAYS[day-1]||{}).title")
 h = h.replace("giọng thật trong video", "giọng đọc")
+# bài sự kiện mở miễn phí hết (Quiz, Audio nghe ngấm): chị Duyên chốt 22/12/2026
+h, k = re.subn(r"const PAID=\(\)=>\{.*?\};\n", "const PAID=()=>true; /* bài sự kiện: miễn phí */\n", h, count=1); assert k == 1
+h = h.replace("Ngày ${day} · ", "").replace("title:'Ngày '+day+' · '+", "title:")
 (goc / "su-kien/long-tieng/index.html").write_text(h, encoding="utf-8")
 print("ok", len(h))

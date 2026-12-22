@@ -765,7 +765,7 @@ function rubyZH(zh,py){const ps=(py||'').split(/\s+/);let k=0;return [...zh].map
 function tone(ok){try{actx=actx||new AudioContext();const t=actx.currentTime;(ok?[523,659,784]:[330,247]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';o.frequency.value=f;g.gain.value=.07;o.connect(g).connect(actx.destination);o.start(t+i*.11);o.stop(t+i*.11+.12);});}catch(e){}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 /* ---------- gói học liệu 49k: chưa mua thì xem thử một phần ---------- */
-const PAID=()=>{try{return !!(window.LC&&LC.hasPkg&&LC.hasPkg());}catch(e){return false;}};
+const PAID=()=>true; /* bài sự kiện: miễn phí */
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 function paintLocks(){const paid=PAID();document.querySelectorAll('.tab[data-t]').forEach(b=>{const lk=!paid&&LOCKED.includes(b.dataset.t);b.classList.toggle('locked',lk);if(lk&&!b.querySelector('.lk'))b.insertAdjacentHTML('beforeend',LOCK);if(!lk)b.querySelector('.lk')?.remove();});}
 function copyTxt(t,btn){const ok=()=>{const o=btn.textContent;btn.textContent='Đã chép';setTimeout(()=>btn.textContent=o,1500);};try{navigator.clipboard.writeText(t).then(ok,()=>{btn.textContent='Bấm giữ số để chép';});}catch(e){btn.textContent='Bấm giữ số để chép';}}
@@ -875,7 +875,7 @@ const PLAYI='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSEI='<
 const mmss=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'--:--';
 function xAudio(X,D){
  const d=DAYS[day-1]||{},pic=D.words&&D.words[0]?MR(day)+D.words[0].img:'';
- const body=`<div class="na${PAID()?'':' lock'}"><img class="na-pic" src="${pic}" alt=""><div class="na-body"><b class="na-t">Ngày ${day} · ${esc(d.title||'')}</b><span class="hint">${esc(d.topic||'')} · audio nghe ngấm</span>
+ const body=`<div class="na${PAID()?'':' lock'}"><img class="na-pic" src="${pic}" alt=""><div class="na-body"><b class="na-t">${esc(d.title||'')}</b><span class="hint">${esc(d.topic||'')} · audio nghe ngấm</span>
   <div class="na-ctl"><button class="bigbtn" id="naPlay" type="button" aria-label="Phát">${PLAYI}<span>Nghe</span></button><label class="switch"><input type="checkbox" id="naLoop" checked> Nghe lặp lại</label></div>
   <input type="range" id="naBar" min="0" max="1000" value="0" aria-label="Tua audio"><div class="na-tm"><span id="naCur">0:00</span><span id="naDur">--:--</span></div><p class="note" id="naMsg" hidden></p></div></div>`;
  const intro='<div class="x-head"><p class="hint">Bố mẹ bật loa cho con nghe lúc con chơi, lúc ăn, lúc đi xe. Con không cần ngồi nhìn màn hình. Nghe nhiều lần, từ và câu của bài hôm nay sẽ <b>ngấm dần</b>.</p></div>';
