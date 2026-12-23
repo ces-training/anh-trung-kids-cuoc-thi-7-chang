@@ -118,12 +118,12 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 </div>
 <div class="toast" id="toast" hidden></div>
 <div id="fpHold" hidden><div id="fpick" class="fpick"></div></div>
-<script src="ls-bai.js"></script>
+<script src="ls-bai.js?v=3"></script>
 <script src="../assets/khung-camera.js?v=1"></script>
 <script src="ls-py.js?v=1"></script>
 <script src="ls-dub.js?v=4"></script>
 <script src="../assets/games/games.js?v=5"></script>
-<script src="ls-play.js?v=1"></script>
+<script src="ls-play.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -176,7 +176,7 @@ function tabsFor(L){
   if(L.kind === "on") return [];
   const inf = window.LSPLAY ? LSPLAY.info(L) : {}, t = [];
   if(window.LSPLAY) t.push(["hd", "Hoạt động"]);
-  t.push(["truyen", L.kind === "bb" ? "Big Book" : "Truyện"]);
+  if(L.pages.length) t.push(["truyen", L.kind === "bb" ? "Big Book" : "Truyện"]);
   if(L.cards.length || L.sents.length) t.push(["tu", "Từ · Cụm từ · Câu"]);
   if(inf.games) t.push(["games", "Trò chơi"]);
   t.push(["dub", "Lồng tiếng"]);
@@ -371,7 +371,7 @@ function render(){
   $("sub").textContent = L.sub;
   if(!isReady(id)){ $("tabs").innerHTML = ""; $("main").innerHTML = '<p class="hint">Bài này đang được dựng, sắp mở!</p>'; return; }
   if(L.kind === "on"){ $("tabs").innerHTML = ""; if(ON_FROM && ON_FROM !== id){} viewOn(L); return; }
-  const T = tabsFor(L); TAB = T.some(t => t[0] === TABQ()) ? TABQ() : "truyen";
+  const T = tabsFor(L); TAB = T.some(t => t[0] === TABQ()) ? TABQ() : (L.pages.length ? "truyen" : "tu");   /* bài không có truyện (vè) mở thẳng Từ · Cụm từ · Câu */
   $("tabs").innerHTML = T.map(t => '<button class="tab" role="tab" type="button" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '">' + esc(t[1]) + '</button>').join("") +
     (ON_FROM ? '<button class="tab" type="button" id="backOn">← Về ôn</button>' : "");
   $("tabs").querySelectorAll("[data-t]").forEach(b => b.onclick = () => open(id, b.dataset.t));

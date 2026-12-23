@@ -100,7 +100,7 @@
     const imgs = L.pages.map(p => p.img).concat(L.cards.map(c => c[3])).filter(Boolean);
     const th = (i, em) => '<span class="th" aria-hidden="true">' + (imgs.length ? '<img src="' + E.ROOT + imgs[i % imgs.length] + '" alt="" loading="lazy">' : em) + '</span>';
     const steps = [];
-    steps.push({ t: "truyen", h: L.kind === "bb" ? "Big Book" : "Truyện", p: "Truyện tự đọc cho con nghe, hết trang tự lật.", f: "truyen", e: "📖" });
+    if (L.pages.length) steps.push({ t: "truyen", h: L.kind === "bb" ? "Big Book" : "Truyện", p: "Truyện tự đọc cho con nghe, hết trang tự lật.", f: "truyen", e: "📖" });
     if (L.cards.length || L.sents.length) steps.push({ t: "tu", h: "Từ · Cụm từ · Câu", p: "Thẻ lật Anh – Trung, bấm loa nghe giọng thật.", f: "tu", e: "🃏" });
     if (inf.games) steps.push({ t: "games", h: "Đua vịt", p: "Trả lời đúng để vịt nhảy qua đá.", f: "game", e: "🦆", lock: !paid && E.pos > 3 });
     steps.push({ t: "dub", h: "Lồng tiếng", p: "Bật camera, nói theo truyện rồi xem lại, tải về. Xong được +5★.", f: "long-tieng", e: "🎬" });
