@@ -31,7 +31,7 @@ say('tệp tham chiếu:', n, '| thiếu:', miss.length, miss.slice(0, 8)); if (
   p.on('response', r => { if (r.status() >= 400) { if (BO_QUA.test(r.url())) boQua++; else bad.push(r.status() + ' ' + r.url()); } });
   /* bản đồ ba lộ trình */
   for (const lt of ['little', 'seedling', 'canopy']) {
-    await p.goto(base + 'hoc/index.html?xemtruoc=1&lt=' + lt); await p.waitForTimeout(1200);
+    await p.goto(base + 'hoc/index.html?xemtruoc=1&ct=ces&lt=' + lt); await p.waitForTimeout(1200);
     const st = await p.locator('.stop').evaluateAll(es => es.map(e => ({ n: (e.querySelector('.num,.mini') || {}).textContent || '', tag: (e.querySelector('.tag') || {}).textContent || '', c: e.className })).reverse());
     say(lt, '| nút trên bản đồ:', st.length, '| bài đầu:', st.slice(0, 2).map(x => x.n + ':' + x.tag.slice(0, 20)).join(' ; '), '| bài cuối:', st.slice(-1).map(x => x.n + ':' + x.tag.slice(0, 20)).join(''));
     if (!st.length) { say('  KHÔNG CÓ NÚT'); fail++; }
