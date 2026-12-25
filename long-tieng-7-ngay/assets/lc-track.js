@@ -358,6 +358,26 @@
       }).catch(function () {});
   }
 
+  /* Bài Little Seed ghi lên Sheet với unit 0, mã bài nằm ở Ghi chú ("Little Seed d1 · Quay video") nên action=progress không trả về.
+     Đọc lại nhật ký của bé để đổi máy, đổi trình duyệt hay xoá bộ nhớ vẫn còn dấu "đã học". Chỉ thêm dấu, không xoá dấu nào. */
+  function syncLs() {
+    var u = user(); if (!API || !u) return;
+    fetch(API + "?action=kid&id=" + encodeURIComponent(u.id))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !Array.isArray(j.events)) return;
+        var now = user(); if (!now || now.id !== u.id) return;
+        var n = 0;
+        j.events.forEach(function (e) {
+          if (e[5] !== "Điểm" || e[6] !== "Lồng tiếng") return;
+          var m = /^Little Seed ([a-z]+\d+) ·/.exec(String(e[11] || "")); if (!m) return;
+          var key = doneKey("ls" + m[1]), d = get(key, {}) || {};
+          if (!d["long-tieng"]) { d["long-tieng"] = true; set(key, d); n++; }
+        });
+        if (n) window.dispatchEvent(new CustomEvent("lc-progress"));
+      }).catch(function () {});
+  }
+
   /* ---------- màn đăng nhập ---------- */
   var CSS = "" +
     ".lc-ov{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;overflow:auto;" +
@@ -727,7 +747,7 @@
     if (/[?&]dk\b/.test(location.search) && !NOLOGIN) { location.replace(ROOT + "dang-ky/"); return; }
     if (!user()) { if (!NOLOGIN && !(PREVIEW && PAGE !== "farm")) showLogin(false); return; }
     migrate();
-    if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncPkg(); }
+    if (PAGE === "home" || PAGE === "hub") { if (!NOCHIP) chip(); syncProgress(); syncLs(); syncPkg(); }
     /* vừa đăng ký xong (dang-ky/ chuyển sang hoc/?chao): hiện hộp chào mừng trên nền bản đồ, một lần */
     if (PAGE === "home" && /[?&]chao\b/.test(location.search)) {
       try { var q = new URLSearchParams(location.search); q.delete("chao"); history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q.toString() : "") + location.hash); } catch (e) {}

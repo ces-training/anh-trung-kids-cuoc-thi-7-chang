@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4f9a40">
 <link rel="icon" href="../assets/pixel/sun.png">
 <link rel="stylesheet" href="../assets/pixel/pixel.css">
-<script src="../assets/lc-track.js" data-chip="off"></script>
+<script src="../assets/lc-track.js?v=2" data-chip="off"></script>
 <script src="../assets/lc-music.js" data-side="right" data-bottom="190"></script>
 <script src="../nong-trai/img/atlas.js"></script>
 <style>
@@ -510,7 +510,7 @@ function initPick(){
     box.innerHTML = h + '</div>'; box.hidden = false; fitPick();
   };
   box.addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b) openLock(others[+b.dataset.k]); });
-  draw();
+  draw(); addEventListener("lc-progress", draw);
   try{ $("farmBtn").innerHTML = ""; }catch(e){}
   loadSheet(24).then(() => { $("farmBtn").innerHTML = icon("sunflower", 24, 1.5); draw(); });
   if(me){ FarmCore.on(() => {}); FarmCore.sync(); }
@@ -631,7 +631,8 @@ function scrollToCur(smooth){
 }
 $("goNow").addEventListener("click", () => { scrollToCur(true); setTimeout(() => openDay(S.cur), 450); });
 
-if(CHOOSE){ initChoose(); return; }
+/* dấu "đã học" vừa lấy về từ máy chủ: vẽ lại màn đang xem */
+if(CHOOSE){ initChoose(); addEventListener("lc-progress", () => initChoose()); return; }
 if(PICK){ initPick(); return; }
 if(TRK && KHO.length > 1){ $("backLink").href = "?lt=" + MODE + (PREV ? "&xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về danh sách chương trình"); }
 else{ $("backLink").href = "./" + (PREV ? "?xemtruoc=1" : ""); $("backLink").setAttribute("aria-label", "Về màn chọn lộ trình"); }
@@ -643,6 +644,7 @@ addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { con
 requestAnimationFrame(() => { scrollToCur(false); route(); });
 Promise.all([loadSheet(14), loadSheet(18), loadSheet(24), loadSheet(32)]).then(() => { redrawAll(); paint(); $("farmBtn").innerHTML = icon("sunflower", 24, 1.5); });
 if(me){ FarmCore.on(paint); FarmCore.sync(); }
+addEventListener("lc-progress", () => { paint(); if(before !== null) before = S.n; });
 addEventListener("storage", () => { if(viewer.hidden){ try{ FarmCore.refresh(); }catch(e){} paint(); } });
 addEventListener("pageshow", e => { if(e.persisted) paint(); });
 })();
