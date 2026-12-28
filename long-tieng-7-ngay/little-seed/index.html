@@ -124,6 +124,7 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 <script src="ls-dub.js?v=4"></script>
 <script src="../assets/games/games.js?v=5"></script>
 <script src="ls-play.js?v=2"></script>
+<script src="../assets/khao-sat.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -359,6 +360,16 @@ function viewOn(L){
 }
 let ON_FROM = "";
 
+/* ---------- phiếu khảo sát cho bố mẹ (assets/khao-sat.js): hỏi mỗi khi mở một bài; phiếu hiện thì ngừng đọc truyện, đóng phiếu thì đọc tiếp trang đang xem ---------- */
+let KS_BAI = "";
+function askSurvey(id){
+  if(id === KS_BAI || PREV || !window.KHAOSAT) return; KS_BAI = id; const t0 = Date.now();
+  /* máy chủ trả lời chậm mà bé đã sang tab Lồng tiếng thì thôi, để lần mở bài sau (không chen ngang lúc bé đang quay) */
+  try{ KHAOSAT.mo(id, () => ID() === id && !(TAB === "dub" && Date.now() - t0 > 2500)); }catch(e){}
+}
+addEventListener("ks-mo", stopAll);
+addEventListener("ks-dong", () => { if(LS && TAB === "truyen" && LS.pages.length) viewBook(LS, BK.i); });
+
 /* ---------- vẽ trang ---------- */
 function render(){
   if(window.LSDUB) LSDUB.unmount();
@@ -381,6 +392,7 @@ function render(){
   if(TAB === "tu") viewCards(L); else if(TAB === "dub") viewDubTab(L); else if(TAB === "phieu") viewWs(L);
   else if(TAB === "hd" || TAB === "games" || TAB === "quiz" || TAB === "audio"){ stopAll(); LSPLAY.mount(TAB, $("main"), playEnv(L)); }
   else viewBook(L, 0);
+  askSurvey(id);
 }
 function open(id, tab){ stopAll(); setHash(id, tab); render(); window.scrollTo(0, 0); }
 addEventListener("hashchange", render);

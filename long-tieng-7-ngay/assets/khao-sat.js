@@ -4,6 +4,11 @@
    · 3 phiếu khảo sát s3 / s7 / s10 (chị chốt 14/12/2026 17:00): hiện khi mở bài Ngày 3, Ngày 7, Ngày 10 (và các ngày sau nếu chưa trả lời).
      "Để sau" được MỘT lần (đóng bằng ×, Esc, "Để sau" hay bấm nền đều tính là một lần); từ lần mở bài kế tiếp phiếu BẮT BUỘC:
      không còn nút đóng, mẹ trả lời đủ các câu có dấu * thì con mới vào học. Ngày 3 không còn 3 câu cũ (biết qua đâu, dùng video, Lead Mom).
+   LỊCH HỎI (chị Duyên chốt 28/12/2026), dùng chung cho Little Seed, Seedling, Canopy. "Ngày n" = bài thứ n mà bé mở (đếm số bài khác nhau, không theo số unit):
+   · Tài khoản MỚI (chưa học bài nào trước BU_TRUOC): Ngày 2 hỏi nhanh, Ngày 3, Ngày 7, Ngày 10.
+   · Tài khoản ĐANG HỌC (đã học trước BU_TRUOC): trả lời bù, mỗi ngày (theo lịch) một phiếu còn thiếu: s3 → s7 → s10 → hỏi nhanh.
+     s7 / s10 chỉ hỏi khi bé đã bắt đầu học được 7 / 10 ngày, hoặc đã mở 7 / 10 bài.
+   Ngày bắt đầu học và số bài đã mở lấy từ nhật ký trên máy chủ (action=kid), nhớ ở lt7-ks-nhom:<mã bé>; bài mở trên máy này nhớ ở lt7-ks-bai:<mã bé>.
    Trả lời lưu trên máy (lt7-ks:<mã bé>) và gửi về máy chủ (action "ks"). Máy chủ báo lại những khoá đã lưu (done); khoá nào máy chủ chưa xác nhận
    (mất mạng, hoặc máy chủ chưa cập nhật bản mới) được giữ trong hàng đợi lt7-ks-out:<mã bé> và gửi lại ở lần mở bài sau, nên không mất câu trả lời
    và cũng không chặn bé học. Số lần "Để sau" lưu ở lt7-ks-defer:<mã bé>. */
@@ -22,6 +27,9 @@
     s10: { d: 10, badge: "1 phút", title: "Mẹ cho cô biết mong muốn của gia đình về hành trình học của con nhé" }
   };
   var SURVEYS = ["s3", "s7", "s10"];
+  var BU_TRUOC = "2026-12-27";   /* bé có hoạt động học trước ngày này là "tài khoản đang học" */
+  /* hoạt động của bài Little Seed, theo tên các tab ở trang little-seed/ */
+  var USEFUL_LS = ["Truyện", "Big Book", "Từ · Cụm từ · Câu", "Lồng tiếng", "Đua vịt", "Game Kéo co", "Quiz", "Audio nghe ngấm", "Phiếu bài tập", "Buổi Zoom"];
 
   /* k = khoá lưu (máy chủ ghi theo khoá này) · set = phiếu · d = ngày bắt đầu hỏi · req = bắt buộc (chỉ ở 3 phiếu khảo sát)
      type: text (một dòng) · long (nhiều dòng) · one (chọn một) · many (chọn nhiều) · chips = luôn hiện nút bấm, không thả xuống */
@@ -65,32 +73,73 @@
     LC.post({ action: "ks", id: u.id, ans: out }, 12000).then(function (j) { if (confirmed(j, keys)) LC.set(outKey(u), null); }, function () {});
   }
 
-  function start() {
-    var LC = window.LC; if (!LC || !LC.user) return;
-    var u = LC.user(), day = LC.unit || 0;
-    if (!u || day < 2) return;
-    var key = "lt7-ks:" + u.id, mine = LC.get(key, {}) || {};
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function daysFrom(a) { return Math.round((new Date(ymd() + "T12:00:00") - new Date(a + "T12:00:00")) / 864e5) + 1; }   /* ngày đầu tiên tính là 1 */
+  function getJson(url, ms) {
+    return new Promise(function (res) {
+      var to = setTimeout(function () { res(null); }, ms);
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(to); res(j && j.ok ? j : null); }, function () { clearTimeout(to); res(null); });
+    });
+  }
+  /* từ nhật ký của bé: ngày bắt đầu học và các bài đã mở */
+  function readLog(events) {
+    var first = "", seen = {};
+    events.forEach(function (e) {
+      if (e[5] === "Tặng sao") return;
+      var d = ymd(e[0]); if (!first || d < first) first = d;
+      if (+e[3] > 0) seen["u" + e[3]] = 1;
+      var m = /^Little Seed ([a-z]+\d+)/.exec(String(e[11] || "")); if (m) seen[m[1]] = 1;
+    });
+    return { first: first, seen: seen };
+  }
+
+  /* bai = mã bài đang mở: "u8" (Seedling, Canopy) hoặc "d3", "bb1" (Little Seed) */
+  function start(bai, still) {
+    var LC = window.LC; if (!LC || !LC.user || LC.preview) return;
+    var u = LC.user(); if (!u) return;
+    var key = "lt7-ks:" + u.id, mine = LC.get(key, {}) || {}, gKey = "lt7-ks-nhom:" + u.id, sKey = "lt7-ks-bai:" + u.id;
     resend(LC, u);
-    var ready = function (serverDone) {
+    var seen = LC.get(sKey, {}) || {}; seen[bai] = 1; LC.set(sKey, seen);
+    var ready = function (serverDone, g) {
+      if (still && !still()) return;
       (serverDone || []).forEach(function (k) { if (mine[k] == null) mine[k] = true; });
+      var n = Object.keys(seen).length, bu = !!(g && g.first && g.first < BU_TRUOC), today = ymd(), lastKey = "lt7-ks-ngay:" + u.id;
+      var reached = function (d) { return n >= d || (bu && daysFrom(g.first) >= d); };
+      /* trả lời bù: mỗi ngày một phiếu */
+      if (bu && LC.get(lastKey, "") === today) return;
       /* phiếu khảo sát 3 mốc đi trước: lấy phiếu chưa xong đầu tiên; đã "Để sau" một lần thì từ nay bắt buộc */
-      var sid = SURVEYS.filter(function (id) { return SETS[id].d <= day && open(id, mine); })[0];
+      var sid = SURVEYS.filter(function (id) { return (bu && id === "s3" || reached(SETS[id].d)) && open(id, mine); })[0];
+      var opt = { bai: bai, bu: bu, sent: function () { LC.set(lastKey, today); } };
       if (sid) {
         var must = ((LC.get("lt7-ks-defer:" + u.id, {}) || {})[sid] || 0) >= 1;
-        var dueS = Q.filter(function (q) { return q.set === sid; });
-        setTimeout(function () { render(LC, u, day, key, mine, sid, dueS, must); }, SHOW_DELAY);
+        var dueS = Q.filter(function (q) { return q.set === sid; }).map(function (q) {
+          if (q.k !== "s7_useful" || /^u/.test(bai)) return q;
+          var c = {}; for (var k in q) c[k] = q[k]; c.o = USEFUL_LS; return c;
+        });
+        render(LC, u, opt, key, mine, sid, dueS, must);
         return;
       }
-      try { if (sessionStorage.getItem("lt7-ks-later:" + u.id) === String(day)) return; } catch (e) {}
-      var due = Q.filter(function (q) { return q.set === "quick" && q.d <= day && mine[q.k] == null; }).slice(0, MAX);
-      /* chờ một chút cho trang bài hiện xong rồi cửa sổ mới nổi lên */
-      if (due.length) setTimeout(function () { render(LC, u, day, key, mine, "quick", due, false); }, SHOW_DELAY);
+      try { if (sessionStorage.getItem("lt7-ks-later:" + u.id) === bai) return; } catch (e) {}
+      var due = Q.filter(function (q) { return q.set === "quick" && (bu || n >= q.d) && mine[q.k] == null; }).slice(0, MAX);
+      if (due.length) render(LC, u, opt, key, mine, "quick", due, false);
     };
-    if (!LC.api) { ready([]); return; }
-    var done = false, to = setTimeout(function () { if (!done) { done = true; ready([]); } }, 4000);
-    fetch(LC.api + "?action=ks&id=" + encodeURIComponent(u.id)).then(function (r) { return r.json(); })
-      .then(function (j) { if (done) return; done = true; clearTimeout(to); ready(j && j.ok ? j.done : []); })
-      .catch(function () { if (done) return; done = true; clearTimeout(to); ready([]); });
+    var g = LC.get(gKey, null), t0 = Date.now();
+    /* chờ một chút cho trang bài hiện xong rồi cửa sổ mới nổi lên */
+    var go = function (d, g2) { setTimeout(function () { ready(d, g2); }, Math.max(0, SHOW_DELAY - (Date.now() - t0))); };
+    if (!LC.api || /^thu-/.test(u.id)) { go([], null); return; }
+    var id = encodeURIComponent(u.id);
+    Promise.all([
+      getJson(LC.api + "?action=ks&id=" + id, 6000),
+      g ? null : getJson(LC.api + "?action=kid&id=" + id, 6000)
+    ]).then(function (r) {
+      if (!g && r[1] && Array.isArray(r[1].events)) {
+        var L = readLog(r[1].events);
+        g = { first: L.first || ymd() }; LC.set(gKey, g);
+        seen = LC.get(sKey, {}) || {}; Object.keys(L.seen).forEach(function (k) { seen[k] = 1; }); LC.set(sKey, seen);
+      }
+      go(r[0] ? r[0].done : [], g);
+    });
   }
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -137,7 +186,8 @@
   }
 
   /* must = true: phiếu bắt buộc, không đóng được */
-  function render(LC, u, day, key, mine, setId, due, must) {
+  function render(LC, u, opt, key, mine, setId, due, must) {
+    if (document.querySelector(".ks-ov")) return;
     css();
     var S = SETS[setId], survey = setId !== "quick";
     var ov = document.createElement("div");
@@ -150,7 +200,7 @@
     }
     var box = document.createElement("form");
     box.className = "ks"; box.setAttribute("novalidate", ""); box.setAttribute("tabindex", "-1");
-    var intro = !survey ? "" : '<p class="ks-intro">' + (must
+    var intro = !survey ? "" : '<p class="ks-intro">' + (opt.bu ? "Những ngày trước cô chưa kịp hỏi thăm, mẹ trả lời bù giúp cô phiếu này nhé. " : "") + (must
       ? "Mẹ trả lời xong, con vào học tiếp được ngay nhé. Câu có dấu <span class=\"ks-req\">*</span> cần trả lời."
       : "Câu có dấu <span class=\"ks-req\">*</span> cần trả lời. Mẹ bấm “Để sau” được một lần; lần mở bài tới, mẹ trả lời xong con mới vào học tiếp được nhé.") + "</p>";
     box.innerHTML =
@@ -177,12 +227,14 @@
     var prevFocus = document.activeElement, html = document.documentElement, prevOverflow = html.style.overflow;
     html.style.overflow = "hidden";
     document.body.appendChild(ov);
+    window.dispatchEvent(new CustomEvent("ks-mo"));
     try { box.focus({ preventScroll: true }); } catch (e) {}
 
     function closeAll() {
       document.removeEventListener("keydown", onKey, true);
       html.style.overflow = prevOverflow;
       ov.remove();
+      window.dispatchEvent(new CustomEvent("ks-dong"));
       try { if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus({ preventScroll: true }); } catch (e) {}
     }
     function later() {
@@ -191,7 +243,7 @@
         /* "Để sau" một lần: từ lần mở bài kế tiếp phiếu này bắt buộc */
         var d = LC.get("lt7-ks-defer:" + u.id, {}) || {}; d[setId] = (d[setId] || 0) + 1; LC.set("lt7-ks-defer:" + u.id, d);
       } else {
-        try { sessionStorage.setItem("lt7-ks-later:" + u.id, String(day)); } catch (e) {}
+        try { sessionStorage.setItem("lt7-ks-later:" + u.id, opt.bai); } catch (e) {}
       }
       closeAll();
     }
@@ -253,7 +305,7 @@
         }
       } else if (!Object.keys(ans).length) { err.textContent = "Mẹ chọn ít nhất một câu rồi bấm Gửi nhé."; return; }
       Object.keys(ans).forEach(function (k) { mine[k] = ans[k]; });
-      LC.set(key, mine);
+      LC.set(key, mine); opt.sent();
       var btn = box.querySelector("button[type=submit]"); btn.disabled = true;
       var finish = function (sent) {
         if (!sent) queueOut(LC, u, ans);   /* chưa chắc máy chủ đã lưu: giữ lại, lần mở bài sau gửi lại */
@@ -269,5 +321,8 @@
     };
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  /* trang bài Little Seed tự gọi mỗi khi bé mở một bài (đổi bài không tải lại trang) */
+  window.KHAOSAT = { mo: start };
+  var auto = function () { var n = window.LC && LC.unit; if (n) start("u" + n); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", auto); else auto();
 })();
