@@ -62,3 +62,12 @@ _W, _Y, _B = "我们祝你圣诞快乐，", "祝你新年快乐！", "把好的�
 _X = "祝你圣诞快乐，"
 GOC[907] = _r([(3.8,7.6),(19.2,26.6),(26.8,29.0),(29.4,34.0),(34.2,37.0),(37.2,39.6),(50.4,58.0),(58.2,60.2),(61.0,65.8),(66.0,68.5),(68.6,70.8),(71.0,79.2),(79.4,81.8),(82.0,89.6),(89.8,92.2)],
   [_W,_W,_Y,_B,_X,_Y,_W,_Y,_B,_X,_Y,_W,_Y,_W,_Y])
+
+# ---- bài 908 (thêm 28/12/2026): We Wish You a Merry Christmas, hát tiếng Anh rồi tiếng Trung ----
+LESSONS[908] = dict(anh=908, cao=.86,
+ W=[("祝","wish","chúc",18),("圣诞节","Christmas","lễ Giáng sinh",39),("新年","New Year","năm mới",15),("快乐","happy","vui vẻ",22),("消息","news","tin tức",25),("家人","family","gia đình",27)],
+ P=[("圣诞快乐","Merry Christmas","Giáng sinh vui vẻ",36),("新年快乐","Happy New Year","năm mới vui vẻ",42),("好消息","good news","tin vui",24)],
+ S=[("我们祝你圣诞快乐。","We wish you a merry Christmas.","Chúng tớ chúc bạn Giáng sinh vui vẻ.",21),("祝你新年快乐。","Happy New Year to you.","Chúc bạn năm mới vui vẻ.",42),("把好的消息带给你和家人。","Good news for you and your family.","Đem tin vui đến cho bạn và gia đình.",28)])
+GOC[908] = _r([(19.0,22.0),(22.3,24.9),(25.0,27.7),(27.8,30.4),(30.6,36.8),(45.6,53.2),(53.4,56.2),(56.4,60.4),(60.8,63.7),(64.0,67.0)],
+  ["We wish you a merry Christmas,","We wish you a merry Christmas,","We wish you a merry Christmas,","And a happy New Year!",
+   "我们祝你圣诞快乐，","我们祝你圣诞快乐，","祝你新年快乐！","把好的消息带给你和家人，","祝你圣诞快乐，","祝你新年快乐！"])

@@ -136,9 +136,12 @@ MEAN.update({re.sub(r"\W", "", k): v for k, v in {
  "奔驰过田野":"Dashing across the fields. · Phi qua cánh đồng.", "马儿铃声响":"The horse bells ring. · Chuông ngựa vang.", "令人精神多欢畅":"It makes us so cheerful. · Ai cũng thấy phấn khởi.",
  "今晚滑雪真快乐":"Sledding tonight is so fun. · Tối nay trượt tuyết thật vui.", "把滑雪歌儿唱":"Sing a sleighing song. · Cùng hát bài trượt tuyết.", "祝你圣诞快乐":"Merry Christmas to you. · Chúc bạn Giáng sinh vui vẻ.",
 }.items()})
+# câu hát tiếng Anh trong video gốc
+MEAN_EN = {"We wish you a merry Christmas,": "Chúng tớ chúc bạn Giáng sinh vui vẻ,", "And a happy New Year!": "Và năm mới hạnh phúc!"}
 goc = {}
 for n, rows in GOC.items():
-    goc[str(n)] = dict(lines=[dict(t0=a, t1=b, p=3, l="zh", zh=z, py=pyn(z), en="", vi=MEAN[re.sub(r"\W", "", z)]) for a, b, z in rows])
+    goc[str(n)] = dict(lines=[dict(t0=a, t1=b, p=3, l="zh", zh=z, py=pyn(z), en="", vi=MEAN[re.sub(r"\W", "", z)]) if re.search(r"[\u4e00-\u9fff]", z)
+        else dict(t0=a, t1=b, p=3, l="en", en=z, vi=MEAN_EN[z]) for a, b, z in rows])
 (OUT / "goc.js").write_text("/* SINH TỰ ĐỘNG bằng tools/dung-bai-su-kien/dung.py: bản chép lời video gốc (bài hát, lời do máy nghe, cần giáo viên soát). */\nObject.assign(window.GOC_LINES," + json.dumps(goc, ensure_ascii=False, separators=(",", ":")) + ");\n", encoding="utf-8")
 for n, L in LESSONS.items():
     if len(sys.argv) < 3 or str(n) in sys.argv[2:]: build(n, L)
