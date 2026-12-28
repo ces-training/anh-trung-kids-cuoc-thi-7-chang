@@ -1,4 +1,4 @@
-/* Sinh dữ liệu lộ trình Little Seed (99 ngày của web lớp offline + Big Book + Reader + ôn tự chọn + trang workbook).
+/* Sinh dữ liệu lộ trình Little Seed (bài của web lớp offline + Big Book + trang workbook).
    Nguồn: ls_off_data.js (little-seed/little-seed-data.js của kho lớp offline, chỉ đọc), wb/wb_map.json (trang workbook).
    Ra: out/ls-bai.js (window.LSB), out/lo-trinh.js (cập nhật đường Little Seed), out/assets_ready.txt (tệp cần cho các bài đã mở).
    Chạy: node gen_ls.js */
@@ -59,35 +59,38 @@ for (let u = 1; u <= 12; u++) if (!bigbooks[u]) {
 const UNIT = {}; Object.keys(dayRec).forEach(n => { const r = dayRec[n]; if (!UNIT[r.u]) UNIT[r.u] = r.un; });
 const ZHU = { 1: '问好', 2: '名字和年龄', 3: '家人', 4: '身体', 5: '心情', 6: '学校', 7: '家', 8: '动物', 9: '食物', 10: '天气', 11: '颜色', 12: '数字' };
 
-/* ---- lộ trình: ngày → Big Book → Reader theo từng unit; sau mỗi 6 bài mới có 1 buổi ôn tự chọn ---- */
-const seq = [];  /* bài mới, đúng thứ tự */
+/* ---- lộ trình (chị Duyên chốt 28/12/2026): mỗi unit = các bài từng phần → "cả truyện" → Big Book (thay buổi ôn tự chọn) → bài nói sau truyện (nếu có).
+   KHÔNG đưa vào lộ trình: vè, phiên dịch ("Phiên dịch nhí", "Con phiên dịch"), Reader, ôn tự chọn, ôn cả khoá. Dữ liệu các bài đó vẫn giữ trong ls-bai.js. ---- */
+const seq = [];
 const unitsNum = Object.keys(UNIT).filter(u => /^\d+$/.test(u)).map(Number).sort((a, b) => a - b);
-const days = n => Object.keys(dayRec).map(Number).filter(k => dayRec[k].u == n).sort((a, b) => a - b);
+const BO = n => /^Vè |phiên dịch/i.test(dayRec[n].t);
+const days = n => Object.keys(dayRec).map(Number).filter(k => dayRec[k].u == n && !BO(k)).sort((a, b) => a - b);
 unitsNum.forEach(u => {
-  days(u).forEach(n => seq.push({ ls: 'd' + n, kind: 'bai', u, tag: dayRec[n].t.split(' – ')[0], t: dayRec[n].t.split(' – ')[0], sub: 'Unit ' + u + ' · ' + UNIT[u] }));
-  seq.push({ ls: 'bb' + u, kind: 'bb', u, tag: 'Big Book', t: 'Big Book · ' + (bigbooks[u].t || 'Unit ' + u), sub: 'Unit ' + u + ' · ' + UNIT[u] + ' · ' + bigbooks[u].pages.length + ' trang', soon: !bigbooks[u].text });
-  seq.push({ ls: 'rd' + u, kind: 'rd', u, tag: 'Reader', t: 'Reader · ' + readers[u].t, sub: 'Unit ' + u + ' · ' + UNIT[u] + ' · ' + readers[u].pages.length + ' trang' });
+  const bb = { ls: 'bb' + u, kind: 'bb', u, tag: 'Big Book', t: 'Big Book · ' + (bigbooks[u].t || 'Unit ' + u), sub: 'Unit ' + u + ' · ' + UNIT[u] + ' · ' + bigbooks[u].pages.length + ' trang', soon: !bigbooks[u].text };
+  let co = false;
+  days(u).forEach(n => { seq.push({ ls: 'd' + n, kind: 'bai', u, tag: dayRec[n].t.split(' – ')[0], t: dayRec[n].t.split(' – ')[0], sub: 'Unit ' + u + ' · ' + UNIT[u] }); if (/cả truyện/.test(dayRec[n].t)) { seq.push(bb); co = true; } });
+  if (!co) seq.push(bb);
 });
-days('Ôn').forEach(n => seq.push({ ls: 'd' + n, kind: 'bai', u: 0, tag: dayRec[n].t.replace(/^Ôn cả khóa – /, 'Ôn cả khóa '), t: dayRec[n].t, sub: 'Ôn cả khóa' }));
-const items = [], ON = {}; let k = 0, last = [];
-seq.forEach((it, i) => { items.push(it); last.push(it.ls); if (last.length === 6 && i < seq.length - 1) { k++; const id = 'on' + k; ON[id] = last.slice(); items.push({ ls: id, kind: 'on', tag: 'Ôn tự chọn', t: 'Ôn tự chọn ' + k, sub: 'Con chọn bài muốn ôn trong 6 bài vừa học' }); last = []; } });
+const items = seq, ON = {}, k = 0;
+/* bài đã từng mở trên web thật rồi bỏ khỏi lộ trình: link cũ vẫn mở được, không hiện trên bản đồ */
+const CU = ['d8', 'd9', 'd16', 'rd1'];
 
 /* ---- workbook: bài nào hiện trang nào ---- */
 const wbOf = {};   /* id bài → danh sách trang PDF */
 Object.keys(dayRec).forEach(n => { const b = dayRec[n].b; if (b && WB.ws[b]) wbOf['d' + n] = [{ p: WB.ws[b], b, lab: 'Buổi ' + b }]; });
-unitsNum.forEach(u => { const l = []; if (WB.chant[u]) l.push({ p: WB.chant[u], lab: 'Đồng dao · Unit ' + u }); if (WB.my[u]) l.push({ p: WB.my[u], lab: 'Trang của con · Unit ' + u }); wbOf['rd' + u] = l; });
+unitsNum.forEach(u => { const l = []; if (WB.my[u]) l.push({ p: WB.my[u], lab: 'Trang của con · Unit ' + u }); wbOf['bb' + u] = l;   /* trang đồng dao bỏ cùng bài vè */ });
 if (WB.ws[48]) wbOf.d99 = wbOf.d99 || [{ p: WB.ws[48], b: 48, lab: 'Buổi 48' }];
 
-/* ---- bài đã mở: theo CHẶNG. Mỗi chặng 7 nút = 6 bài mới + 1 buổi ôn tự chọn. CHANG=k mở k chặng đầu. ---- */
+/* ---- bài đã mở: theo CHẶNG. Mỗi chặng 7 nút. CHANG=k mở k chặng đầu. ---- */
 const CHANG = +(process.env.CHANG || 1), PER = 7, readyN = Math.min(items.length, CHANG * PER);
-const readyIds = new Set(items.slice(0, readyN).filter(it => !it.soon).map(it => it.ls));
+const readyIds = new Set(items.slice(0, readyN).filter(it => !it.soon).map(it => it.ls)), openIds = new Set([...readyIds, ...CU]);
 const visible = items.slice(0, Math.min(items.length, readyN + PER));   /* bản đồ hiện các bài đã mở và thêm một chặng "sắp có" */
 items.forEach((it, i) => { it.chang = Math.floor(i / PER) + 1; });
 
 /* ---- tệp tài nguyên cần cho bài đã mở ---- */
 const assets = new Set();
 const addP = p => { String(p || '').split('|').forEach(q => { if (q && q !== '@ten') assets.add(q); }); };
-readyIds.forEach(id => {
+openIds.forEach(id => {
   let m;
   if ((m = id.match(/^d(\d+)$/))) { const r = dayRec[+m[1]]; r.cards.forEach(c => { addP(c[3]); addP(c[4]); addP(c[5]); }); r.scenes.forEach(c => { addP(c[1]); addP(c[5]); addP(c[6]); }); r.sents.forEach(s => { addP(s[0]); addP(s[2]); addP(s[4]); }); }
   if ((m = id.match(/^rd(\d+)$/))) readers[m[1]].pages.forEach(p => { addP(p[1]); addP(p[5]); addP(p[6]); });
@@ -95,11 +98,11 @@ readyIds.forEach(id => {
 });
 Object.keys(WHO).forEach(k => addP(WHO[k][1]));
 /* nghe/audio/ls-sN.mp3 (mã QR của workbook) cho buổi của các bài đã mở */
-const bu = new Set(); readyIds.forEach(id => (wbOf[id] || []).forEach(x => x.b && bu.add(x.b))); bu.forEach(b => addP('nghe/audio/ls-s' + b + '.mp3'));
+const bu = new Set(); openIds.forEach(id => (wbOf[id] || []).forEach(x => x.b && bu.add(x.b))); bu.forEach(b => addP('nghe/audio/ls-s' + b + '.mp3'));
 const noFile = [...assets].filter(p => !FILES.has(p));
 
 /* ---- ghi tệp ---- */
-const LSB = { chang: CHANG, perChang: PER, days: dayRec, readers, bigbooks, who: WHO, units: UNIT, unitsZh: ZHU, on: ON, wb: wbOf, ready: [...readyIds], items: items.map(x => x.ls), changOf: Object.fromEntries(items.map(x => [x.ls, x.chang])), ws: WB.ws, wbPages: 86, gen: new Date().toISOString().slice(0, 10) };
+const LSB = { chang: CHANG, perChang: PER, days: dayRec, readers, bigbooks, who: WHO, units: UNIT, unitsZh: ZHU, on: ON, wb: wbOf, ready: [...openIds], items: items.map(x => x.ls), changOf: Object.fromEntries(items.map(x => [x.ls, x.chang])), ws: WB.ws, wbPages: 86, gen: new Date().toISOString().slice(0, 10) };
 fs.writeFileSync(path.join(OUT, 'ls-bai.js'), '/* Dữ liệu bài Little Seed (99 ngày web lớp offline + Big Book + Reader + trang workbook). SINH TỰ ĐỘNG bằng gen_ls.js, đừng sửa tay.\n   Đường dẫn tệp tính từ gốc kho; trang bài nối thêm "../../". */\nwindow.LSB=' + JSON.stringify(LSB) + ';\n');
 fs.writeFileSync(path.join(OUT, 'assets_ready.txt'), [...assets].sort().join('\n') + '\n');
 fs.writeFileSync(path.join(OUT, 'items.json'), JSON.stringify({ items, on: ON, ready: [...readyIds] }));
@@ -112,12 +115,12 @@ console.log('bài đã mở:', readyIds.size, '| tệp cần:', assets.size, '| 
 /* ---- lo-trinh.js: thay đường Little Seed, giữ nguyên Seedling và Canopy ---- */
 const octx = { window: {} }; vm.createContext(octx); vm.runInContext(fs.readFileSync(path.join(SCR, 'lo-trinh.goc.js'), 'utf8'), octx);
 const LT = octx.window.LOTRINH, little = LT.find(t => t.id === 'little');
-little.mota = 'Học qua truyện và bài của lớp Little Seed: từ, cụm từ, câu, truyện lật trang có tiếng; cuối mỗi unit có Big Book và Reader; cứ 6 bài mới có 1 buổi ôn tự chọn.';
+little.mota = 'Học qua truyện và bài của lớp Little Seed: từ, cụm từ, câu, truyện lật trang có tiếng; mỗi unit có một Big Book để con nghe và ôn lại.';
 little.items = visible.map(it => { const o = { ls: it.ls, kind: it.kind, tag: it.tag, t: it.t, sub: it.sub }; if (!readyIds.has(it.ls)) o.soon = 1; return o; });
 little.tong = { bai: seq.length, on: k, nut: items.length, moChang: CHANG, moNut: readyN };
 /* Seedling và Canopy: chỉ mở theo chặng, giống Little Seed. Nút nằm ngoài các chặng đã mở được đánh dấu soon và chỉ hiện thêm một chặng kế tiếp. */
 LT.filter(t => t.id !== 'little').forEach(t => { const tot = t.items.length; t.items = t.items.slice(0, readyN + PER).map((it, i) => i < readyN ? it : Object.assign({}, it, { soon: 1 })); t.tong = { nut: tot, moChang: CHANG, moNut: Math.min(readyN, tot) }; });
-const hdr = '/* Lộ trình 3 đường (Little Seed · Seedling · Canopy). SINH TỰ ĐỘNG từ lich.js + bảng đo YCT (Seedling, Canopy) và từ gen_ls.js (Little Seed), đừng sửa tay.\n   items {n} = buổi của lịch 100 buổi (giữ nguyên số buổi, đường dẫn unit-N và ô nhớ cũ); items {ls} = bài Little Seed (trang little-seed/#id): d = ngày của web lớp offline, bb = Big Book, rd = Reader, on = ôn tự chọn. soon = sắp có. */\n';
+const hdr = '/* Lộ trình 3 đường (Little Seed · Seedling · Canopy). SINH TỰ ĐỘNG từ lich.js + bảng đo YCT (Seedling, Canopy) và từ gen_ls.js (Little Seed), đừng sửa tay.\n   items {n} = buổi của lịch 100 buổi (giữ nguyên số buổi, đường dẫn unit-N và ô nhớ cũ); items {ls} = bài Little Seed (trang little-seed/#id): d = ngày của web lớp offline, bb = Big Book. soon = sắp có. */\n';
 fs.writeFileSync(path.join(OUT, 'lo-trinh.js'), hdr + 'window.LT_BUILT=' + JSON.stringify(octx.window.LT_BUILT) + ';\nwindow.LT_CHANG=' + CHANG + ';\nwindow.LS_READY=' + JSON.stringify([...readyIds]) + ';\nwindow.LOTRINH=' + JSON.stringify(LT) + ';\n');
 fs.writeFileSync(path.join(OUT, 'plan.json'), JSON.stringify(items.map(x => ({ id: x.ls, k: x.kind, c: x.chang, t: x.t, s: x.sub, soon: !!x.soon, ready: readyIds.has(x.ls) }))));
 console.log('chặng mở:', CHANG, '| nút mở:', readyN, '| hiện trên bản đồ:', visible.length);

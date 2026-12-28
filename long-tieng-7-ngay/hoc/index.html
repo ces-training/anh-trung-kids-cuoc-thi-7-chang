@@ -257,7 +257,7 @@ img{-webkit-user-drag:none;user-select:none}
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <script src="../assets/lich.js"></script>
-<script src="../assets/lo-trinh.js?v=3"></script>
+<script src="../assets/lo-trinh.js?v=4"></script>
 <script src="../assets/kho-truyen.js?v=7"></script>
 <script src="../nong-trai/data.js"></script>
 <script src="../nong-trai/farm-core.js"></script>
@@ -315,7 +315,7 @@ function status(){
   const done = DAYS.map(x => dDone(x, L));
   /* bài trước đã xong? Bỏ qua bài sắp có và buổi ôn tự chọn của Little Seed (ôn không bắt buộc) */
   const prevOk = i => { for(let j = i - 1; j >= 0; j--){ if(DAYS[j].soon || (DAYS[j].ls && DAYS[j].kind === "on")) continue; return done[j]; } return true; };
-  const st = DAYS.map((x, i) => ({open: !x.soon && (TEACH || (PREV && (TRK || DAYS[i].stage === 1)) || prevOk(i)), done: done[i]}));
+  const st = DAYS.map((x, i) => ({open: !x.soon && (TEACH || (PREV && (TRK || DAYS[i].stage === 1)) || done[i] || prevOk(i)), done: done[i]}));   /* bài đã học luôn mở, kể cả khi lộ trình xếp lại */
   const cur = st.findIndex(s => s.open && !s.done), n = done.filter(Boolean).length, nsoon = DAYS.some(d => d.soon);
   const lastOpen = Math.max(0, st.map(s => s.open).lastIndexOf(true));
   return {st, cur: cur < 0 ? lastOpen : cur, all: cur < 0 && !nsoon, wait: cur < 0 && nsoon, n};

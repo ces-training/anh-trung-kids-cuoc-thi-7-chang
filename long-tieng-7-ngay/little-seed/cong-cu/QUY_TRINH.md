@@ -10,7 +10,7 @@ TRẠNG THÁI: chặng 1 (7 nút đầu mỗi đường) đã được chị Duy
 - `long-tieng-7-ngay/little-seed/cong-cu/`: bộ sinh dữ liệu (`gen_ls.js`), kiểm tra (`kiem_tra.js`), chép tệp (`lay_tai_nguyen.py`).
 
 ## Quy ước
-- Little Seed: 99 ngày của web lớp offline, mỗi unit thêm Big Book rồi Reader thành hai bài riêng ở cuối unit, cứ 6 bài mới có 1 buổi ôn tự chọn. Tổng 143 nút. Mã bài: `d<ngày>`, `bb<unit>`, `rd<unit>`, `on<k>`. Chặng k = nút (7k−6) đến 7k. Nút thứ 100 nằm trong chặng 15.
+- Little Seed (đổi 28/12/2026): mỗi unit = các bài từng phần → "cả truyện" → Big Book → bài nói sau truyện. KHÔNG có vè, phiên dịch, Reader, ôn tự chọn, ôn cả khoá. Tổng 95 nút. Mã bài: `d<ngày>`, `bb<unit>`. Chặng k = nút (7k−6) đến 7k.
 - Big Book unit 4–12 chưa có lời (chỉ tranh và tiếng): nút vẫn nằm trên đường nhưng ở trạng thái "Sắp có", `gen_ls.js` tự bỏ qua; ghi vào GHI_CHU_TIEN_DO.md.
 - Seedling và Canopy: dùng các bài đã dựng của lịch 100 buổi (`lich.js`, giữ nguyên số buổi n, đường dẫn unit-N, khoá lt7-*). Mở theo chặng giống Little Seed (đường Seedling có 15 nút, Canopy có 35 nút; hết thì thôi, không tự dựng thêm bài mới).
 - Chữ Trung mới phát sinh: theo skill tra-tieng-trung-tu-dien. Việc này chỉ chép nguyên chữ và giọng từ web lớp offline, KHÔNG tự viết chữ Trung mới.
@@ -47,7 +47,7 @@ TRẠNG THÁI: chặng 1 (7 nút đầu mỗi đường) đã được chị Duy
 11. `git add --sparse` đúng các tệp ở bước 7, 8, 10; xem `git status` chỉ có những tệp đó; MỘT commit cho mỗi chặng, lời commit bằng tiếng Việt (làm gì, vì sao, đã kiểm gì); `git -c push.negotiate=true push origin lo-trinh-3-duong`. Không bao giờ đẩy `main`.
 
 ## Khi nào dừng
-- Little Seed: dừng khi bản đồ đủ 100 nút, tức là mở xong chặng 15 (105 nút; nút 101–105 vẫn hiện như đã mở, chị Duyên sẽ quyết có cắt không), hoặc nếu đến một chặng chỉ toàn nút "Sắp có".
+- Little Seed: dừng khi mở xong chặng 14 (95 nút), hoặc nếu đến một chặng chỉ toàn nút "Sắp có".
 - Seedling và Canopy: mỗi lần mở thêm một chặng cho tới khi mở hết các bài đã dựng (Seedling 15 nút, Canopy 35 nút). Hai đường này không thể tới 100 nút nếu chưa có bài mới (cần video và giọng người thật); ghi rõ vào ghi chú để chị Duyên quyết.
 - Hết việc: ghi "XONG" vào `GHI_CHU_TIEN_DO.md`, đẩy, rồi tắt chính tác vụ theo lịch (delete_trigger hoặc update_trigger enabled=false cho đúng tác vụ này). Không đụng tác vụ nào khác của chị Duyên.
 - Dừng cứng: nếu số lần chạy đã quá 30 thì tắt tác vụ và báo lại.

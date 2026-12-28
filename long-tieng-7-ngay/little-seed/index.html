@@ -118,7 +118,7 @@ h3.sec{font-size:20px;margin:16px 0 6px}
 </div>
 <div class="toast" id="toast" hidden></div>
 <div id="fpHold" hidden><div id="fpick" class="fpick"></div></div>
-<script src="ls-bai.js?v=3"></script>
+<script src="ls-bai.js?v=4"></script>
 <script src="../assets/khung-camera.js?v=1"></script>
 <script src="ls-py.js?v=1"></script>
 <script src="ls-dub.js?v=4"></script>
@@ -164,7 +164,7 @@ function lessonOf(id){
       pages: R.pages.map(p => ({who: p[0], img: p[1], en: p[2], zh: p[3], py: p[4], ae: p[5], az: p[6], part: p[7]})), cards: [], sents: [], wb: D.wb[id] || []}; }
   if((m = id.match(/^bb(\d+)$/))){ const B = D.bigbooks[m[1]]; if(!B) return null;
     return {id, kind: "bb", chip: (POS(id) ? POS(id) + " · " : "") + "Big Book", title: B.t || "Unit " + m[1], zh: B.zh, sub: "Unit " + m[1] + " · " + (D.units[m[1]] || "") + " · " + B.pages.length + " trang" + (B.text ? "" : " · tranh và tiếng, lời đang soạn"), u: +m[1], color: "#2A78F0",
-      pages: B.pages.map(p => ({img: p[0], en: p[1], zh: p[2], py: p[3], ae: p[4], az: p[5], cover: p[6]})), cards: [], sents: [], wb: []}; }
+      pages: B.pages.map(p => ({img: p[0], en: p[1], zh: p[2], py: p[3], ae: p[4], az: p[5], cover: p[6]})), cards: [], sents: [], wb: D.wb[id] || []}; }
   if((m = id.match(/^on(\d+)$/))){ const L = D.on[id]; if(!L) return null;
     return {id, kind: "on", chip: (POS(id) ? POS(id) + " · " : "") + "Ôn tự chọn", title: "Ôn tự chọn " + m[1], zh: "", sub: "Con chọn bài muốn ôn lại trong 6 bài vừa học", u: 0, color: "#22A565", pages: [], cards: [], sents: [], wb: [], from: L}; }
   return null;
