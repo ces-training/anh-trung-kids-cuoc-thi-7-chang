@@ -60,10 +60,10 @@ const UNIT = {}; Object.keys(dayRec).forEach(n => { const r = dayRec[n]; if (!UN
 const ZHU = { 1: '问好', 2: '名字和年龄', 3: '家人', 4: '身体', 5: '心情', 6: '学校', 7: '家', 8: '动物', 9: '食物', 10: '天气', 11: '颜色', 12: '数字' };
 
 /* ---- lộ trình (chị Duyên chốt 28/12/2026): mỗi unit = các bài từng phần → "cả truyện" → Big Book (thay buổi ôn tự chọn) → bài nói sau truyện (nếu có).
-   KHÔNG đưa vào lộ trình: vè, phiên dịch ("Phiên dịch nhí", "Con phiên dịch"), Reader, ôn tự chọn, ôn cả khoá. Dữ liệu các bài đó vẫn giữ trong ls-bai.js. ---- */
+   KHÔNG đưa vào lộ trình: vè, phiên dịch ("Phiên dịch nhí", "Con phiên dịch"), "Con xếp câu" (trùng bài cả truyện), Reader, ôn tự chọn, ôn cả khoá. Dữ liệu các bài đó vẫn giữ trong ls-bai.js. ---- */
 const seq = [];
 const unitsNum = Object.keys(UNIT).filter(u => /^\d+$/.test(u)).map(Number).sort((a, b) => a - b);
-const BO = n => /^Vè |phiên dịch/i.test(dayRec[n].t);
+const BO = n => /^Vè |phiên dịch|^Con xếp câu/i.test(dayRec[n].t);
 const days = n => Object.keys(dayRec).map(Number).filter(k => dayRec[k].u == n && !BO(k)).sort((a, b) => a - b);
 unitsNum.forEach(u => {
   const bb = { ls: 'bb' + u, kind: 'bb', u, tag: 'Big Book', t: 'Big Book · ' + (bigbooks[u].t || 'Unit ' + u), sub: 'Unit ' + u + ' · ' + UNIT[u] + ' · ' + bigbooks[u].pages.length + ' trang', soon: !bigbooks[u].text };
